@@ -1,0 +1,16 @@
+# Netlify: site 폴더를 그대로 올린다 (빌드 없음). 2026-12-09
+[build]
+  publish = "site"
+
+# 첫 화면(newhealth.kr/) → 혈관체크 (광고 주소의 ?utm_... 은 그대로 따라감)
+[[redirects]]
+  from = "/"
+  to = "/bloodcheck/"
+  status = 302
+
+# 원본 복사본은 밖에 보이지 않게
+[[redirects]]
+  from = "/bloodcheck/_source_*"
+  to = "/404"
+  status = 404
+  force = true
