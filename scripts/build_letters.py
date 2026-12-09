@@ -40,6 +40,10 @@ function feLetter(t){
   return fetch(FE.URL,{method:'POST',headers:{'apikey':FE.KEY,'Authorization':'Bearer '+FE.KEY,'Content-Type':'application/json'},
     body:JSON.stringify({p_t:t,p_key:FE.LETTER})}).then(function(r){return r.json();}).then(feShape);
 }
+/* 체험 버튼에 손님 토큰·편지 키를 붙여 /trial/ 로 (열람·신청 기록용) */
+document.addEventListener('DOMContentLoaded',function(){ var t=feT(); if(FE.DEMO) t=null;
+  var qs='?from='+encodeURIComponent(FE.LETTER)+(t&&/^[0-9a-f]{10}$/.test(t)?'&t='+t:'')+(FE.DEMO?'&demo=1':'');
+  Array.prototype.forEach.call(document.querySelectorAll('a[href^="/trial/"]'),function(a){ a.setAttribute('href','/trial/'+qs); }); });
 /* ============================================= */
 </script>
 """
