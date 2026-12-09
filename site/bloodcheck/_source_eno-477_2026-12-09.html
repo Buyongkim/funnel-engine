@@ -1,0 +1,1095 @@
+<!-- ============================================================
+     혈관건강 체크 페이지 (워드프레스 '사용자 정의 HTML' 블록용)
+     - 아래 CONFIG 부분만 채우면 됩니다 (스크립트 맨 위)
+     - 앞 페이지에서 ?lid=고객번호 로 넘어오면 그 고객 기록에 결과가 붙습니다
+     ============================================================ -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
+<style>
+/* ▼ 이 페이지에서만: 테마 상단(사이트 이름·메뉴)·페이지 제목·하단(푸터) 숨기기, 여백 줄이기 */
+.site-header,.main-navigation,#site-navigation,#mobile-header,.mobile-header-navigation,.top-bar,.entry-header,.page-header{display:none!important}
+.site-footer,.footer-widgets,#footer-widgets,.site-info,.generate-back-to-top,footer.site-footer{display:none!important}
+.site-content{padding-top:0!important}
+.inside-article,.separate-containers .inside-article,.one-container .site-content{padding:0!important;background:transparent!important}
+.separate-containers .site-main{margin-top:0!important}
+body{background:#fff!important;overflow-x:hidden}
+.site,.site-content,.content-area,.site-main,.inside-article,.entry-content,.grid-container,.container{max-width:100%!important}
+#vc-app .vc-type2{background:var(--c-cream);border-left:5px solid var(--c-bad);border-radius:10px;padding:16px 16px 6px;margin:6px 0 18px}
+#vc-app .vc-type2 .nm{display:inline-block;background:var(--c-bad);color:#fff;font-size:14px;font-weight:700;padding:2px 12px;border-radius:20px}
+#vc-app .vc-type2 h3{font-size:22px;line-height:1.45;margin:8px 0 8px;color:var(--c-bad);font-weight:900}
+#vc-app .vc-type2 p{font-size:16px;margin:0 0 10px}
+#vc-app .vc-ratio{border:2px solid var(--c-line);border-radius:12px;padding:16px;margin:0 0 18px}
+#vc-app .vc-ratio .rt{font-weight:900;font-size:19px;margin-bottom:10px}
+#vc-app .vc-ratio .rbar{display:flex;height:40px;border-radius:10px;overflow:hidden;font-weight:700;font-size:15px;color:#fff}
+#vc-app .vc-ratio .rbar div{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-width:78px}
+#vc-app .vc-ratio .ra{background:#b3342f}#vc-app .vc-ratio .rb{background:#d08a1c}
+#vc-app .vc-ratio .rs{font-size:17px;margin:10px 0 6px}
+#vc-app .vc-ratio .rx{font-size:15px;color:var(--c-sub);margin:0}
+/* 2026-11-05 결과 화면 A/B — B(상담사 편지 상자) */
+#vc-app .vc-letter{background:#fffaf2;border:1px solid var(--c-line);border-radius:14px;padding:22px 20px;margin-top:16px;font-size:19px;line-height:1.85}
+#vc-app .vc-letter p{margin:0 0 14px}
+#vc-app .vc-letter .lt-h{font-size:21px;font-weight:900;line-height:1.6;color:var(--c-text)}
+#vc-app .vc-letter .lt-q{font-weight:700;margin:18px 0 0}
+#vc-app .vc-letter .lt-done{font-weight:700;background:#fff;border-radius:10px;padding:14px;margin:16px 0 0}
+/* 2026-11-09 결과 화면 C(로터스 가설: 해 오신 것·바라는 것 → 전화) */
+#vc-app .vc-letter .c-sub{font-size:17px;color:var(--c-sub);margin:-4px 0 12px}
+#vc-app .vc-letter .vc-opt{font-size:19px;padding:15px 14px;text-align:left;line-height:1.5;word-break:keep-all}
+#vc-app .vc-letter .vc-opt.on::before{content:'✓ '}
+#vc-app .vc-letter .vc-btn:disabled{opacity:.45}
+#vc-app .vc-letter a.vc-btn.tel{background:#2f7d4f;font-size:21px}
+#vc-app .vc-gauge .mean{font-size:15px;color:var(--c-text);background:#faf6f2;border-radius:8px;padding:8px 10px;margin-top:6px}
+#vc-app .vc-offer2 p{margin:0 0 12px;line-height:1.7}
+#vc-app .vc-offer2 .big{font-size:20px;font-weight:900;color:#fff3d6}
+#vc-app .vc-offer2 .hero{font-size:26px;font-weight:900;color:#fff3d6;text-align:center;margin:6px 0 16px}
+#vc-app .vc-offer2 .proof{background:rgba(255,255,255,.14);border-radius:12px;padding:14px;margin-bottom:12px}
+#vc-app .vc-offer2 .pt{font-weight:900;font-size:18px;margin-bottom:8px}
+#vc-app .vc-offer2 .pi{display:flex;gap:10px;align-items:center;font-size:17px;padding:6px 0}
+#vc-app .vc-offer2 .pi span{font-size:26px}
+#vc-app .vc-offer2 .pi b{display:block;color:#fff3d6}
+#vc-app .vc-offer2 .small{font-size:15px}
+#vc-app .vc-offer2 .price{font-size:22px}
+#vc-app .vc-trial{background:rgba(255,255,255,.08);border:1px solid rgba(255,243,214,.35);border-radius:14px;padding:16px 16px 12px;margin:16px 0 14px;text-align:left}
+#vc-app .vc-trial .tt{font-size:21px;font-weight:900;color:#fff3d6;margin:0 0 8px}
+#vc-app .vc-trial p{margin:6px 0;line-height:1.7;word-break:keep-all}
+#vc-app .vc-offer2 .bpx{width:100%;border-collapse:collapse;font-size:20px;text-align:center;color:#fff}#vc-app .vc-offer2 .bpx th{font-size:15px;font-weight:500;padding:4px 0;color:#fff3d6}#vc-app .vc-offer2 .bpx td{padding:4px 0}#vc-app .vc-offer2 .bpx b{color:#fff3d6}
+#vc-app .vc-offer2 .limit{text-align:center;font-size:16px;margin:12px 0 0;color:#fff3d6}
+</style>
+<div id="vc-app"></div>
+<style>
+#vc-app{--c-main:#c8643b;--c-main2:#b5582f;--c-gold:#e0875c;--c-cream:#fdf3ec;--c-line:#f0d9cb;--c-acc:#b5582f;--c-accbg:#fdf1ea;--c-text:#2b2b2b;--c-sub:#6b6b6b;--c-good:#2f7d4f;--c-warn:#d08a1c;--c-bad:#b3342f;
+  width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:0;padding:0 14px 40px;font-family:'Noto Sans KR',sans-serif;color:var(--c-text);font-size:18px;line-height:1.65;word-break:keep-all;box-sizing:border-box}
+#vc-app *{box-sizing:border-box}
+#vc-app > *{max-width:560px;margin-left:auto!important;margin-right:auto!important}
+@media (max-width:480px){#vc-app .vc-card{padding:20px 16px}#vc-app .vc-intro{padding-top:18px}#vc-app .vc-intro .shock{font-size:52px}}
+
+#vc-app p{margin:0 0 12px}
+#vc-app button{font-family:inherit;cursor:pointer;border:0;-webkit-appearance:none;appearance:none}
+#vc-app .vc-card{background:#fff;border:1px solid var(--c-line);border-radius:16px;padding:24px 20px;margin-top:16px;box-shadow:0 4px 14px rgba(200,100,59,.08)}
+#vc-app .vc-hero{background:var(--c-main);color:#fff;border-radius:18px;padding:32px 22px;margin-top:16px;text-align:center}
+#vc-app .vc-hero .tag{display:inline-block;background:rgba(255,255,255,.14);border-radius:30px;padding:4px 14px;font-size:14px;margin-bottom:14px}
+#vc-app .vc-hero h1{font-size:28px;line-height:1.4;font-weight:900;margin:0 0 14px;color:#fff}
+#vc-app .vc-hero p{color:#f1e4d6;font-size:17px}
+#vc-app .vc-points{display:flex;gap:8px;margin:18px 0 0}
+#vc-app .vc-points div{flex:1;background:rgba(255,255,255,.1);border-radius:10px;padding:10px 4px;font-size:14px;color:#fff}
+#vc-app .vc-points b{display:block;font-size:20px;color:#f3d28b}
+#vc-app .vc-btn{display:block;width:100%;background:var(--c-main);color:#fff;font-size:20px;font-weight:700;padding:18px;border-radius:12px;margin-top:18px;text-align:center;text-decoration:none}
+#vc-app .vc-btn:hover{background:var(--c-main2)}
+#vc-app .vc-btn.gold{background:#fff;color:var(--c-main2)}
+#vc-app .vc-btn.kakao{background:#FEE500;color:#191919}
+#vc-app .vc-or{text-align:center;color:var(--c-sub);font-size:16px;margin:18px 0 -8px}
+#vc-app .vc-btn[disabled]{opacity:.4;cursor:not-allowed}
+#vc-app .vc-link{background:none;color:var(--c-sub);text-decoration:underline;font-size:16px;display:block;margin:14px auto 0;padding:6px}
+#vc-app .vc-prog{margin-top:20px}
+#vc-app .vc-prog .bar{height:8px;background:#eee4d8;border-radius:8px;overflow:hidden}
+#vc-app .vc-prog .fill{height:100%;background:var(--c-gold);transition:width .3s}
+#vc-app .vc-prog .meta{display:flex;justify-content:space-between;font-size:14px;color:var(--c-sub);margin-top:6px}
+#vc-app .vc-sec{font-size:15px;font-weight:700;color:var(--c-gold);margin-bottom:6px}
+#vc-app .vc-q{font-size:23px;font-weight:700;line-height:1.5;margin:4px 0 20px}
+#vc-app .vc-opt{display:block;width:100%;background:var(--c-cream);border:2px solid var(--c-line);color:var(--c-text);font-size:20px;font-weight:500;padding:17px;border-radius:12px;margin-bottom:10px;text-align:center}
+#vc-app .vc-opt{-webkit-tap-highlight-color:transparent;outline:none}
+#vc-app .vc-opt.on{border-color:var(--c-main);background:#fff;color:var(--c-main);font-weight:700}
+@media (hover:hover) and (pointer:fine){#vc-app .vc-opt:hover{border-color:var(--c-main);background:#fff;color:var(--c-main);font-weight:700}}
+#vc-app .vc-back{background:none;color:var(--c-sub);font-size:16px;padding:8px 0;margin-top:6px}
+#vc-app .vc-check{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--c-line);font-size:16px}
+#vc-app .vc-check input{width:22px;height:22px;margin-top:3px;flex-shrink:0;accent-color:var(--c-main)}
+#vc-app .vc-check .more{background:none;color:var(--c-sub);font-size:14px;text-decoration:underline;padding:0 0 0 4px}
+#vc-app .vc-terms{display:none;background:#f6f3ee;border-radius:8px;padding:10px 12px;font-size:14px;color:#555;margin:0 0 6px 32px;line-height:1.6}
+#vc-app .vc-terms.open{display:block}
+#vc-app .vc-input{display:block;width:100%;font-size:19px;padding:14px;border:2px solid var(--c-line);border-radius:10px;margin-top:10px;font-family:inherit}
+#vc-app .vc-err{color:var(--c-bad);font-size:15px;margin-top:10px}
+#vc-app .vc-gauge{margin:14px 0 20px}
+#vc-app .vc-gauge .top{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+#vc-app .vc-gauge .top .lv{font-size:15px;padding:2px 10px;border-radius:20px;color:#fff}
+#vc-app .vc-gauge .bar{height:14px;background:#eee4d8;border-radius:10px;overflow:hidden;margin-top:8px}
+#vc-app .vc-gauge .fill{height:100%;border-radius:10px;transition:width 1s}
+#vc-app .vc-gauge .num{font-size:14px;color:var(--c-sub);margin-top:4px}
+#vc-app .vc-type{background:var(--c-cream);border-left:5px solid var(--c-main);border-radius:10px;padding:18px;margin-top:6px}
+#vc-app .vc-type .nm{font-size:15px;font-weight:700;color:var(--c-gold)}
+#vc-app .vc-type h3{font-size:22px;line-height:1.45;margin:4px 0 10px;color:var(--c-main);font-weight:900}
+#vc-app .vc-offer{background:var(--c-main);color:#fff;border-radius:16px;padding:24px 20px;margin-top:16px}
+#vc-app .vc-offer h3{color:#fff;font-size:22px;line-height:1.45;margin:0 0 10px;font-weight:900}
+#vc-app .vc-offer p{color:#fff;font-size:17px}
+#vc-app .vc-offer .price{font-size:30px;font-weight:900;color:#fff3d6;margin:8px 0 0}
+#vc-app .vc-note{background:#fff7e6;border:1px solid #f0d49b;border-radius:10px;padding:14px;font-size:16px;margin-top:16px}
+#vc-app .vc-disc{font-size:13px;color:#888;margin-top:20px;line-height:1.6}
+#vc-app .vc-intro{padding:28px 4px 0}
+#vc-app .vc-intro .hello{color:var(--c-main);font-weight:700;font-size:19px;margin:0 0 4px}
+#vc-app .vc-intro .shock{font-size:60px;line-height:1.1;font-weight:900;letter-spacing:-2px;color:#b3342f;margin:0 0 18px}
+#vc-app .vc-intro .lead{font-size:20px;line-height:1.7;font-weight:500;color:var(--c-text);margin:0 0 20px}
+#vc-app .vc-intro .insight-box{background:var(--c-accbg);border-left:5px solid #e0875c;border-radius:10px;padding:18px 18px 6px;margin:0 0 20px}
+#vc-app .vc-intro .insight-box p{font-size:18px;margin:0 0 12px}
+#vc-app .vc-intro .insight-box .q{font-weight:700;color:var(--c-acc)}
+#vc-app .vc-intro .muted{color:var(--c-sub);font-size:17px;margin:0 0 4px}
+#vc-app .vc-intro .benefit-list{background:#fff;border:1px solid var(--c-line);border-radius:14px;padding:18px;margin-top:12px}
+#vc-app .vc-intro .benefit-list .lbl{display:block;font-size:15px;font-weight:700;color:var(--c-acc);margin-bottom:10px}
+#vc-app .vc-intro .benefit-item{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:18px;font-weight:500}
+#vc-app .vc-intro .benefit-item svg{flex-shrink:0;margin-top:3px}
+#vc-app .vc-intro .score-preview{background:var(--c-cream);border:1px solid var(--c-line);border-radius:14px;padding:18px;margin-top:14px;text-align:center}
+#vc-app .vc-intro .sp-t{font-size:18px;margin:0 0 14px}
+#vc-app .vc-intro .sp-t b{color:var(--c-acc)}
+#vc-app .vc-intro .sp-row{display:flex;gap:10px}
+#vc-app .vc-intro .sp-card{flex:1;background:#fff;border:2px solid #e0875c;border-radius:12px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+#vc-app .vc-intro .sp-card .sp-ic{font-size:26px}
+#vc-app .vc-intro .sp-card b{font-size:19px;color:var(--c-acc)}
+#vc-app .vc-intro .sp-card span{font-size:14px;color:var(--c-sub);line-height:1.5}
+#vc-app .vc-intro .sp-meta{font-size:14px;color:var(--c-sub);margin:12px 0 0}
+#vc-app .vc-btn.green{background:#d86f43}
+#vc-app .vc-btn.green:hover{background:#b5582f}
+#vc-app .vc-table .tt{font-weight:700;font-size:16px;margin:14px 0 4px;color:var(--c-main2)}
+#vc-app .vc-table .tt small{font-weight:400;color:var(--c-sub)}
+#vc-app .vc-table .tr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--c-line);font-size:17px}
+#vc-app .chip{font-size:14px;font-weight:700;padding:3px 12px;border-radius:20px;min-width:52px;text-align:center}
+#vc-app .chip.hi{background:#fbe3e1;color:#b3342f}
+#vc-app .chip.mid{background:#fff1d6;color:#a4650f}
+#vc-app .chip.lo{background:#f1f1f1;color:#777}
+#vc-app .vc-table .cnt{display:flex;gap:8px;margin:6px 0 4px}
+#vc-app .vc-table .cnt div{flex:1;background:var(--c-cream);border-radius:10px;padding:10px 4px;text-align:center}
+#vc-app .vc-table .cnt b{display:block;font-size:28px;line-height:1.2}
+#vc-app .vc-table .cnt b.r{color:#b3342f}#vc-app .vc-table .cnt b.o{color:#a4650f}#vc-app .vc-table .cnt b.g{color:#2f7d4f}
+#vc-app .vc-table .cnt span{font-size:14px;color:var(--c-sub)}
+#vc-app .vc-table .lockwrap{position:relative;margin-top:8px}
+#vc-app .vc-table .blur{filter:blur(5px);opacity:.6;pointer-events:none;user-select:none}
+#vc-app .vc-table .lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;background:rgba(255,255,255,.35)}
+#vc-app .vc-gate .gbox{background:#fffdf0;border:2px solid #FEE500;border-radius:12px;padding:16px;text-align:center;margin-bottom:6px}
+#vc-app .vc-gate .gbox p{margin:0 0 8px;font-size:18px}
+#vc-app .vc-gate .gbox .gsub{font-size:16px;color:var(--c-sub);margin:0}
+#vc-app .vc-kbox{border:2px solid #FEE500;background:#fffdf0}
+#vc-app .vc-kbox .kt{font-size:20px;font-weight:900;margin-bottom:8px}
+#vc-app .vc-kbox .sub{font-size:16px;color:var(--c-sub);margin:12px 0 0}
+#vc-app .vc-kbox .done{font-size:18px}
+#vc-app .vc-kbox .confirm{background:#fff;border:1px solid var(--c-line);border-radius:10px;padding:14px;text-align:center;margin-top:12px;font-size:17px}
+#vc-app .vc-kbox .confirm b{font-size:24px;letter-spacing:1px}
+#vc-app .vc-spin{width:46px;height:46px;border:5px solid #eee4d8;border-top-color:var(--c-main);border-radius:50%;margin:30px auto 16px;animation:vcspin 1s linear infinite}
+@keyframes vcspin{to{transform:rotate(360deg)}}
+@media (max-width:400px){#vc-app .vc-hero h1{font-size:24px}#vc-app .vc-q{font-size:21px}}
+</style>
+<script>
+(function(){
+/* ================== ① 여기만 채우세요 ================== */
+var CONFIG = {
+  KAKAO_JS_KEY: '8944a4ae9ce6d3febdb08d5123c09b96',   // JavaScript 키 (채널 추가 창용)
+  KAKAO_REST_KEY: 'c193c1baff6dbf0d4658824c2d686a99',   // REST API 키 (카카오 동의 화면 요청용, client_id) — 유입랜딩과 동일한 키
+  KAKAO_API: '/wp-json/eno/v1/kakao',   // 카카오로그인 PHP 스니펫이 만든 서버 주소 (비밀키는 서버에만 있음, 그대로 두기)
+  CHANNEL_PUBLIC_ID: '_hRlJX',     // 카카오톡 채널 ID (채널 관리자센터 URL의 _로 시작하는 글자, 예: _xaBcDe)
+  REDIRECT_URI: 'https://enohealth.co.kr/bloodcheck/',   // 이 페이지 주소 (카카오 개발자센터 Redirect URI에도 똑같이 등록 — 카카오로그인 PHP 스니펫의 허용 목록에도 이미 등록됨)
+  SHEET_URL: 'https://script.google.com/macros/s/AKfycbyEVw97E3yThDDRzTKCsXYRCD7Hth5i7ECzukzdrwMVNL9WKY3WI-xujrqXkAkrlrK8Ew/exec',             // 마스터 시트 웹앱 URL
+  TRIAL_URL: 'https://enohealth.co.kr/hoechun-trial/',      // 혈맥 세트 닷새 체험 신청 페이지 (2026-12-02 3일 체험 → 혈맥 세트)
+  TRIAL_PRICE: '23,000원',
+  COMPANY: '퍼널AI',    // 개인정보 수집 주체 (상호명)
+  KEEP_PERIOD: '수집일로부터 1년 또는 동의 철회 시까지'
+};
+/* ====================================================== */
+
+var Q = [
+  /* 2026-12-09 로터스 "12문항, 혈류·혈관 두 관점": 자리(저장 순서)는 그대로, x = 뺀 문항(묻지 않음, 저장 ''), 묻는 순서는 ORDER */
+  {s:'C',t:'지금 혈압약을 드시고 계신가요?',k:'bpMed',sec:'먼저, 혈압부터 여쭤볼게요'},
+  {s:'A',t:'수시로 손끝·발끝이 시리다'},
+  {s:'A',t:'가만히 있어도 손발이 저리거나 찌릿하다'},
+  {s:'A',t:'자다가 다리에 쥐가 난다'},
+  {s:'A',t:'저녁이 되면 다리가 붓고 무겁다'},
+  {s:'A',t:'아침에 일어나면 뒷목·어깨가 뻣뻣하다'},
+  {s:'A',t:'단어가 입에서 맴돌거나, 오후면 머리가 멍하다'},
+  {s:'A',t:'계단 두 층만 올라도 숨이 차고 쉽게 지친다',x:1},
+  {s:'A',t:'사람 이름이나 단어가 입에서 맴돌고 안 나온다',x:1},
+  {s:'B',t:'나이대를 골라 주세요',k:'age',opt:[['50대 이하',0],['60대',1],['70대',2],['80대 이상',3]]},   /* 2026-12-09 나이대 버튼(적기 ✕) */
+  {s:'B',t:'혈압이 높다는 진단을 받으신 적이 있나요?',sec:'먼저, 혈압부터 여쭤볼게요'},
+  {s:'B',t:'고지혈증 진단을 받은 적이 있다'},
+  {s:'B',t:'혈당이 높다는 진단을 받은 적이 있다'},
+  {s:'B',t:'담배를 피우거나, 피운 기간이 10년 이상이다'},
+  {s:'B',t:'일주일에 3일 이상 운동을 한다<br><small>(걷기 포함)</small>',opt:[['예',0],['아니오',2]]},   /* 2026-12-09 예=운동함(0점), 아니오=운동 부족(2점·저장 "예") */
+  {s:'B',t:'짜고 기름진 음식이나 외식을 자주 먹는다',x:1},
+  {s:'B',t:'잠이 6시간이 안 되거나, 스트레스가 많은 편이다',x:1},
+  {s:'B',t:'부모·형제 중 혈압·심장·뇌혈관 질환이 있는 분이 있다'}
+];
+/* 묻는 순서(Q 자리 번호): 혈압 진단 → 혈압약(진단 '예'만) → 혈류 하루 순서 → 흡연·걷기·가족력 → 고지혈·혈당 */
+var ORDER=[10,0,5,1,2,6,4,3,9,13,14,17,11,12];
+var AGE_PT=[0,1,2,2], AGE_TXT=['50대 이하','60대','70대','80대 이상'];   /* 나이대 → 혈관 점수, 글자 */
+function vis(i){ if(Q[i].x) return false; if(Q[i].k==='bpMed') return S.ans[10]===2; return true; }
+function visList(){ return ORDER.filter(vis); }
+function posOf(i){ return visList().indexOf(i); }
+function medAuto(){   /* 혈압 진단 '아니오'면 혈압약 = 아니오(묻지 않음). 다시 '예'로 바꾸면 혈압약을 물음 */
+  if(S.ans[10]===2){ if(S.medAuto){ delete S.ans[0]; S.medAuto=false; } }
+  else if(S.ans[10]!==undefined){ S.ans[0]='아니오'; S.medAuto=true; }
+}
+function nextFrom(cur){   /* cur 다음에 물을 문항(Q 자리). 없으면 Q.length. 재체크 때 미리 채운 문항은 건너뜀 */
+  while(true){
+    var L=visList(), p=cur<0?0:L.indexOf(cur)+1;
+    if(p>=L.length) return Q.length;
+    var n=L[p];
+    if(S.pre && (n in S.pre)){ S.ans[n]=S.pre[n]; if(n===10) medAuto(); cur=n; continue; }
+    return n;
+  }
+}
+function prevFrom(cur){
+  var L=visList(), p=L.indexOf(cur)-1;
+  while(p>=0 && S.pre && (L[p] in S.pre)) p--;
+  return p>=0?L[p]:cur;
+}
+var A_SHORT=['손발 시림','손발 저림','다리 쥐','다리 부종','목·어깨 뻣뻣','단어 맴돎·오후 멍함','숨참·피로','단어 막힘'];
+var B_SHORT=['60세 이상','혈압 진단받음','고지혈 진단받음','혈당 진단받음','흡연','운동 부족','짜고 기름진 식사','수면 부족·스트레스','가족력'];
+/* 재체크(2차 이상)에서는 다시 묻지 않고 1차 응답을 그대로 쓰는 문항의 인덱스(0-based, Q 배열 기준) */
+var RECHECK_SKIP_IDX = [11,12,13];   // 9=혈압 진단, 10=고지혈 진단, 11=혈당 진단 — 한번 진단받으면 평생 사실이라 매번 물을 필요 없음
+var OPT = {
+  A:[['자주 그렇다',2],['가끔 그렇다',1],['거의 없다',0]],
+  B:[['예',2],['아니오',0]],
+  C:[['예','예'],['아니오','아니오']]
+};
+var SEC = {A:'지금 몸이 보내는 신호 · 최근 한 달 기준',B:'혈관을 낡게 만드는 조건',C:'먼저 두 가지만 여쭤볼게요'};
+
+var TYPES = {
+  both:{nm:'이중 관리형',h:'혈류도 막히고,<br>혈관도 낡아가는 상태입니다',
+    p:['몸은 이미 순환이 부족하다는 신호를 여러 번 보내고 있고, 혈관을 낡게 만드는 조건도 함께 쌓여 있습니다.','<b>혈류</b>와 <b>혈관</b>, 어느 한쪽만 챙겨서는 부족한 단계입니다. 두 가지를 함께 관리하셔야 합니다.'],
+    offer:1},
+  flow:{nm:'순환 정체형',h:'혈관은 아직 괜찮은데,<br>혈류가 막혀 있습니다',
+    p:['혈관을 낡게 만드는 조건은 많지 않지만, 손발·목·머리에서 순환이 부족하다는 신호가 나타나고 있습니다.','지금 관리를 시작하면 몸의 변화를 스스로 확인하기 좋은 단계입니다.'],
+    offer:1},
+  vessel:{nm:'숨은 노화형',h:'아직 못 느낄 뿐,<br>혈관 조건은 쌓이고 있습니다',
+    p:['지금은 불편한 신호가 적어 괜찮다고 느끼실 수 있습니다.','하지만 혈관은 소리 없이 낡아가고, 불편한 신호는 한참 뒤에야 나타나는 경우가 많습니다. <b>증상이 없을 때가 관리를 시작하기 가장 좋은 때</b>입니다.'],
+    offer:1},
+  good:{nm:'양호 유지형',h:'지금의 습관을<br>잘 지키고 계십니다',
+    p:['몸의 신호도, 혈관을 낡게 만드는 조건도 적은 편입니다.','지금처럼 걷고, 싱겁게 드시고, 잘 주무시는 습관을 이어가세요. 6개월 뒤 한 번 더 체크해 보시길 권합니다.'],
+    offer:1}
+};
+
+var app = document.getElementById('vc-app');
+/* 테마와 상관없이: 체크 화면만 남기고 나머지(상단 이름·메뉴·제목·푸터 등)는 모두 숨김 */
+function vcSolo(){
+  var el=app;
+  while(el && el.parentElement && el!==document.body){
+    var par=el.parentElement;
+    Array.prototype.forEach.call(par.children,function(c){
+      if(c!==el && c.id!=='hc-box' && c.id!=='hc-pfloat' && !/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(c.tagName)) c.style.setProperty('display','none','important');   /* 2026-12-09 회춘 창·떠 있는 버튼은 숨기지 않음 */
+    });
+    if(par!==document.body && par!==document.documentElement){
+      par.style.setProperty('padding-top','0','important');
+      par.style.setProperty('margin-top','0','important');
+      par.style.setProperty('background','transparent','important');
+    }
+    el=par;
+  }
+  document.body.style.setProperty('background','#fff','important');
+}
+vcSolo();
+document.addEventListener('DOMContentLoaded',vcSolo);
+window.addEventListener('load',vcSolo);
+var S = {step:'intro', i:0, ans:[], consent:{p:false,h:false,m:false}, source:'', err:'', lead:null, fixed:null, k:'idle', manual:false, pre:null};
+function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+/* 2026-11-05 로터스 승인: 결과 화면 A/B — A=지금 화면(단삼·체험 안내, 바로 체험) / B=체험 안내 없이 상담사 편지 상자(편지 읽다가 체험).
+   처음 체크한 손님만(문자 링크로 다시 본 결과·재체크는 A/B 없음 = 지금 화면). 같은 기기는 같은 버전. 시험 보기: 주소에 ?vcab=A 또는 ?vcab=B */
+function abArm(){
+  if(S.fixed||S.pre) return '';
+  if(S.ab) return S.ab;
+  var f=new URLSearchParams(location.search).get('vcab'); if(f==='A'||f==='B'||f==='C'){ S.ab=f; return f; }
+  /* 2026-11-09 C 추가: 점수가 둘 다 '양호'인 분은 C에 넣지 않음(A·B 반반). 이미 A·B를 받은 기기는 그대로 */
+  /* 2026-12-07 로터스 "1번부터 해": 결과 A/B/C 시험 끝 — 모두 A(체험 다리). B(편지)·C(질문)의 전화 받기는 A 전화 상자에 [네, 전화 주셔도 됩니다]로 옮김. 예전 기기에 남은 B·C 값도 A로 */
+  S.ab='A'; return 'A';
+  var r0=score(), good0=level(r0.a)[0]==='양호'&&level(r0.b)[0]==='양호';
+  var v=ls('vc_ab_result');
+  if(v!=='A'&&v!=='B'&&!(v==='C'&&!good0)){ var x=Math.random(); v=good0?(x<0.5?'A':'B'):(x<1/3?'A':x<2/3?'B':'C'); ls('vc_ab_result',v); }
+  S.ab=v; return v;
+}
+function abTm(){   /* B: 담당 상담사 이름·번호 — 접수 직후 배정되므로 몇 번 물어봄(체험 페이지와 같은 창구) */
+  if(S.tmAsk||!S.lead||!S.lead.lid) return; S.tmAsk=true;
+  var ld=S.lead.lid, tries=0, H={'apikey':'sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ','Authorization':'Bearer sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ','Content-Type':'application/json'};
+  function again(){ if(++tries<10) setTimeout(poll,2500); }
+  function poll(){
+    fetch('https://oywtjmrsokrunbaozyav.supabase.co/rest/v1/rpc/page_tm',{method:'POST',headers:H,body:JSON.stringify({p_lid:ld,p_t:'',p_ph:''})})
+      .then(function(r){return r.json();}).then(function(tm){
+        if(typeof tm!=='string'||!tm){ again(); return; }
+        S.tmName=tm; try{ render(); }catch(e){}
+        return fetch('https://oywtjmrsokrunbaozyav.supabase.co/rest/v1/rpc/page_bank',{method:'POST',headers:H,body:JSON.stringify({p_tm:tm,p_lid:ld,p_t:''})})
+          .then(function(r){return r.json();}).then(function(j){ if(j&&j.tel&&j.tel_tm===tm){ S.tmTel='010-5663-5989'; try{ render(); }catch(e){} } });
+      }).catch(again);
+  }
+  setTimeout(poll,1500);
+}
+function letterBox(r,la,lb){
+  var nm=S.name?esc(S.name)+'님':'', tm=S.tmName||'', tel=S.tmTel||'';
+  var good=la[0]==='양호'&&lb[0]==='양호';
+  var h='<div class="vc-letter">';
+  if(good) h+='<p class="lt-h">'+(nm?nm+', ':'')+'지금까지 혈관을 잘 지켜 오셨습니다.</p><p>다만 혈관은 나이와 함께 조용히 변합니다. 이 점수를 오래 지키시도록 돕고 싶습니다.</p>';
+  else h+='<p class="lt-h">'+(nm?nm+', ':'')+'이 점수를 혼자 끌어안고 계시지 않으셔도 됩니다.</p><p>마음이 쓰이셨을 겁니다. 그래도 지금 아신 것이 다행입니다.</p>';
+  h+=r.bpMed==='예'?'<p>혈압약을 꾸준히 드셔도 혈관 점수는 낮게 나올 수 있습니다. 혈압약이 맡은 일은 혈압 수치를 조절하는 것이기 때문입니다.</p>':'<p>혈압 수치가 괜찮아도, 혈관은 다를 수 있습니다.</p>';
+  h+='<p>'+'저는 엔오건강 <b>생활관리연구소장 윤정</b>입니다. <b>25,000명이 넘는 분들</b>을 상담해 왔습니다. '+
+     '내일 아침 9시쯤부터 매일, <b>'+(tm?'제 번호':'저희 번호')+(tel?'('+esc(tel)+')':'')+'</b>로 '+(nm?nm+' ':'')+'결과에 맞춘 편지를 보내 드립니다. <b>꼭 읽어 주세요.</b> 번호를 저장해 두시면 놓치지 않으십니다. 읽으시다 궁금하면 언제든 전화 주세요.</p>';
+  if(S.callAns==='yes') h+='<p class="lt-done">감사합니다. 평일 낮에 '+(tel?esc(tel)+'로 ':'')+'전화드리겠습니다. 편히 받아 주세요.</p>';
+  else if(S.callAns==='tel') h+='<p class="lt-done">전화가 연결되지 않았다면, 제가 곧 다시 전화드리겠습니다.</p>';
+  else if(S.callAns==='no') h+='<p class="lt-done">네, 편지만 보내 드리겠습니다. 궁금하실 때 언제든 전화 주세요.</p>';
+  else h+='<p class="lt-q">'+(tm?'제가':'저희가')+' 한 번 전화드려도 괜찮으시겠어요?</p>'+
+     /* 2026-11-10 로터스 "지금 바로 전화하기를 싹 다 넣어야 돼": B에도 바로 거는 버튼(번호를 받아 왔을 때만) */
+     (tel?'<p>지금 궁금하신 것이 있으면 바로 전화 주세요.</p>'+
+          '<a class="vc-btn tel" data-a="ctel" href="tel:'+esc(tel.replace(/[^0-9]/g,''))+'">📞 지금 전화하기<br><span style="font-size:17px;font-weight:500">'+esc(tm)+' '+esc(tel)+'</span></a>':'')+
+     '<button class="vc-btn" data-a="callok"'+(tel?' style="background:#fff;color:var(--c-main);border:2px solid var(--c-main)"':'')+'>네, 전화 주셔도 됩니다</button>'+
+     '<button class="vc-link" data-a="letteronly">편지만 받아 볼게요</button>';
+  return h+'</div>';
+}
+/* 2026-11-10 로터스 승인: A(체험 안내 화면)에도 [지금 전화하기] — 담당 상담사 번호를 받아 왔을 때만 보임 */
+/* 2026-12-08 체험 시험 1(로터스 2026-12-07 "1번으로 가자. 4번도 같이 시험"): 결과 화면 체험 상자 끝.
+   가(g) = 지금처럼 체험 페이지로 · 나(n) = 한 번 눌러 신청 → 윤정 전화. 같은 기기는 같은 쪽. 시험 보기: ?vctr=g 또는 ?vctr=n
+   손님번호(lid)가 없으면 나도 가처럼(신청을 받을 수 없음) — 기록은 실제로 보인 쪽 */
+var TR_KIND='consult';   /* 나의 접수 창구. 'consult' = 상담 요청과 같음(계좌 문자·발주 없음) */
+function trArm(){
+  if(S.trArm) return S.trArm;
+  var f=new URLSearchParams(location.search).get('vctr'), v;
+  if(f==='g'||f==='n') v=f;
+  else { v=ls('vc_tr_arm'); if(v!=='g'&&v!=='n'){ v=Math.random()<0.5?'g':'n'; ls('vc_tr_arm',v); } }
+  if(v==='n'&&!(S.lead&&S.lead.lid)) v='g';
+  S.trArm=v; return v;
+}
+/* 2026-12-09 로터스 "버튼 없이 바로 보게, 맥압에서처럼": 결과 바로 밑에 혈관 회춘 체험(/hoechun-trial/, WPCode 1056)을 그대로 이어 보여 줌.
+   창(iframe)은 #vc-app 바로 밑에 한 번만 만들고 다시 그려도 그대로 둠(읽던 자리·고른 시간 유지). 높이·신청 칸 위치는 회춘 페이지가 알려 줌(?hce=1).
+   떠 있는 [체험 신청하기]는 회춘 글이 화면에 들어오면 보이고, '체험 신청하는 법'에 닿으면 숨김 */
+var HC_URL='https://enohealth.co.kr/hoechun-trial/', HC={apply:-1,how:-1,init:false};
+function hcMount(from){
+  var box=document.getElementById('hc-box');
+  if(!box){ box=document.createElement('div'); box.id='hc-box'; box.setAttribute('style','width:100%;margin:0;padding:0'); app.parentNode.insertBefore(box,app.nextSibling); }
+  if(!HC.init) hcInit();
+  var lid=S.lead&&S.lead.lid?S.lead.lid:'', pv=!!(window.__mkPV||new URLSearchParams(location.search).get('view'));
+  var src=HC_URL+'?hce=1&from='+from+(lid?'&lid='+encodeURIComponent(lid):'')+(pv?'&view=1':'');
+  var f=document.getElementById('hc-frame');
+  if(!f||f.getAttribute('data-src')!==src){ HC.apply=-1; HC.how=-1;
+    box.innerHTML='<iframe id="hc-frame" data-src="'+src+'" src="'+src+'" title="혈관 회춘 체험" scrolling="no" style="display:block;width:100%;height:2400px;border:0;margin:0;padding:0;background:#fff;overflow:hidden"></iframe>'; }
+  box.style.display='block'; hcVP();
+}
+function hcHide(){ var b=document.getElementById('hc-box'); if(b) b.style.display='none'; var p=document.getElementById('hc-pfloat'); if(p) p.style.display='none'; }
+function hcVP(){
+  var f=document.getElementById('hc-frame'), box=document.getElementById('hc-box'), b=document.getElementById('hc-pfloat');
+  if(!f||!box||box.style.display==='none'){ if(b) b.style.display='none'; return; }
+  var r=f.getBoundingClientRect(), vh=window.innerHeight||700;
+  try{ f.contentWindow.postMessage({hcvp:{top:Math.round(-r.top),h:vh}},'https://enohealth.co.kr'); }catch(_e){}
+  if(b){ var show=r.top<vh*0.6 && r.bottom>vh && !(HC.how>0 && r.top+HC.how<vh*0.95); b.style.display=show?'block':'none'; }
+}
+function hcInit(){
+  HC.init=true;
+  window.addEventListener('message',function(e){
+    if(e.origin!=='https://enohealth.co.kr') return; var d=e.data, f=document.getElementById('hc-frame');
+    if(!d||!f||e.source!==f.contentWindow) return;
+    if(d.hc==='size'){ if(d.h>300) f.style.height=d.h+'px'; HC.apply=d.apply; HC.how=d.how; hcVP(); }
+    else if(d.hc==='go'){ window.scrollTo({top:f.getBoundingClientRect().top+window.pageYOffset+d.y-12,behavior:'smooth'}); }
+  });
+  window.addEventListener('scroll',hcVP,{passive:true}); window.addEventListener('resize',hcVP);
+  var b=document.createElement('a'); b.id='hc-pfloat'; b.href='#'; b.textContent='체험 신청하기';
+  b.setAttribute('style','display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:99999;width:calc(100% - 32px);max-width:440px;box-sizing:border-box;padding:17px 10px;border-radius:14px;background:#8f1d2c;color:#fff;text-align:center;text-decoration:none;font-size:21px;font-weight:800;font-family:inherit;box-shadow:0 8px 22px rgba(60,10,20,.28)');
+  b.addEventListener('click',function(e){ e.preventDefault(); var f=document.getElementById('hc-frame'); var y=HC.apply>0?HC.apply:HC.how; if(!f||!(y>0)) return;
+    window.scrollTo({top:f.getBoundingClientRect().top+window.pageYOffset+y-12,behavior:'smooth'});
+    try{ if(window.clarity) clarity('event','hc_pfloat'); if(window.gtag) gtag('event','hc_pfloat'); }catch(_e){} });
+  document.body.appendChild(b);
+}
+function judgeBox(){   /* 2026-12-08 로터스 "문장이 너무 길다. 첫날부터 확인 → 자신 있게 권함 → 300분 신청해서 알아보라 → 윤정 전화, 기다리기 싫으면 지금 전화" */
+  var arm=trArm(), lid=S.lead&&S.lead.lid?S.lead.lid:'', tel='010-5663-5989';
+  var h='<div class="jd" style="border-top:1px solid rgba(255,255,255,.35);margin-top:22px;padding-top:20px">'+
+    '<h3>몇 달 기다리지 마십시오.<br>첫날 30분이면 압니다.</h3>'+
+    '<p>그래서 자신 있게 체험을 권해 드립니다.</p>'+
+    '<p>드시기 전과 드시고 30분 뒤,<br>선생님 혈압계로 재 보십시오.<br><b>혈압이 실제로 내려가는지 직접 확인하시면 됩니다.</b></p>'+
+    '<div class="proof" style="text-align:center"><div class="pt">혈맥 세트 5일분</div>'+
+    '<p style="margin:0 0 6px">천혈단 10포 + 엔오플렉스 20정</p>'+
+    '<p class="big" style="margin:0">'+CONFIG.TRIAL_PRICE+' · 무료배송</p>'+
+    '<p style="margin:8px 0 0">선착순 300분입니다.<br>아직 받으실 수 있는지, 신청하시면 알려 드립니다.</p></div>'+
+    '<p class="small" style="text-align:center">혈압계가 없으신 분도 확인하는 방법을 알려 드립니다.</p>';
+  if(arm==='n'){
+    if(S.trDone) h+='<div class="proof" style="text-align:center"><p class="big" style="margin:0 0 10px">신청되었습니다.</p>'+
+      '<p style="margin:0">생활관리연구소장 윤정이 곧 전화드립니다.<br>받으실 수 있는지도 그때 알려 드립니다.</p></div>';
+    else h+='<button class="vc-btn gold" data-a="trapply" style="font-size:22px;padding:20px">첫날 30분,<br>제 혈압 확인해 보기</button>'+
+      '<p class="small" style="margin:10px 0 0;text-align:center">신청하시면 생활관리연구소장 윤정이 전화드립니다.</p>';
+    if(S.callAns==='tel') h+='<p class="small" style="text-align:center">전화가 연결되지 않았다면, 곧 다시 전화드리겠습니다.</p>';
+    else h+='<p class="small" style="margin:16px 0 8px;text-align:center">기다리기 싫으시면 지금 바로 전화하세요.</p>'+
+      '<a class="vc-btn tel" data-a="ctel" style="background:#2b2b2b;color:#fff" href="tel:'+tel.replace(/-/g,'')+'">📞 지금 전화하기<br><span style="font-size:17px;font-weight:500">윤정 '+tel+'</span></a>';
+  } else {
+    h+='<a class="vc-btn gold" data-ev="bridge" href="'+CONFIG.TRIAL_URL+'?from=check'+(lid?'&lid='+encodeURIComponent(lid):'')+'" style="font-size:22px;padding:20px">5일 체험 자세히 보기 →</a>';
+  }
+  return h+'</div>';
+}
+function aCall(){
+  var tm=S.tmName||'', tel=S.tmTel||''; if(!tm||!tel||S.trArm==='n') return '';   /* 나는 체험 상자 안에 전화가 있음 */
+  var c=tm.charCodeAt(tm.length-1), j=(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28===0)?'가':'이';
+  var h='<div class="vc-letter" id="vc-acall"><p class="lt-h">먼저 물어보고 싶으신가요?</p>'+
+        '<p>엔오건강 <b>생활관리연구소장 윤정</b>이 결과를 함께 봐 드립니다.</p>';
+  if(S.callAns==='tel') h+='<p class="lt-done">전화가 연결되지 않았다면, 제가 곧 다시 전화드리겠습니다.</p>';
+  else if(S.callAns==='yes') h+='<p class="lt-done">감사합니다. 평일 낮에 '+esc(tel)+'로 전화드리겠습니다. 편히 받아 주세요.</p>';
+  else h+='<a class="vc-btn tel" data-a="ctel" href="tel:'+esc(tel.replace(/[^0-9]/g,''))+'">📞 지금 전화하기<br><span style="font-size:17px;font-weight:500">'+esc(tm)+' '+esc(tel)+'</span></a>'+
+     '<button class="vc-btn" data-a="callok" style="background:#fff;color:var(--c-main);border:2px solid var(--c-main)">네, 전화 주셔도 됩니다</button>';   /* 2026-12-07 B·C에서 옮김(상담 요청 접수) */
+  return h+'</div>';
+}
+/* 2026-11-09 결과 화면 C — 1) 해 오신 것(여러 개) 2) 바라는 것(하나) 3) 그 둘로 말씀드리고 전화. 보기 문구는 /check-new/와 같음 */
+var C_TRY=['혈압약 복용','걷기·등산·헬스 등 운동','식이조절·체중 관리','건강식품','천연약초·한방','아직 특별히 해본 것은 없어요'];
+var C_WISH=['약에만 기대지 않고, 스스로도 관리하고 싶어요','뇌졸중·심장병 걱정 없이 지내고 싶어요','신장·눈 손상 같은 다른 합병증 걱정 없이 지내고 싶어요','먹고 싶은 음식을 덜 참으며 살고 싶어요','혈압 걱정 없이 등산·골프·해외여행·크루즈를 즐기고 싶어요','가족에게 짐이 되지 않고 스스로 건강을 챙기며 살고 싶어요'];
+var C_WISH_S=['약에만 기대지 않고 스스로 관리하는 것','뇌졸중·심장병 걱정 없이 지내는 것','합병증 걱정 없이 지내는 것','먹고 싶은 음식을 덜 참으며 사는 것','혈압 걱정 없이 등산·여행을 즐기는 것','가족에게 짐이 되지 않고 스스로 건강을 챙기는 것'];
+var C_TRY_S=['혈압약','운동','식이조절','건강식품','약초·한방'];
+function cExtra(){ return {result_ab:'C',experience:(S.cTry||[]).map(function(i){return C_TRY[i];}),wish:S.cWish==null?[]:[C_WISH[S.cWish]]}; }
+function cBox(r){
+  var nm=S.name?esc(S.name)+'님':'선생님', tm=S.tmName||'', tel=S.tmTel||'', st=S.cStep||1, h='<div class="vc-letter" id="vc-c">';
+  if(st===1){
+    var t=S.cTry||[];
+    h+='<p class="lt-h">생각보다 점수가 낮게 나와<br>마음이 쓰이시지요?</p>'+
+       '<p>'+nm+'께서 그동안 혈압을 위해 해 오신 것을 여쭤봐도 될까요?</p><p class="c-sub">해당하는 것을 모두 눌러 주세요.</p>';
+    C_TRY.forEach(function(o,i){ h+='<button class="vc-opt'+(t.indexOf(i)>=0?' on':'')+'" data-a="ctry" data-v="'+i+'">'+o+'</button>'; });
+    h+='<button class="vc-btn" data-a="cnext" '+(t.length?'':'disabled')+'>다음</button>';
+  } else if(st===2){
+    var none=(S.cTry||[]).indexOf(5)>=0;
+    h+='<p class="lt-h">'+(none?'괜찮습니다. 지금 아셨으니<br>이제 시작하시면 됩니다.':'그렇게 애써 오셨는데<br>점수가 이렇게 나오니<br>속상하셨을 것 같습니다.')+'</p>'+
+       '<p>'+nm+'께서 혈압 관리로 <b>가장 바라시는 것</b>은 무엇인가요?</p><p class="c-sub">하나만 골라 주세요.</p>';
+    C_WISH.forEach(function(o,i){ h+='<button class="vc-opt" data-a="cwish" data-v="'+i+'">'+o+'</button>'; });
+  } else {
+    var tr=(S.cTry||[]).filter(function(i){return i<5;}).map(function(i){return C_TRY_S[i];}), w=C_WISH_S[S.cWish];
+    h+=(tr.length?'<p class="lt-h">'+nm+'께서는 그동안 <b>'+tr.join(', ')+'</b>'+(tr[tr.length-1]==='식이조절'?'로':'으로')+' 꾸준히 애써 오셨습니다.</p>'+
+         '<p>그런데도 가장 바라시는 <b>‘'+w+'’</b>에는 아직 닿지 못하셨네요.</p>'
+       :'<p class="lt-h">'+nm+'께서 가장 바라시는 것은<br><b>‘'+w+'’</b>이군요.</p>'+
+         '<p>무엇부터 하실지 정하기 전이라면, 지금이 돈과 시간을 헛되이 쓰지 않을 때입니다.</p>')+
+       '<p>'+'저는 엔오건강 <b>생활관리연구소장 윤정</b>입니다. 그동안 25,000명이 넘는 분들을 상담하며 알게 된 것이 있습니다.</p>'+
+       '<p><b>'+nm+'께서 그 바람에 가까워지실 수 있는 방법</b>을 안내해 드리고 싶습니다.</p>';
+    if(S.callAns==='yes') h+='<p class="lt-done">감사합니다. 평일 낮에 '+(tel?esc(tel)+'로 ':'')+'전화드리겠습니다. 편히 받아 주세요.</p>';
+    else if(S.callAns==='tel') h+='<p class="lt-done">전화가 연결되지 않았다면, 제가 곧 다시 전화드리겠습니다.</p>';
+    else if(S.callAns==='no') h+='<p class="lt-done">네, 내일 아침 9시쯤부터 '+(tm?'제 번호':'저희 번호')+'로 편지를 보내 드리겠습니다. <b>꼭 읽어 주세요.</b> 궁금하실 때 언제든 전화 주세요.</p>';
+    else{
+      h+='<p class="lt-q">지금 안내를 받고 싶으시면 '+(tm?'저에게':'저희에게')+' 바로 전화 주세요.</p>'+
+        (tel?'<a class="vc-btn tel" data-a="ctel" href="tel:'+esc(tel.replace(/[^0-9]/g,''))+'">📞 지금 전화하기<br><span style="font-size:17px;font-weight:500">'+esc(tm)+' '+esc(tel)+'</span></a>':'')+
+        '<button class="vc-btn" data-a="callok"'+(tel?' style="background:#fff;color:var(--c-main);border:2px solid var(--c-main)"':'')+'>'+(tel?'제가 전화를 받을게요':'네, 전화 주세요')+'</button>'+
+        '<button class="vc-link" data-a="letteronly">지금은 괜찮아요, 편지만 받아 볼게요</button>';
+    }
+  }
+  return h+'</div>';
+}
+function cFocus(top){ var el=document.getElementById('vc-c'); if(!el) return; if(top){ var y=el.getBoundingClientRect().top+window.scrollY-16; window.scrollTo({top:y,behavior:'smooth'}); } }
+function ls(k,v){try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null;}}
+
+function ss(k,v){try{ if(v===undefined) return sessionStorage.getItem(k); if(v===null) sessionStorage.removeItem(k); else sessionStorage.setItem(k,v);}catch(e){return null;}}
+
+function srcFromUrl(){
+  var q = new URLSearchParams(location.search);
+  return q.get('utm_source') || ss('vc_src') || (document.referrer ? '기타유입' : '직접');
+}
+
+/* 재체크 때 다시 묻지 않을 문항을 자동으로 채우며 건너뛴다 (정방향 진행용) */
+function applyPre(i){
+  while(i<Q.length && S.pre && (i in S.pre)){ S.ans[i]=S.pre[i]; i++; }
+  return i;
+}
+/* 같은 문항을 "이전 질문" 버튼으로 되돌아갈 때도 건너뛴다 */
+function skipBackPre(i){
+  while(i>=0 && S.pre && (i in S.pre)) i--;
+  return i;
+}
+
+function score(){
+  if(S.fixed) return S.fixed;
+  var a=0,b=0,aa=[],bb=[],bpMed='',bpMon='';
+  Q.forEach(function(q,i){
+    var v=S.ans[i];
+    if(q.x){ if(q.s==='A') aa.push(''); else if(q.s==='B') bb.push(''); return; }
+    if(q.k==='age'){ b+=(AGE_PT[v]||0); bb.push(v>=1?'예':''); return; }
+    if(q.s==='A'){a+=v;aa.push(v===2?'자주':v===1?'가끔':'없음');}
+    else if(q.s==='B'){b+=v;bb.push(v===2?'예':'아니오');}
+    else if(q.k==='bpMed') bpMed=v; else bpMon=v;
+  });
+  var nA=Q.filter(function(q){return q.s==='A'&&!q.x;}).length*2, nB=Q.filter(function(q){return q.s==='B'&&!q.x;}).length*2;
+  a=Math.round(a/nA*100); b=Math.round(b/nB*100);
+  return {type:typeOf(a,b),a:a,b:b,aa:aa,bb:bb,bpMed:bpMed,bpMon:bpMon};
+}
+function typeOf(a,b){ return a>=37&&b>=37?'both':a>=37?'flow':b>=37?'vessel':'good'; }
+function level(v){ return v>=68?['우려','var(--c-bad)']:v>=37?['주의','var(--c-warn)']:['양호','var(--c-good)']; }
+
+function top(){ var r=app.getBoundingClientRect(); if(r.top<0) window.scrollTo({top:window.scrollY+r.top-20,behavior:'smooth'}); }
+
+function render(){ vcTrack();
+  var h='';
+    /* 2026-11-04 Claude 랜딩(로터스 "랜딩도 너가 마음대로 만들어 봐"): Claude 문자(/m8 → nocust_test_claude)로 온 손님만 첫 화면을 바꿈.
+     문자 내용(한파 전·혈관 점수)을 그대로 이어받고, [시작] 버튼을 첫 화면 안에(스크롤 없이). 음성 없음. 질문·점수·저장은 기존 그대로 */
+  if(S.step==='intro'&&W2){   /* 2026-11-04 로터스 승인: 날씨 문자 새 유입 화면(utm_source=nocust_wind2) — 한 화면·버튼 하나 */
+    h='<section class="vc-intro">'+
+      (S.lead&&S.lead.name?'<p class="hello">'+esc(S.lead.name)+' 님, 반갑습니다</p>':'')+
+      '<h1 class="shock" style="font-size:31px;line-height:1.35;word-break:keep-all;margin-bottom:12px">찬바람에 더 오른 내 혈압,<br>혈관 점수도 더 낮아지면 어쩌죠?</h1>'+
+      '<p class="lead"><b>혈압 수치보다 더 중요한 혈관 건강</b></p>'+
+      '<div class="insight-box"><p>혈압은 재 보셔도, 혈관은 점검해 보셨나요?</p><p class="q">13가지 질문, 1분이면 점검할 수 있습니다.</p></div>'+
+      '<div class="benefit-list">'+
+      '<div class="benefit-item"><svg viewBox="0 0 20 20" fill="none" width="22" height="22"><circle cx="10" cy="10" r="9" stroke="#c8643b" stroke-width="1.6"></circle><path d="M6 10.5l2.5 2.5L14 7" stroke="#c8643b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="word-break:keep-all">내 피가 얼마나 잘 도는지 — <b>혈류&nbsp;점수</b></span></div>'+
+      '<div class="benefit-item"><svg viewBox="0 0 20 20" fill="none" width="22" height="22"><circle cx="10" cy="10" r="9" stroke="#c8643b" stroke-width="1.6"></circle><path d="M6 10.5l2.5 2.5L14 7" stroke="#c8643b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="word-break:keep-all">내 혈관이 얼마나 탄력 있는지 — <b>혈관&nbsp;점수</b></span></div>'+
+      '</div>'+
+      '<button class="vc-btn green" data-a="start">내 혈관 점수 무료로 확인하기 →</button>'+
+      '</section>'+
+      '<p class="vc-disc">※ 일반 건강 정보이며 진단을 대신하지 않습니다.</p>';
+  }
+  else if(S.step==='intro' && (S.source==='nocust_test_claude'||S.source==='nocust_snow')){   /* 2026-11-09 첫눈 문자 /m10도 클로드 첫 화면 */
+    h='<section class="vc-intro" style="padding-top:6px">'+
+      (S.lead&&S.lead.name?'<p class="hello">'+esc(S.lead.name)+' 님, 반갑습니다</p>':'')+
+      '<p style="display:inline-block;background:#fdf1ea;color:#b23a2f;border-radius:30px;padding:6px 16px;font-size:17px;font-weight:700;margin:0 0 14px">1분 혈관건강 체크 · 무료</p>'+
+      '<h1 class="shock" style="font-size:38px;line-height:1.3;margin:0 0 14px">한파가 오기 전,<br>내 혈관 점수부터<br>확인하세요</h1>'+
+      '<p class="lead" style="font-size:20px;line-height:1.6;margin:0 0 6px">찬바람이 불면 혈관이 움츠러들기 쉽습니다.<br>걱정만 하실 일은 아닙니다. <b>지금 챙기시면 됩니다.</b></p>'+
+      '<button class="vc-btn green" data-a="start" style="font-size:22px;padding:20px;margin-top:16px">내 혈관 점수 확인하기 →</button>'+
+      '<p style="text-align:center;font-size:17px;color:#555;margin:10px 0 22px">13가지 질문 · 약 1분 · 무료 · 강매하지 않습니다</p>'+
+      '<div class="score-preview"><p class="sp-t">답하시면 바로 <b>두 가지 점수</b>를 알려 드립니다</p>'+
+      '<div class="sp-row"><div class="sp-card"><span class="sp-ic">🩸</span><b>혈류 건강 점수</b><span>혈관 속 피가<br>잘 돌고 있는지</span></div>'+
+      '<div class="sp-card"><span class="sp-ic">🫀</span><b>혈관 건강 점수</b><span>혈관 벽을 딱딱하게 만드는<br>조건이 얼마나 쌓였는지</span></div></div></div>'+
+      '<button class="vc-btn green" data-a="start" style="font-size:22px;padding:20px;margin-top:18px">내 혈관 점수 확인하기 →</button>'+
+      '</section>'+
+      '<p class="vc-disc">※ 이 체크는 생활 습관을 돌아보기 위한 참고용이며, 의학적 진단이 아닙니다.</p>';
+  }
+  else if(S.step==='intro'){
+
+    h='<section class="vc-intro">'+
+      '<h1 class="shock" style="font-size:36px;line-height:1.3;margin:0 0 14px;word-break:keep-all">'+(S.lead&&S.lead.name?esc(S.lead.name)+' 님의 혈압,':'내 혈압,')+'<br>왜 오르는 걸까요?</h1>'+   /* 2026-12-09 로터스 "반갑습니다는 감흥 없다, ○○ 님의 혈압으로 자기 문제로" — 인사 줄 대신 제목에 이름 */
+      '<p class="lead" style="font-size:21px;line-height:1.6;margin:0 0 10px;word-break:keep-all">피가 잘 돌지 않아서일까요,<br>혈관이 좁아져서일까요?</p>'+
+      '<p style="font-size:19px;line-height:1.6;margin:0;word-break:keep-all">13가지 질문이면,<br>내 혈압이 어디서 오르는지<br><b>혈류와 혈관 두 점수</b>로 알려 드립니다.</p>'+
+      '<button class="vc-btn green" data-a="start" data-pos="top" style="font-size:22px;padding:20px;margin-top:16px">내 혈압이 오르는 까닭<br>알아보기 →</button>'+
+      '<p style="text-align:center;font-size:17px;color:#555;margin:10px 0 30px">13문항 · 약 1분 · 무료</p>'+
+      '<div class="insight-box"><p>사실은 둘 다입니다. 피가 잘 돌지 않아도, 혈관이 좁아져도 혈압은 오릅니다. 때로는 마구 오르기도 합니다.</p>'+
+      '<p class="q">그래서 약으로 수치만 내리는 것보다, 지금 내 혈관이 어떤 상태인지부터 아는 것이 먼저입니다.</p></div>'+
+      '<p class="muted">그래서 지금, '+(S.lead&&S.lead.name?esc(S.lead.name)+' 님의':'내')+' 혈관 건강 상태를 알아보려 합니다.</p>'+
+      '<button class="vc-btn green" data-a="start" data-pos="mid" style="font-size:22px;padding:20px;margin:6px 0 26px">내 혈압이 오르는 까닭<br>알아보기 →</button>'+
+      '<div class="score-preview"><p class="sp-t">13가지 질문에 답하시면<br><b>내 혈관 상태</b>를 두 가지로 알려드립니다</p>'+
+      '<div class="sp-row"><div class="sp-card"><span class="sp-ic">🩸</span><b>혈류 건강 점수</b><span>혈관 속 피가<br>잘 돌고 있는지</span></div>'+
+      '<div class="sp-card"><span class="sp-ic">🫀</span><b>혈관 건강 점수</b><span>혈관 벽을 딱딱하게 만드는<br>조건이 얼마나 쌓였는지</span></div></div>'+
+      '<p class="sp-meta">13문항 · 약 1분 · 무료</p></div>'+
+      '<div class="benefit-list"><span class="lbl">이 체크로 알 수 있는 것</span>'+
+      '<div class="benefit-item"><svg viewBox="0 0 20 20" fill="none" width="22" height="22"><circle cx="10" cy="10" r="9" stroke="#c8643b" stroke-width="1.6"></circle><path d="M6 10.5l2.5 2.5L14 7" stroke="#c8643b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>내 혈관 속 피가 얼마나 잘 도는지</span></div>'+
+      '<div class="benefit-item"><svg viewBox="0 0 20 20" fill="none" width="22" height="22"><circle cx="10" cy="10" r="9" stroke="#c8643b" stroke-width="1.6"></circle><path d="M6 10.5l2.5 2.5L14 7" stroke="#c8643b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>내 혈관 벽이 얼마나 탄력 있는지</span></div>'+
+      '<div class="benefit-item"><svg viewBox="0 0 20 20" fill="none" width="22" height="22"><circle cx="10" cy="10" r="9" stroke="#c8643b" stroke-width="1.6"></circle><path d="M6 10.5l2.5 2.5L14 7" stroke="#c8643b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>그 중 가장 신경 써야 할 부분이 어디인지</span></div>'+
+      '<div class="benefit-item"><svg viewBox="0 0 20 20" fill="none" width="22" height="22"><circle cx="10" cy="10" r="9" stroke="#c8643b" stroke-width="1.6"></circle><path d="M6 10.5l2.5 2.5L14 7" stroke="#c8643b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>오늘부터 무엇을 먼저 챙겨야 하는지</span></div>'+
+      '</div>'+
+      '<button class="vc-btn green" data-a="start" data-pos="bottom">체크 시작하기 →</button>'+
+      '</section>'+
+      '<p class="vc-disc">※ 이 체크는 생활 습관을 돌아보기 위한 참고용이며, 의학적 진단이 아닙니다.</p>';
+  }
+  else if(S.step==='q'){
+    var q=Q[S.i], opts=q.opt||OPT[q.s], L=visList(), ps=L.indexOf(S.i), pct=Math.round(ps/L.length*100);
+    h='<div class="vc-prog"><div class="bar"><div class="fill" style="width:'+pct+'%"></div></div>'+
+      '<div class="meta"><span>'+(ps+1)+' / '+L.length+'</span><span>'+pct+'%</span></div></div>'+
+      '<div class="vc-card"><div class="vc-sec">'+(q.sec||SEC[q.s])+'</div><div class="vc-q">'+q.t+'</div>';
+    opts.forEach(function(o){
+      h+='<button class="vc-opt'+(S.ans[S.i]===o[1]?' on':'')+'" data-a="ans" data-v="'+o[1]+'">'+o[0]+'</button>';
+    });
+    h+=(ps>0?'<button class="vc-back" data-a="back">← 이전 질문</button>':'')+'</div>';
+  }
+  else if(S.step==='gate'){
+    var nm=S.lead&&S.lead.name?esc(S.lead.name)+' 님, ':'';
+    h='<div class="vc-card vc-gate"><div style="font-size:44px;text-align:center">✅</div>'+
+      '<div class="vc-q" style="text-align:center;margin-bottom:10px">'+nm+'체크가 끝났습니다</div>'+
+      (S.lead?'<div class="gbox"><p><b>아래 동의 후 바로 결과를 보여드립니다.</b></p><p class="gsub">문항별 응답 내용은 카톡(또는 문자)으로도 보내드려요.<br>한 달 뒤 다시 체크해서 비교해 보세요.</p></div>'
+      :'<div class="gbox"><p><b>결과는 바로 보여드리고,<br>문항별 응답은 문자로 보내드려요.</b></p><p class="gsub">한 달 뒤 다시 체크해서 비교해 보세요.</p></div>')+
+      (S.lead?'':consentOne())+
+      (!S.lead?'':chk('h','[필수] 건강 관련 정보 수집·이용 동의','<b>수집 항목</b>: 체크 문항 응답(생활 신호, 건강검진 결과 여부, 혈압약 복용 여부 등)<br><b>목적</b>: 결과 산출, 응답 내용 발송 및 맞춤 안내<br><b>보유 기간</b>: '+CONFIG.KEEP_PERIOD+'<br><b>수집 주체</b>: '+CONFIG.COMPANY+'<br>동의를 거부하실 수 있으나, 거부 시 결과 제공이 어렵습니다.'))+
+      (S.err?'<div class="vc-err">'+S.err+'</div>':'')+
+      (S.lead?'<button class="vc-btn" data-a="gate" '+(S.consent.h?'':'disabled')+'>내 결과 보기</button></div>'
+      :(false?'<button class="vc-btn kakao" data-a="gate" '+(S.consent.p&&S.consent.h?'':'disabled')+'>💬 카카오로 결과 보기</button>'+
+         '<button class="vc-link" data-a="manual">카카오톡을 안 쓰시나요? 문자로 결과 받기</button></div>'
+       :'<input class="vc-input" id="vc-name" placeholder="성함" autocomplete="name" value="'+esc(S.tmpName||'')+'">'+
+         '<input class="vc-input" id="vc-phone" placeholder="휴대폰 번호 (숫자만)" inputmode="numeric" autocomplete="tel" value="'+esc(S.tmpRaw||'')+'">'+
+         '<button class="vc-btn" data-a="smsgo" '+(S.consent.p&&S.consent.h?'':'disabled')+'>📱 문자로 결과 보기</button>'+
+         '</div>'));   /* 2026-12-09 카카오 로그인 뺌 */
+  }
+  else if(S.step==='needphone'){
+    var nm3=S.kname?esc(S.kname)+' 님, ':'';
+    h='<div class="vc-card vc-gate"><div style="font-size:44px;text-align:center">📱</div>'+
+      '<div class="vc-q" style="text-align:center;margin-bottom:10px">'+nm3+'연락처를 입력해 주세요</div>'+
+      '<div class="gbox"><p><b>카카오에서 연락처를 받지 못했습니다.</b></p><p class="gsub">결과·혜택 안내를 받으시려면 연락처가 필요해요.</p></div>'+
+      '<input class="vc-input" id="vc-kphone" placeholder="휴대폰 번호 (숫자만)" inputmode="numeric" autocomplete="tel" value="'+esc(S.tmpRaw||'')+'">'+
+      (S.err?'<div class="vc-err">'+S.err+'</div>':'')+
+      '<button class="vc-btn kakao" data-a="kakao-phone">입력하고 결과 보기</button></div>';
+  }
+  else if(S.step==='leadch'){
+    var nm2=S.lead&&S.lead.name?esc(S.lead.name)+' 님, ':'';
+    h='<div class="vc-card vc-gate"><div style="font-size:44px;text-align:center">💬</div>'+
+      '<div class="vc-q" style="text-align:center;margin-bottom:10px">'+nm2+'채널을 추가해 주세요</div>'+
+      '<div class="gbox"><p><b>채널을 추가하시면 체험 혜택과 건강정보 안내를<br>카카오톡으로 받아보실 수 있어요.</b></p></div>'+
+      '<button class="vc-btn kakao" data-a="leadaddch">➕ 채널 추가하고 결과 보기</button>'+
+      '<button class="vc-link" data-a="leadskipch">나중에 할게요 → 결과 바로 보기</button></div>';
+  }
+  else if(S.step==='loading'){
+    h='<div class="vc-card" style="text-align:center"><div class="vc-spin"></div><p>'+(S.prep?('잠시만요, '+(S.lead&&S.lead.name?esc(S.lead.name)+'님의 ':'')+'혈관체크를 준비하고 있어요…'):'결과를 정리하고 있습니다…')+'</p></div>';
+  }
+  else if(S.step==='result'){
+    var r=score(), T=TYPES[r.type], la=level(r.a), lb=level(r.b);
+    var sum=r.a+r.b, pa=sum?Math.round(r.a/sum*100):50, pb=100-pa;
+    var main=pa>=60?'<b>혈류 쪽</b> 원인이 더 큽니다':pb>=60?'<b>혈관 쪽</b> 원인이 더 큽니다':'<b>혈류와 혈관</b> 두 원인이 비슷하게 섞여 있습니다';
+    var MEAN={a:{'우려':'피가 몸 끝까지 잘 돌지 않아, 심장이 더 세게 밀어내야 하는 상태일 수 있습니다.','주의':'순환이 부족하다는 신호가 쌓이기 시작했습니다.','양호':'아직 혈류는 괜찮은 편입니다.'},
+              b:{'우려':'혈관 벽이 딱딱하고 좁아지는 조건이 많이 쌓여 있습니다. 대부분 느끼지 못한 채 진행됩니다.','주의':'혈관을 낡게 만드는 조건이 하나둘 쌓이고 있습니다.','양호':'혈관을 낡게 만드는 조건은 적은 편입니다.'}};
+    h='<div class="vc-card"><div class="vc-sec">'+(S.name?esc(S.name)+' 님의 ':'')+'혈관건강 체크 결과</div>'+
+      '<div class="vc-type2"><span class="nm">'+T.nm+'</span><h3>'+T.h+'</h3>'+T.p.map(function(x){return '<p>'+x+'</p>';}).join('')+'</div>'+
+      (sum?'<div class="vc-ratio"><div class="rt">내 혈압 고민, 어디서 오고 있을까요?</div>'+
+        '<div class="rbar"><div class="ra" style="width:'+pa+'%">혈류 '+pa+'%</div><div class="rb" style="width:'+pb+'%">혈관 '+pb+'%</div></div>'+
+        '<p class="rs">체크 응답으로 보면 '+main+'.</p>'+
+        '<p class="rx"><b>혈류 문제</b>는 피가 잘 돌지 않아 심장이 더 세게 밀어야 하는 것, <b>혈관 문제</b>는 혈관 벽이 딱딱하고 좁아져 압력이 오르는 것입니다. 혈압약이 맡은 일은 혈압 수치를 조절하는 것이고, 이 두 가지 원인은 따로 챙겨야 합니다.</p></div>':'')+
+      gauge2('🩸 혈류 건강 점수','피가 얼마나 잘 돌고 있는지',r.a,la,MEAN.a[la[0]])+
+      gauge2('🫀 혈관 건강 점수','혈관 벽을 딱딱하게 만드는 조건',r.b,lb,MEAN.b[lb[0]])+
+      '<p style="font-size:14px;color:var(--c-sub);margin:-6px 0 0">※ 두 점수 모두 <b>높을수록 좋습니다</b>. (64점 이상 양호 · 33~63점 주의 · 32점 이하 우려)</p>'+
+      '</div>';
+    /* 2026-12-07 로터스 "판정표 위로": 체험 다리 상자를 판정표보다 먼저 — 다리 상자가 나오는 결과에서는 판정표를 상자·전화 상자 뒤로 */
+    var tblH=(r.aa&&r.aa.length)?table(r):'', tblLate=false;   /* 2026-12-09 로터스: 판정표는 결과(두 점수) 바로 아래. 옛 조건: !!(T.offer&&!W2&&!/^[BC]$/.test(abArm()||'')) */
+    var HCON=!!(T.offer&&!W2&&!/^[BC]$/.test(abArm()||'')); S.hcOn=HCON;   /* 2026-12-09 로터스 '버튼 없이 바로': 옛 체험 다리가 나오던 손님에게 결과 끝에 혈관 회춘 체험(hcMount) */
+    if(!tblLate) h+=tblH;
+    if(S.back&&S.tk){ h+='<a class="vc-btn" style="background:#2b2b2b" href="https://enohealth.co.kr/'+S.back+'/?t='+S.tk+'&back=1">📖 읽던 이야기로 돌아가기 →</a>'; }
+
+    var AB=abArm();   /* 2026-11-05 결과 화면 A/B */
+    S.resAB=AB||'x'; S.resType=r.type;   /* 2026-12-07 결과 화면 기록용(vcResTrack) */
+    if(AB&&!S.abSeen){ S.abSeen=true; try{ if(window.gtag) gtag('event','vc_ab_'+AB); if(window.clarity) clarity('set','result_ab',AB); }catch(e){} }
+    if(AB==='B'){ abTm(); h+=letterBox(r,la,lb); }
+    if(AB==='C'){ abTm(); h+=cBox(r); }
+    if(r.bpMed==='예'&&AB!=='B'&&AB!=='C'){
+      h+='<div class="vc-note">💊 <b>혈압약을 드시고 계신다고 답하셨습니다.</b><br>체험 신청 전, 상담을 통해 드시는 방법을 먼저 안내받으시길 권합니다.</div>';
+    }
+    if(false&&T.offer&&AB!=='B'&&AB!=='C'){   /* 2026-12-09 로터스: 결과 밑 체험 다리('그냥 두시면 혈압이 오릅니다'~) 뺌 — 체험 안내는 체험 창에서 붙임 */
+      /* 2026-12-07 로터스 "1번부터 해": 맥압식 다리 — 내 걱정 → 물음 → 원하시는 분께만 → [네, 알려 주세요]. 제품 이름·값은 체험 안내(/cheon-trial/)에서. 옛 글(단삼 산화질소·말보다 체험) 대신 */
+      var q1=r.type==='good'?'두 점수 모두 양호입니다.<br>그런데 혈압 수치는<br>아직 마음에 걸리시지요?':r.type==='both'?'혈류도, 혈관도<br>그냥 두시면<br>혈압이 오릅니다.':r.type==='flow'?'혈류 점수,<br>그냥 두시면<br>혈압이 오릅니다.':'혈관 점수,<br>그냥 두시면<br>혈압이 오릅니다.';
+      /* 2026-12-07 로터스 "지금 바로 바꾸자"(맥압 문구 참고): 공감 → 혈압계는 팔의 굵은 혈관만 → 내가 체크한 신호 → 심장이 더 세게 민다 → 둘을 한꺼번에 → 증거 먼저(분자한의학 연구소 세 분) → 직접 확인 → [5일 체험 방법 보기]. 10만 km 단락은 뺌(길이) */
+      var sym='';
+      if(r.aa&&r.aa.length&&r.type!=='vessel'){ var qa=Q.filter(function(q){return q.s==='A';}), si=r.aa.indexOf('자주'), sl='자주 그렇다';
+        if(si<0){ si=r.aa.indexOf('가끔'); sl='가끔 그렇다'; }
+        if(si>=0&&qa[si]) sym='<p>‘'+qa[si].t+'’에 <b>‘'+sl+'’</b>고 답하신 것은, 바로 그 가는 혈관 쪽에서 보내는 신호일 수 있습니다.</p>'; }
+      var why=r.type==='good'?
+        (r.bpMed==='예'?'<p>혈압약을 드시면서도 혈관 점수가 좋게 나오셨습니다. 관리를 잘해 오신 것입니다.</p>':'')+
+        '<p>지금까지 잘 지켜 오셨습니다.<br>걷고, 싱겁게 드시고, 잘 주무시는 하루하루가 이 점수로 나온 것입니다.</p>'+
+        '<p>습관을 이만큼 지키셨는데도 혈압 수치가 걱정이시라면,<br>이제는 <b>혈류와 혈관에 직접 손을 쓰실 때</b>입니다.</p>'
+        :r.type==='vessel'?
+        '<p>아직 불편한 데가 없으셔서 더 헷갈리실 겁니다.</p>'+
+        '<p>혈관 벽은 소리 없이 낡아 갑니다. 낡은 벽은 심장이 밀어낸 피를 부드럽게 받아 주지 못해, <b>뛸 때마다 압력이 그대로 올라갑니다.</b></p>'
+        :
+        
+        '<p>손끝·발끝까지 피를 나르는 것은 <b>아주 가는 혈관</b>입니다.</p>'+sym+
+        '<p>심장이 이 가는 혈관 끝까지 피를 보내기 힘들어지는 까닭은 두 가지입니다. <b>혈관이 좁아지는 것</b>, 그리고 <b>혈류가 나빠지는 것</b>입니다. 둘 중 하나만 생겨도 심장은 한 번 뛸 때마다 더 세게 밀어야 합니다. <b>그래서 혈압이 오르게 됩니다.</b></p>'+
+        (r.type==='both'?'<p>여기에 혈관 벽까지 딱딱해지면, 혈압은 더 오르게 됩니다.</p>':'');
+      h+='<div class="vc-offer vc-offer2"><h3>'+q1+'</h3>'+
+        (W2?'':
+        why+
+        (r.type==='good'?'':'<p>그러니 혈관과 혈류, 둘 다 바로잡아야 합니다.</p>')+
+        (r.type==='good'?'<p class="big">혈류도 살리고<br>혈관도 지키는,<br>일거양득의 방법이 있습니다.</p><p>같은 발효단삼으로 만든 천혈단과 엔오플렉스를 함께 드시는 방법입니다.</p>':'<p class="big">다행히 혈류도 살리고<br>혈관도 지키는,<br>일거양득의 방법이 있습니다.</p><p>같은 발효단삼으로 만든 천혈단과 엔오플렉스를 함께 드시는 방법입니다.</p>')+
+        '<p>말보다 혈압 수치를 먼저 보여 드립니다.</p>'+
+        '<div class="proof"><div class="pt">분자한의학 연구소가 세 분의 수축기 혈압을 쟀습니다.</div>'+
+        '<table class="bpx"><tr><th>드시기 전</th><th></th><th>드시고 10분 뒤</th></tr>'+
+        '<tr><td>150</td><td>→</td><td><b>128</b></td></tr><tr><td>142</td><td>→</td><td><b>120</b></td></tr><tr><td>136<div style="font-size:15px;line-height:1.3">(혈압약 드시던 분)</div></td><td>→</td><td><b>129</b></td></tr></table></div>'+
+        judgeBox()+'</div>')+
+        (W2?'<p class="big">걱정만 하실 필요는 없습니다.</p><p>동양의학에서 <b>2,000년 동안 ‘피의 약재’</b>로 쓰여 온 <b>단삼</b>이 있기 때문입니다.</p>':'')+
+        (W2?   /* 2026-11-04 로터스 승인: 새 유입 손님은 결과 바로 밑에서 체험 안내를 다 읽고, 버튼은 체험 페이지 신청 칸으로 바로 */
+        '<div class="vc-trial"><div class="tt">혈맥 세트 5일 체험</div>'+
+        '<p>✓ 5일분 천혈단 10포 + 엔오플렉스 20정 — 아침·저녁, 천혈단 1포를 물에 타 마시며 그 물로 엔오플렉스 2정</p>'+
+        '<p>✓ 산화질소 검지지 4매</p>'+
+        '<p>✓ 혈압계가 있으시면 — 드시기 전과 30분 뒤, 혈압 수치로 확인</p>'+
+        '<p>같은 발효단삼을 천혈단은 <b>원액</b>으로 담아 드시자마자 길을 열고, 엔오플렉스는 <b>서방형 정제</b>(몸속에서 천천히 풀리는 정제)로 만들어 그 길을 고르게 오래 이어 갑니다. 엔오플렉스에는 \'관절 및 연골 건강에 도움을 줄 수 있는\' MSM도 들어 있습니다.</p>'+
+        '<div class="price">모두 131,000원 상당 → 체험가 '+CONFIG.TRIAL_PRICE+' · 무료배송</div>'+
+        '<p>🎁 선물: 신년맞이 <b>\'2027 혈맥 달력\'</b>(휴대폰으로 보는 달력) · 장태순 박사 온라인 특강 무료 초대<br>직접 드셔 보고 판단하십시오.</p></div>'+
+        '<a class="vc-btn gold" href="'+CONFIG.TRIAL_URL+'?from=check'+(S.lead&&S.lead.lid?'&lid='+encodeURIComponent(S.lead.lid):'')+'#ct-apply">체험 신청하기 →</a>'+
+        '<p class="limit">⏰ 체험은 <b>선착순 300분</b>께만 드립니다.</p>'+
+        '<p class="limit" style="font-size:15px">💊 혈압약 등 드시는 약이 있으시면 상담사에게 꼭 말씀해 주세요. 드시는 방법을 먼저 안내해 드립니다.</p></div>'
+        :'');
+      abTm(); h+=aCall();   /* 2026-11-10 A에도 지금 전화하기 */
+    }
+    if(tblLate) h+=tblH;   /* 2026-12-07 판정표는 체험 다리 뒤 */
+    /* 2026-10-31 로터스 승인: 다음 편지 문자 예고 — 처음 체크한 손님에게만(문자 링크로 다시 본 결과·재체크 제외) */
+    if(false&&!S.fixed&&!S.pre&&AB!=='B'&&AB!=='C') h+='<div class="vc-note" style="text-align:center;line-height:1.7">내일 아침 9시쯤, 생활관리연구소장 윤정이 <b>두 번째 편지</b>를 문자로 보내 드립니다.<br>선생님 체크 결과에 맞춘 이야기입니다. <b>꼭 읽어 주세요.</b>'+(S.nextOk?'<p style="margin:12px 0 0"><b>감사합니다. 내일 아침 문자를 열어 봐 주세요.</b></p>':'<button class="vc-btn" data-a="nextok" style="margin-top:12px">네, 받아 볼게요</button>')+'</div>';
+    if(false) h+='<p class="vc-disc">※ 이 체크는 생활 습관을 돌아보기 위한 참고용이며, 의학적 진단이 아닙니다. 증상이 심하거나 오래 지속되면 의료기관에서 상담받으세요.<br>※ 천혈단은 일반식품이며, 질병의 예방·치료를 위한 의약품이 아닙니다. 엔오플렉스는 건강기능식품이며, 질병의 예방 및 치료를 위한 의약품이 아닙니다.</p>';
+  }
+  app.innerHTML=h; if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+  if(S.step==='result') vcResTrack();   /* 2026-12-07 결과 화면 기록 */
+  try{ if(S.step==='result'&&S.hcOn) hcMount('check'); else hcHide(); }catch(_e){}   /* 2026-12-09 */
+}
+
+/* 판정표: 문항별 내 응답 전체 */
+function table(r){
+  var hi=0, mid=0, n=0;
+  var chip=function(v){ var c=v==='자주'||v==='예'?'hi':v==='가끔'?'mid':'lo'; if(c==='hi')hi++; else if(c==='mid')mid++; n++; return '<span class="chip '+c+'">'+v+'</span>'; };
+  var body='<div class="tt">몸이 보내는 신호 <small>(최근 한 달)</small></div>';
+  r.aa.forEach(function(v,i){ if(v==='') return; body+='<div class="tr"><span>'+A_SHORT[i]+'</span>'+chip(v)+'</div>'; });
+  body+='<div class="tt">혈관 조건</div>';
+  r.bb.forEach(function(v,i){ if(v==='') return; body+='<div class="tr"><span>'+B_SHORT[i]+'</span>'+chip(v)+'</div>'; });
+  return '<div class="vc-card vc-table"><div class="vc-sec">나의 응답 판정표</div>'+
+    '<div class="cnt"><div><b class="r">'+hi+'</b><span>관리 필요</span></div><div><b class="o">'+mid+'</b><span>주의</span></div><div><b class="g">'+(n-hi-mid)+'</b><span>양호</span></div></div>'+
+    body+'</div>';
+}
+
+/* 카톡으로 받기 상자 (현재 어느 화면에서도 사용하지 않는 예전 로직 — 참고용으로만 남겨둠) */
+function kbox(){
+  var kakao=!!(CONFIG.KAKAO_JS_KEY&&CONFIG.KAKAO_REST_KEY), c=S.consent, ok=c.p&&c.h;
+  var h='<div class="vc-card vc-kbox"><div class="kt">💬 채널을 추가하시면<br>전체 판정표를 카톡으로 보내드립니다</div>';
+  if(S.k==='idle' && !S.lead){
+    return h+'<p><b>문항별 전체 판정표</b>를 카톡으로 받아 두세요. 한 달 뒤 다시 체크하시면 <b>오늘 응답과 비교</b>해 볼 수 있습니다.</p>'+
+      '<button class="vc-btn kakao" data-a="kopen">채널 추가하고 응답 받기</button></div>';
+  }
+  if(S.k==='addch'){
+    return h+'<p class="done">마지막 단계입니다!<br>아래 버튼을 눌러 <b>채널을 추가</b>해 주세요.</p>'+
+      '<button class="vc-btn kakao" data-a="addch">➕ 채널 추가하기</button>'+
+      '<button class="vc-link" data-a="chdone">채널 추가를 마쳤어요</button></div>';
+  }
+  if(S.k==='sending') return h+'<div class="vc-spin"></div><p style="text-align:center">신청하고 있습니다…</p></div>';
+  if(S.k==='sent'){
+    return h+'<p class="done">✅ 신청이 완료되었습니다.<br>잠시 후 <b>'+(S.via==='sms'?'문자로':'카카오톡으로')+'</b> 전체 판정표를 보내드립니다.</p>'+
+      '<p style="margin:0;color:var(--c-sub);font-size:16px">한 달 뒤 같은 체크를 다시 해 보시고, 받으신 결과와 비교해 보세요.</p></div>';
+  }
+  if(S.lead) h+='<p><b>문항별 전체 판정표</b>를 카톡으로 받아 두세요. 한 달 뒤 다시 체크하시면 <b>오늘 응답과 비교</b>해 볼 수 있습니다.</p>';
+  h+=(S.lead?'':'<label class="vc-check"><input type="checkbox" data-c="all" '+(c.p&&c.h&&c.m?'checked':'')+'><b>전체 동의</b></label>')+
+    (S.lead?'':chk('p','[필수] 개인정보 수집·이용 동의','<b>수집 항목</b>: 이름, 휴대전화번호<br><b>목적</b>: 체크 응답 발송 및 상담<br><b>보유 기간</b>: '+CONFIG.KEEP_PERIOD+'<br><b>수집 주체</b>: '+CONFIG.COMPANY+'<br>동의를 거부하실 수 있으나, 거부 시 발송이 어렵습니다.'))+
+    chk('h','[필수] 건강 관련 정보 수집·이용 동의','<b>수집 항목</b>: 체크 문항 응답(생활 신호, 건강검진 결과 여부, 혈압약 복용 여부 등)<br><b>목적</b>: 응답 내용 발송 및 맞춤 안내<br><b>보유 기간</b>: '+CONFIG.KEEP_PERIOD+'<br><b>수집 주체</b>: '+CONFIG.COMPANY+'<br>동의를 거부하실 수 있으나, 거부 시 발송이 어렵습니다.')+
+    (S.lead?'':chk('m','[선택] 혜택·건강정보 수신 동의 (전화·카카오톡·문자)','체험 혜택, 건강 관리 정보, 상품 안내를 전화·카카오톡·문자로 받습니다. 동의하지 않으셔도 응답 내용은 받으실 수 있습니다.'))+
+    (S.err?'<div class="vc-err">'+S.err+'</div>':'');
+  if(S.lead){
+    return h+'<button class="vc-btn kakao" data-a="leadsend" '+(c.h?'':'disabled')+'>➕ 채널 추가하고 응답 받기</button></div>';
+  }
+  if(S.k==='confirm'){
+    return h+'<div class="confirm">입력하신 번호<br><b>'+esc(S.tmpPhone)+'</b><br>로 보내드릴까요?</div>'+
+      '<button class="vc-btn" data-a="sendsms">맞아요, 보내 주세요</button>'+
+      '<button class="vc-link" data-a="reinput">번호 다시 입력</button></div>';
+  }
+  if(kakao && !S.manual){
+    h+='<button class="vc-btn kakao" data-a="kakao" '+(ok?'':'disabled')+'>카카오로 채널 추가하고 받기</button>'+
+       '<button class="vc-link" data-a="manual">카카오톡을 사용하지 않으시나요? 문자로 받기</button>';
+  } else {
+    h+='<p class="sub">카카오톡을 사용하지 않으시면 이름과 전화번호를 적어 주세요. <b>문자</b>로 보내드립니다.</p>'+
+       '<input class="vc-input" id="vc-name" placeholder="성함" autocomplete="name" value="'+esc(S.tmpName||'')+'">'+
+       '<input class="vc-input" id="vc-phone" placeholder="휴대폰 번호 (숫자만)" inputmode="numeric" autocomplete="tel" value="'+esc(S.tmpRaw||'')+'">'+
+       '<button class="vc-btn" data-a="submit" '+(ok?'':'disabled')+'>다음</button>'+
+       (kakao?'<button class="vc-link" data-a="tokakao">← 카카오 채널로 받기</button>':'');
+  }
+  return h+'</div>';
+}
+
+/* 2026-10-22 직접 유입(광고 → 체크): 필수 동의 체크 1개. 혜택 수신은 /bp/와 같이 '남기시면 동의' 안내 방식 */
+function consentOne(){
+  var c=S.consent;
+  return '<label class="vc-check"><input type="checkbox" data-c="all" '+(c.p&&c.h?'checked':'')+'><span><b>[필수] 개인정보·건강정보 수집·이용 동의</b>'+
+    ' <button type="button" class="more" data-a="terms" data-k="all">보기</button></span></label>'+
+    '<div class="vc-terms'+(S.openAll?' open':'')+'" id="vc-t-all"><b>수집 항목</b>: 이름, 휴대전화번호, 체크 문항 응답(생활 신호, 건강검진 결과 여부, 혈압약 복용 여부 등)<br><b>목적</b>: 결과 산출, 응답 내용 발송 및 상담<br><b>보유 기간</b>: '+CONFIG.KEEP_PERIOD+'<br><b>수집 주체</b>: '+CONFIG.COMPANY+'<br>동의를 거부하실 수 있으나, 거부 시 결과 제공이 어렵습니다.</div>'+
+    '<p style="font-size:14px;color:var(--c-sub);margin:10px 0 0">결과를 받으시면 체크 결과 상담·혜택 안내를 전화·카카오톡·문자로 받는 것에 동의하는 것으로 처리됩니다. '+
+    '<button type="button" class="more" data-a="terms" data-k="mk" style="background:none;color:var(--c-sub);font-size:14px;text-decoration:underline;padding:0">보기</button></p>'+
+    '<div class="vc-terms'+(S.openMk?' open':'')+'" id="vc-t-mk" style="margin-left:0">체험 혜택, 건강 관리 정보, 상품 안내를 전화·카카오톡·문자로 받습니다. 원하지 않으시면 언제든 수신 거부하실 수 있습니다.</div>';
+}
+function chk(k,label,terms){
+  return '<label class="vc-check"><input type="checkbox" data-c="'+k+'" '+(S.consent[k]?'checked':'')+'><span>'+label+
+    ' <button type="button" class="more" data-a="terms" data-k="'+k+'">보기</button></span></label>'+
+    '<div class="vc-terms" id="vc-t-'+k+'">'+terms+'</div>';
+}
+function gauge(t,sub,v,lv){
+  var p=Math.max(5,Math.min(100,100-Math.round(v)));   /* 최소 5점(로터스 10/20) */   /* 2026-10-20 로터스: 보이는 점수는 높을수록 좋게(100−지수) */
+  return '<div class="vc-gauge"><div class="top"><span>'+t+' <span style="display:block;font-weight:400;font-size:14px;color:var(--c-sub)">'+sub+'</span></span>'+
+    '<span class="lv" style="background:'+lv[1]+'">'+lv[0]+'</span></div>'+
+    '<div class="bar"><div class="fill" style="width:'+p+'%;background:'+lv[1]+'"></div></div>'+
+    '<div class="num">'+p+'점 / 100점</div></div>';
+}
+function gauge2(t,sub,v,lv,mean){
+  var p=Math.max(5,Math.min(100,100-Math.round(v)));   /* 최소 5점(로터스 10/20) */   /* 2026-10-20 로터스: 보이는 점수는 높을수록 좋게(100−지수) */
+  return '<div class="vc-gauge"><div class="top"><span>'+t+' <span style="display:block;font-weight:400;font-size:14px;color:var(--c-sub)">'+sub+'</span></span>'+
+    '<span class="lv" style="background:'+lv[1]+'">'+lv[0]+'</span></div>'+
+    '<div class="bar"><div class="fill" style="width:'+p+'%;background:'+lv[1]+'"></div></div>'+
+    '<div class="num">'+p+'점 / 100점</div><div class="mean">'+mean+'</div></div>';
+}
+
+/* 시트로 전송 (신청 시에만) */
+function send(name,phone,method){
+  var r=score();
+  if(!CONFIG.SHEET_URL) return;
+  try{ if(window.gtag) gtag('event','generate_lead',{method:method}); if(window.fbq) fbq('track','Lead'); }catch(e){}
+  try{
+    fetch(/* 2026-10-19(3단계) Supabase 창구 */'https://oywtjmrsokrunbaozyav.supabase.co/functions/v1/smart-endpoint',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({lid:S.lead?S.lead.lid:'',name:name,phone:phone,method:method,notify:method==='문자'?'문자':'카카오톡',channel:S.channel||'',
+        scoreA:r.a,scoreB:r.b,type:TYPES[r.type].nm,
+        bpMed:r.bpMed,bpMonitor:r.bpMon,source:S.source,ad:vcAdTag(),extra:(function(){ var e={}; if(abArm()) e.result_ab=abArm(); if(S.ans[9]!==undefined) e.age_band=AGE_TXT[S.ans[9]]; return Object.keys(e).length?e:undefined; })(),
+        marketing:S.direct?'동의':(S.lead?'':(S.consent.m?'동의':'미동의')),answersA:r.aa,answersB:r.bb})});
+  }catch(e){}
+}
+function done(name,phone,method){
+  if(name) S.name=name;
+  S.via = method==='문자' ? 'sms' : 'kakao';
+  send(name,phone,method); S.k='sent'; S.err=''; render(); kscroll();
+}
+function kscroll(){ var el=app.querySelector('.vc-kbox'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); }
+
+/* 채널 추가: JS 키가 있으면 카카오 SDK, 없으면 채널 친구추가 주소로 바로 이동 */
+function addChannel(){
+  var id=CONFIG.CHANNEL_PUBLIC_ID; if(!id) return;
+  if(CONFIG.KAKAO_JS_KEY){ loadKakao(function(){ Kakao.Channel.addChannel({channelPublicId:id}); }); }
+  else { window.open('https://pf.kakao.com/'+id+'/friend','_blank'); }
+}
+/* ---------- 카카오 ---------- */
+function loadKakao(cb){
+  if(window.Kakao){ if(!Kakao.isInitialized()) Kakao.init(CONFIG.KAKAO_JS_KEY); return cb(); }
+  var sc=document.createElement('script'); sc.src='https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js';
+  sc.onload=function(){ Kakao.init(CONFIG.KAKAO_JS_KEY); cb(); };
+  sc.onerror=function(){ S.err='카카오 연결이 원활하지 않습니다. 잠시 후 다시 시도해 주세요.'; render(); };
+  document.head.appendChild(sc);
+}
+/* 체크 끝 → 결과 보기 전 "카카오로 로그인" (gate 단계용)
+   - 유입랜딩과 같은 방식: 비밀키를 이 페이지에 노출하지 않고, 서버(카카오로그인 PHP 스니펫)가 토큰 교환을 대신 처리
+   - channel_public_id 파라미터를 함께 보내면, 카카오 로그인 동의 화면에 "채널 추가" 체크가 함께 떠서
+     로그인과 동시에 채널이 추가됨 (이 채널이 카카오에 '비즈니스 인증'되어 있어야 함 — 이미 되어 있음)
+   - 이름·전화번호도 함께 받아서, lid 없이 바로 들어온 사람도 리드로 확실히 잡음 (lid 는 'K'+카카오고유번호 로 생성) */
+function kakaoStart(){
+  ss('vc_state',JSON.stringify({ans:S.ans,consent:S.consent,source:S.source}));
+  location.href='https://kauth.kakao.com/oauth/authorize?response_type=code&client_id='+CONFIG.KAKAO_REST_KEY+'&redirect_uri='+encodeURIComponent(CONFIG.REDIRECT_URI)+'&scope=name,phone_number&channel_public_id='+encodeURIComponent(CONFIG.CHANNEL_PUBLIC_ID)+'&service_terms=terms_service';
+}
+function kakaoReturn(code){
+  S.step='loading'; S.prep=false; S.err=''; render();
+  fetch(CONFIG.KAKAO_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code,redirect_uri:CONFIG.REDIRECT_URI})})
+  .then(function(x){ return x.json().then(function(j){ if(!x.ok||!j.id) throw new Error(j.message||'kakao'); return j; }); })
+  .then(function(u){
+    S.kid = 'K'+u.id; S.kname = u.name||''; S.channel = u.channel||'';   // '추가됨' · '미추가' · '' (채널 상태 조회 결과)
+    var ph = String(u.phone||'').replace(/\D/g,'');
+    if(!/^01\d{8,9}$/.test(ph)){
+      /* 카카오가 전화번호를 안 줬을 때(인증 안 된 계정 등): 유입랜딩과 같은 방식으로 직접 입력받음 — 전화번호 없이는 문자 발송·중복확인이 안 되므로 반드시 받아야 함 */
+      S.step='needphone'; S.err='카카오에서 연락처를 받지 못했습니다. 연락처를 입력해 주세요.'; render(); top();
+      return;
+    }
+    finishKakao(ph.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'));
+  })
+  .catch(kfail);
+}
+function finishKakao(phone){
+  S.lead = {lid:S.kid, name:S.kname};
+  S.name = S.kname;
+  S.consent.h = true;          // 바로 앞 gate 화면에서 이미 동의받음
+  send(S.name, phone, '카카오');
+  S.step='result'; render(); top();
+}
+function kfail(){ S.step='gate'; S.err='카카오 로그인 확인 중 문제가 생겼습니다. 다시 시도해 주세요.'; render(); }
+
+/* ---------- 클릭 처리 ---------- */
+app.addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]'); if(!b) return;
+  var a=b.getAttribute('data-a');
+  if(a==='terms'){ e.preventDefault(); if(b.getAttribute('data-k')==='all') S.openAll=!S.openAll; if(b.getAttribute('data-k')==='mk') S.openMk=!S.openMk; document.getElementById('vc-t-'+b.getAttribute('data-k')).classList.toggle('open'); return; }
+  if(a==='start'){ try{ var ps0=b.getAttribute('data-pos'); if(ps0) vcFunnel('intro:'+ps0); }catch(e){}   /* 2026-12-09 첫 화면 위·아래 버튼 중 어느 것 */
+    S.step='q'; S.i=nextFrom(-1); render(); top();
+    /* 2026-12-02 로터스 "문항마다 CRM 기록": 명단 코드(?c=) 손님은 시작 때 고객관리 손님을 찾거나 만듦(예전엔 마지막 '결과 보기' 때) — 실패하면 예전처럼 결과 보기 때 다시 */
+    if(S.cc && S.lead && !S.lead.lid && !S.ccStart){ S.ccStart=true; ccRpc('contact_to_customer', function(j){ if(j && j.lid && S.lead && !S.lead.lid){ S.lead.lid=j.lid; if(j.name) S.lead.name=j.name; bcPartialSave(); } }, function(){ S.ccStart=false; }); }
+  }
+  else if(a==='callok'||a==='letteronly'){   /* 2026-11-05 B: 전화 허락 → 체험 페이지 [상담사가 전화 주세요]와 같은 접수(consult_requested_at·텔레그램·CRM) */
+    if(S.callAns) return;
+    S.callAns = a==='callok'?'yes':'no';
+    try{ if(window.gtag) gtag('event', a==='callok'?'vc_callok':'vc_letteronly'); if(window.clarity) clarity('event', a==='callok'?'vc_callok':'vc_letteronly'); }catch(e){}
+    if(a==='callok' && S.lead && S.lead.lid){
+      var bodyC=JSON.stringify(S.ab==='C'?{kind:'consult', lid:S.lead.lid, t:'', extra:cExtra()}:{kind:'consult', lid:S.lead.lid, t:''}), okC=false;
+      try{ okC = navigator.sendBeacon && navigator.sendBeacon('https://oywtjmrsokrunbaozyav.supabase.co/functions/v1/smart-endpoint', new Blob([bodyC],{type:'text/plain'})); }catch(e){}
+      if(!okC){ try{ fetch('https://oywtjmrsokrunbaozyav.supabase.co/functions/v1/smart-endpoint',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:bodyC}); }catch(e){} }
+    }
+    render();
+  }
+  else if(a==='ctry'){   /* C 1단계: 여러 개 고르기. '아직 없어요'는 다른 것과 같이 못 고름 */
+    var iv=Number(b.getAttribute('data-v')), t=S.cTry||[], k=t.indexOf(iv);
+    if(k>=0) t.splice(k,1); else { if(iv===5) t=[]; else t=t.filter(function(x){return x!==5;}); t.push(iv); }
+    S.cTry=t; render(); cFocus(false);
+  }
+  else if(a==='cnext'){ if(!(S.cTry||[]).length) return; S.cStep=2; try{ if(window.gtag) gtag('event','vc_c_try',{n:S.cTry.length}); }catch(e){} render(); cFocus(true); }
+  else if(a==='cwish'){ S.cWish=Number(b.getAttribute('data-v')); S.cStep=3; try{ if(window.gtag) gtag('event','vc_c_wish',{wish:S.cWish}); if(window.clarity) clarity('event','vc_c_wish'); }catch(e){} render(); cFocus(true); }
+  else if(a==='ctel'){   /* 지금 전화하기: 전화 앱은 링크가 열고, 여기서는 상담 요청과 답을 같이 접수(연결이 안 돼도 상담사가 다시 전화) */
+    if(S.callAns) return; S.callAns='tel';
+    var armT=S.ab||'A', evT=armT==='C'?'vc_c_tel':'vc_tel_'+armT;   /* 2026-11-10 A·B에서도 누름 — 화면별로 따로 셈 */
+    try{ if(window.gtag) gtag('event',evT); if(window.clarity) clarity('event',evT); }catch(e){}
+    if(S.lead && S.lead.lid){
+      var exT=armT==='C'?cExtra():{}; exT.call='tel'; exT.call_from=armT;
+      var bodyT=JSON.stringify({kind:'consult', lid:S.lead.lid, t:'', extra:exT}), okT=false;
+      try{ okT = navigator.sendBeacon && navigator.sendBeacon('https://oywtjmrsokrunbaozyav.supabase.co/functions/v1/smart-endpoint', new Blob([bodyT],{type:'text/plain'})); }catch(e){}
+      if(!okT){ try{ fetch('https://oywtjmrsokrunbaozyav.supabase.co/functions/v1/smart-endpoint',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:bodyT}); }catch(e){} }
+    }
+    setTimeout(render,600);
+  }
+  else if(a==='trapply'){   /* 2026-12-08 체험 시험 1 나: 한 번 눌러 신청 → 윤정 전화(주소·드시는 법·재는 때) → 입금 */
+    if(S.trDone||!(S.lead&&S.lead.lid)) return; S.trDone=true;
+    try{ if(window.gtag) gtag('event','trial_request',{entry:'check_1tap',value:23000,currency:'KRW'}); if(window.clarity) clarity('event','trial_request'); }catch(e){}
+    var bodyR=JSON.stringify({kind:TR_KIND, lid:S.lead.lid, t:'', extra:{call:'trial_1tap', call_from:'trial_n', want:'혈맥 세트 5일분 '+CONFIG.TRIAL_PRICE}}), okR=false;
+    try{ okR = navigator.sendBeacon && navigator.sendBeacon('https://oywtjmrsokrunbaozyav.supabase.co/functions/v1/smart-endpoint', new Blob([bodyR],{type:'text/plain'})); }catch(e){}
+    if(!okR){ try{ fetch('https://oywtjmrsokrunbaozyav.supabase.co/functions/v1/smart-endpoint',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:bodyR}); }catch(e){} }
+    render();
+  }
+  else if(a==='nextok'){ S.nextOk=true; try{ if(window.gtag) gtag('event','vc_nextok'); }catch(e){} render(); }
+  else if(a==='ans'){
+    var q=Q[S.i], cur=S.i, v=b.getAttribute('data-v'); S.ans[cur]= q.s==='C'?v:Number(v); if(cur===10) medAuto();
+    bcPartialSave();   /* 2026-12-02 문항마다 답한 데까지 CRM에 기록 */
+    b.classList.add('on');
+    setTimeout(function(){
+      if(S.step!=='q' || S.i!==cur) return;   /* 2026-10-29 두 번 눌러도 한 번만 넘어가게(빠르게 두 번 누르면 다음 문항을 건너뛰어 점수가 NaN이 됨) */
+      var ni=nextFrom(cur);
+      if(ni>=Q.length){ var VL=visList(); for(var m=0;m<VL.length;m++){ if(S.ans[VL[m]]===undefined){ S.i=VL[m]; render(); top(); return; } } }   /* 빈 문항이 남아 있으면 그 문항으로 돌아감 */
+      if(ni<Q.length){S.i=ni; render(); top();}
+      else if(S.hc){ S.name=S.lead.name||''; send(S.name,'','앞페이지연결'); S.step='result'; render(); top(); }
+      else {S.step='gate'; render(); top();}
+    },180);
+  }
+  else if(a==='back'){ S.i=prevFrom(S.i); render(); }
+  else if(a==='gate'){
+    if(S.lead){ if(!S.consent.h) return;
+      if(S.cc && !S.lead.lid){   /* 2026-11-26 명단 코드 손님: 이때 고객관리 손님을 찾거나 만듦. 안 되면 이름·전화 입력으로 */
+        S.step='loading'; render(); top();
+        var ccBack=function(){ ccDrop(); S.step='gate'; render(); top(); };
+        ccRpc('contact_to_customer', function(j){ if(j && j.lid){ S.lead.lid=j.lid; if(j.name) S.lead.name=j.name; S.step='leadch'; render(); top(); } else ccBack(); }, ccBack);
+        return;
+      }
+      S.step='leadch'; render(); top(); }
+    else { if(!(S.consent.p&&S.consent.h)) return; kakaoStart(); }
+  }
+  else if(a==='smsgo'){   /* 2026-10-22 직접 유입 + 문자로 받기 */
+    if(!(S.consent.p&&S.consent.h)) return;
+    var n4=document.getElementById('vc-name').value.trim(), raw4=document.getElementById('vc-phone').value.replace(/\D/g,'');
+    S.tmpName=n4; S.tmpRaw=raw4;
+    if(n4.length<2){ S.err='성함을 입력해 주세요.'; return render(); }
+    if(!/^01\d{8,9}$/.test(raw4)){ S.err='휴대폰 번호를 정확히 입력해 주세요. (예: 01012345678)'; return render(); }
+    S.err=''; S.name=n4;
+    S.lead={lid:'L'+Date.now()+Math.floor(Math.random()*900+100), name:n4};   // 2026-10-22 /bp/와 같은 번호 — 창구·시트가 같은 고객번호를 쓰게(중복 방지)
+    if(W2) ss('vc_trial_prefill',JSON.stringify({lid:S.lead.lid,name:n4,ph:raw4}));   /* 2026-11-04 체험 신청 칸에 번호 미리 채우기 — 같은 탭에서만, 주소에는 안 실음 */
+    send(n4, raw4.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'), '문자');
+    S.step='result'; render(); top();
+  }
+  else if(a==='kakao-phone'){
+    var raw3=document.getElementById('vc-kphone').value.replace(/\D/g,'');
+    S.tmpRaw=raw3;
+    if(!/^01\d{8,9}$/.test(raw3)){ S.err='휴대폰 번호를 정확히 입력해 주세요. (예: 01012345678)'; return render(); }
+    S.err='';
+    finishKakao(raw3.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'));
+  }
+  else if(a==='leadaddch'){
+    addChannel();
+    S.channel='추가 버튼 누름';
+    S.name=S.lead.name||'';
+    send(S.name,'','앞페이지연결');
+    S.step='result'; render(); top();
+  }
+  else if(a==='leadskipch'){
+    S.channel='건너뜀';
+    S.name=S.lead.name||'';
+    send(S.name,'','앞페이지연결');
+    S.step='result'; render(); top();
+  }
+  else if(a==='kopen'){ S.k='form'; render(); kscroll(); }
+  else if(a==='manual'){ S.manual=true; S.err=''; render(); }
+  else if(a==='tokakao'){ S.manual=false; S.err=''; render(); }
+  else if(a==='kakao'){ if(!(S.consent.p&&S.consent.h)) return; kakaoStart(); }
+  else if(a==='leadsend'){
+    if(!S.consent.h) return;
+    addChannel();
+    S.channel='추가 버튼 누름';
+    done(S.lead.name||'','','앞페이지연결');
+  }
+  else if(a==='addch'){
+    addChannel();
+    S.chTried=true;
+    setTimeout(function(){ render(); },300);
+  }
+  else if(a==='chdone'){
+    S.channel = S.chTried ? '추가 시도' : '확인 안 됨';
+    if(S.fromLead) done(S.lead.name||'','','앞페이지연결'); else done(S.kName,S.kPhone,'카카오');
+  }
+  else if(a==='submit'){
+    var n=document.getElementById('vc-name').value.trim(), raw=document.getElementById('vc-phone').value.replace(/\D/g,'');
+    S.tmpName=n; S.tmpRaw=raw;
+    if(n.length<2){ S.err='성함을 입력해 주세요.'; return render(); }
+    if(!/^01\d{8,9}$/.test(raw)){ S.err='휴대폰 번호를 정확히 입력해 주세요. (예: 01012345678)'; return render(); }
+    S.tmpPhone=raw.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'); S.err=''; S.k='confirm'; render();
+  }
+  else if(a==='reinput'){ S.k='form'; render(); }
+  else if(a==='sendsms'){ done(S.tmpName,S.tmpPhone,'문자'); }
+});
+app.addEventListener('change',function(e){
+  var k=e.target.getAttribute('data-c'); if(!k) return;
+  var nm=document.getElementById('vc-name'), ph=document.getElementById('vc-phone');
+  if(nm){ S.tmpName=nm.value; S.tmpRaw=ph.value; }
+  if(k==='all'){ var on=e.target.checked; S.consent={p:on,h:on,m:on}; }
+  else S.consent[k]=e.target.checked;
+  S.err=''; render();
+});
+
+/* ---------- 시작 ---------- */
+var qs=new URLSearchParams(location.search);
+if(qs.get('utm_source')) ss('vc_src',qs.get('utm_source'));
+S.source=srcFromUrl();
+var W2=S.source==='nocust_wind2';   /* 2026-11-04 날씨 문자 새 유입(/m7) */
+/* 2026-10-29 광고 소재 구분: utm_campaign·utm_content → 시트 [광고소재] 칸 (/bp/와 같은 규칙) + GA4 단계 기록 */
+if(qs.get('utm_campaign')) ss('vc_cp',qs.get('utm_campaign'));
+if(qs.get('utm_content')) ss('vc_ct',qs.get('utm_content'));
+function vcAdTag(){ var c=(ss('vc_cp')||ss('ld_cp')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,30), t=(ss('vc_ct')||ss('ld_ct')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,30); return c&&t?c+'/'+t:(t||c); }
+function vcTrack(){ try{ var seen=window.__vcSeen=window.__vcSeen||{}; var k=S.step==='q'?'q'+('0'+(posOf(S.i)+1)).slice(-2):S.step; if(seen[k]) return; seen[k]=1; if(window.gtag) gtag('event','vc_'+k,{vc_step:k}); vcFunnel(k); }catch(e){} }
+/* 2026-12-02 로터스 "어디서 이탈하느냐": 모든 방문의 지나간 화면만 익명으로 서버 funnel_steps 에(이름·전화·답 없음). CRM [이탈 분석]
+   src = code(문자 링크 ?c=) · lead(앞 랜딩에서 연락처 적고 옴) · utm_source · other · direct, 처음 정한 값으로 고정 */
+function vcFunnel(k){ try{
+  if(!window.__vcSid){ var ch='abcdefghijklmnopqrstuvwxyz0123456789',x=''; for(var j=0;j<16;j++) x+=ch.charAt(Math.floor(Math.random()*36)); window.__vcSid=x;
+    window.__vcSrc=S.cc?'code':(S.lead&&S.lead.lid?'lead':(String(S.source||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)||(document.referrer?'other':'direct'))); }
+  fetch('https://oywtjmrsokrunbaozyav.supabase.co/rest/v1/rpc/log_funnel_step',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ','Content-Type':'application/json'},
+    body:JSON.stringify({p_page:'bloodcheck',p_step:k,p_sid:window.__vcSid,p_src:window.__vcSrc,p_dev:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'m':'d'})}).catch(function(){});
+}catch(e){} }
+/* 2026-12-07 로터스 "결과 화면에 기록 추가": 결과 화면에서 무엇을 봤고 무엇을 눌렀는지 익명으로 funnel_steps 에(이름·전화 없음). CRM [이탈 분석]
+   ab:a·ab:b·ab:c·ab:x = 결과 화면 A/B/C(x = 다시 본 결과 등 나누지 않음) · ty:both·flow·vessel·good = 결과 유형
+   sec:table_end = 판정표 끝까지 내려 봄 · sec:trial_seen = 체험 버튼이 화면에 보임 · tr:open = 체험 버튼 누름 · tr:tel = 지금 전화하기 누름 · tr:callok = '전화 주셔도 됩니다' */
+function vcResTrack(){ try{
+  if(!window.__vcResLogged){ window.__vcResLogged=1; vcFunnel('ab:'+String(S.resAB||'x').toLowerCase()); if(S.resType) vcFunnel('ty:'+S.resType); if(S.trArm) vcFunnel('tr:arm:'+S.trArm);
+    setTimeout(function(){ if(S.step==='result') vcFunnel('r:t30'); },30000); }
+  if(!('IntersectionObserver' in window)) return;
+  if(window.__vcResObs) window.__vcResObs.disconnect();
+  var seen=window.__vcResSeen=window.__vcResSeen||{}, io=new IntersectionObserver(function(es){ es.forEach(function(en){
+    if(!en.isIntersecting) return; var k=en.target.getAttribute('data-vck'); if(k&&!seen[k]){ seen[k]=1; vcFunnel(k); } io.unobserve(en.target); }); },{threshold:0.6});
+  window.__vcResObs=io;
+  var tb=app.querySelector('.vc-table'); if(tb&&!seen['sec:table_end']){ var end=tb.lastElementChild||tb; end.setAttribute('data-vck','sec:table_end'); io.observe(end); }
+  var bt=app.querySelector('a[href*="cheon-trial"],a[href*="hoechun-trial"],[data-a="trapply"]'); if(bt&&!seen['sec:trial_seen']){ bt.setAttribute('data-vck','sec:trial_seen'); io.observe(bt); }
+}catch(e){} }
+document.addEventListener('click',function(e){ try{
+  if(S.step!=='result'||!e.target||!e.target.closest) return; var a=e.target.closest('#vc-app a,#vc-app button'); if(!a) return;
+  if(/cheon-trial|hoechun-trial/.test(a.getAttribute('href')||'')) vcFunnel('tr:open');
+  else if(a.getAttribute('data-a')==='ctel') vcFunnel('tr:tel');
+  else if(a.getAttribute('data-a')==='callok') vcFunnel('tr:callok');
+  else if(a.getAttribute('data-a')==='trapply') vcFunnel('tr:apply1');
+}catch(x){} },true);
+/* 2026-10-29 문자 링크(m1·m2, utm_source=nocust_…)로 온 손님: 휴대폰 브라우저에서 카카오 로그인·2단계 인증에 막히지 않게 '문자로 받기'를 먼저 보여 줌(카카오는 아래 링크로) */
+S.manual=true; /* 2026-10-29: 모든 유입에서 문자 입력칸을 먼저 크게 보여주고, 카카오는 같은 크기 버튼으로 아래에 */
+/* 앞 페이지에서 넘어온 사람: ?lid=고객번호  (+ 앞 페이지가 localStorage 'eno_lead' 에 {lid,name} 저장) */
+var lid=qs.get('lid'), lead=null;
+try{ lead=JSON.parse(ls('eno_lead')||'null'); }catch(e){}
+if(lid){ S.lead={lid:lid, name:(lead&&lead.lid===lid)?lead.name:''}; ss('vc_lead',JSON.stringify(S.lead)); }
+/* 유입랜딩에서 건강정보 동의까지 받고 온 경우(hc=1): 동의·채널 단계 없이 바로 결과 */
+if(lid && (qs.get('hc')==='1' || /^K/.test(lid))){ S.consent.h=true; S.hc=true; }   // 카카오 간편가입(K…)은 약관 동의 완료
+/* 알림톡 버튼용: ?r=혈류점수-혈관점수 (100점 기준, 예: 75-63) 이면 결과 바로 표시 */
+var rr=(qs.get('r')||'').match(/^(\d{1,3})-(\d{1,3})$/);
+var saved=null; try{ saved=JSON.parse(ss('vc_state')||'null'); }catch(e){}
+/* 육성 문자 링크: ?t=결과코드 → 마스터 시트에서 이름·점수를 불러와 그 사람 결과를 다시 보여줌 */
+var tk=qs.get('t');
+S.direct = !lid && !tk;   // 2026-10-22 고객번호·결과코드 없이 들어옴 = 광고에서 바로 온 손님
+/* 2026-11-26 명단 문자 링크(?c=손님코드): 이름·전화를 다시 묻지 않음. 고객관리 손님은 '내 결과 보기'를 누를 때 만듦(contact_to_customer) */
+var cc=qs.get('c');
+function ccRpc(fn,cb,fail){ fetch('https://oywtjmrsokrunbaozyav.supabase.co/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':'sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ','Authorization':'Bearer sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ','Content-Type':'application/json'},body:JSON.stringify({p_code:S.cc})}).then(function(r){return r.json();}).then(cb).catch(fail); }
+function ccDrop(){ S.cc=null; S.lead=null; S.direct=true; }
+/* 2026-12-02 로터스 "설문 문항 하나 하나 할때 마다 crm에 기록": 누군지 아는 손님(손님번호 lid 또는 명단 코드 ?c=)만, 답할 때마다 답한 데까지 조용히 저장.
+   서버 bc_partial_save(sql/2026-12-02_bc_partial_save.sql): 체크를 마치지 않은 손님의 check_extra.bc_partial 에만 씀 → CRM '혈관체크 진행 중 n/18'·증상/위험요인 칩.
+   결과 저장·문자·편지는 그대로(결과 보기 때). 링크 없이 바로 온 분은 이름·전화를 마지막에 받으므로 여기서는 저장 못 함. 실패해도 페이지는 그대로 */
+function bcPartialSave(){ try{
+  var lid=(S.lead&&S.lead.lid)||'', code=S.cc||''; if(!lid && !code) return;
+  var a=[], b=[], med='', n=0;
+  Q.forEach(function(q,i){ var v=S.ans[i]; if(v!==undefined) n++;
+    if(q.s==='A') a.push(v===undefined?'':(v===2?'자주':v===1?'가끔':'없음'));
+    else if(q.k==='age') b.push(v===undefined?'':(v>=1?'예':''));
+    else if(q.s==='B') b.push(v===undefined?'':(v===2?'예':'아니오'));
+    else if(q.k==='bpMed') med=v||''; });
+  fetch('https://oywtjmrsokrunbaozyav.supabase.co/rest/v1/rpc/bc_partial_save',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ','Authorization':'Bearer sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ','Content-Type':'application/json'},
+    body:JSON.stringify({p_code:code,p_lid:lid,p_part:{n:n,of:visList().length,a:a,b:b,bpMed:med}})}).catch(function(){});
+}catch(e){} }
+if(!lid && !tk && cc && /^[A-Za-z0-9]{8}$/.test(cc)){
+  S.cc=cc; S.lead={lid:'', name:''}; S.direct=false;
+  ccRpc('momse_lookup', function(j){ if(j && j.name){ if(S.lead) S.lead.name=j.name; } else ccDrop(); try{ render(); }catch(e){} }, function(){});
+}
+var bk=qs.get('back'); if(tk && bk && /^care-d\d{1,2}$/.test(bk)){ S.back=bk; S.tk=tk; }   // 육성랜딩에서 온 경우: 결과 뒤 '읽던 이야기로 돌아가기'
+/* 재체크 여부를 미리 물어본 뒤에 시작하는 공통 함수 */
+function startFlow(){
+  if(lid){
+    fetch(CONFIG.SHEET_URL+'?lid='+encodeURIComponent(lid)+'&precheck=1').then(function(r){return r.json();}).then(function(j){
+      if(j && j.ok && j.alreadyChecked){ S.pre = {}; S.pre[10] = (j.b2===1||j.b2==='예')?2:0; S.pre[11] = (j.b3===1||j.b3==='예')?2:0; S.pre[12] = (j.b4===1||j.b4==='예')?2:0; }
+    }).catch(function(){}).then(function(){ try{ render(); }catch(e){} });   /* 2026-10-20: 화면은 먼저 띄우고(아래 render), 시트 답은 나중에 반영 — 시트 3~8초 기다리다 이탈하지 않게 */
+  }
+  render();
+}
+if(tk && /^[A-Za-z0-9]{8,20}$/.test(tk)){
+  S.step='loading'; S.prep=true; render();
+  /* 2026-10-20: 문자 링크(?t=) — Supabase에 먼저(1초 안), 안 되면 시트 */
+  var gasT = function(){ return fetch('https://oywtjmrsokrunbaozyav.supabase.co/rest/v1/rpc/page_result',{method:'POST',headers:{'apikey':'sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ','Authorization':'Bearer sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ','Content-Type':'application/json'},body:JSON.stringify({p_t:tk})}).then(function(r){return r.json();}); };
+  fetch('https://oywtjmrsokrunbaozyav.supabase.co/rest/v1/rpc/page_check', {method:'POST', headers:{'apikey':'sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ','Content-Type':'application/json'}, body: JSON.stringify({p_t: tk})})
+    .then(function(r){return r.json();}).then(function(j){ return (j && j.ok) ? j : gasT(); }, function(){ return gasT(); }).then(function(j){
+    if(j && j.ok){ S.lead={lid:j.lid,name:j.name}; S.name=j.name; S.consent.h=true; S.hc=true; }
+    if(j && j.ok && j.a!=null && j.b!=null){
+      S.fixed={a:j.a,b:j.b,aa:[],bb:[],bpMed:j.bpMed||'',bpMon:j.bpMon||'',type:typeOf(j.a,j.b)}; S.step='result';
+    } else S.step='intro';
+    render();
+  }).catch(function(){ S.step='intro'; render(); });
+}
+else if(rr){
+  var ra=Math.min(100,+rr[1]), rb=Math.min(100,+rr[2]);
+  S.fixed={a:ra,b:rb,aa:[],bb:[],bpMed:'',bpMon:'',type:typeOf(ra,rb)};
+  S.step='result'; render();
+}
+else if((qs.get('code')||qs.get('error')) && saved){
+  S.ans=saved.ans; S.consent=saved.consent; S.source=saved.source||S.source;
+  ss('vc_state',null);
+  var cu=new URL(location.href); ['code','state','error','error_description'].forEach(function(k){cu.searchParams.delete(k);}); history.replaceState(null,'',cu.pathname+(cu.search||''));
+  if(qs.get('code')) kakaoReturn(qs.get('code'));
+  else { S.step='gate'; S.err='카카오 동의가 취소되었습니다. 다시 시도해 주세요.'; render(); }
+}
+else startFlow();
+})();
+</script>
