@@ -1,12 +1,12 @@
 // funnel-engine 문자 발송기 (2026-12-09)
-// sms_outbox 의 'pending' 문자를 enohealth.co.kr 워드프레스 문자 중계(/wp-json/eno/v1/sms)로 보낸다.
-//   - 알리고는 등록 IP(워드프레스 서버)에서만 받으므로 팀과 같은 중계를 쓴다. 손님 명단은 이 프로젝트에만 있다.
+// sms_outbox 의 'pending' 문자를 enohealth.co.kr 워드프레스 문자 중계(/wp-json/funnel/v1/sms, 퍼널AI 전용 중계)로 보낸다.
+//   - 알리고는 등록 IP(워드프레스 서버)에서만 받으므로 같은 서버를 거치되, 팀(윤정) 중계와는 다른 창구·다른 알리고 계정(퍼널AI)을 쓴다.
 //   - 제품 설정 products.settings.sms_live 가 true 인 제품의 문자만 잡는다(기본 false = 아무것도 안 보냄).
 //   - 밤 9시 ~ 아침 8시에는 보내지 않는다.
 //   - 안 나간 것이 확실한 실패(중계 거절 403·500, 카페24→알리고 cURL 6·7)만 1분 뒤 다시(최대 60번).
 //     답을 못 받은 경우·알리고가 거절한 경우는 다시 보내지 않는다(두 번 받기 방지).
 // 실행: pg_cron → net.http_post, 헤더 x-cron-key = fe_settings.cron_key
-// 비밀값(Edge Function Secrets): RELAY_TOKEN (워드프레스 [설정 → 엔오 문자]의 중계 비밀번호, 팀 sms-engine과 같은 값)
+// 비밀값(Edge Function Secrets): RELAY_TOKEN (워드프레스 [설정 → 퍼널AI 문자]의 중계 비밀번호. 팀 엔오 문자와 다른 값)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SITE = "https://enohealth.co.kr";
@@ -27,7 +27,7 @@ function titleOf(body: string): string {
 
 async function relay(payload: Row): Promise<{ status: number; body: Row | null; err: string }> {
   try {
-    const r = await fetch(`${SITE}/wp-json/eno/v1/sms`, {
+    const r = await fetch(`${SITE}/wp-json/funnel/v1/sms`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token: Deno.env.get("RELAY_TOKEN") || "", ...payload }),
     });
