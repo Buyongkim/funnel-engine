@@ -40,9 +40,17 @@ Deno.serve(async (req) => {
   const { data: st } = await sb.from("fe_settings").select("cron_key").eq("id", 1).single();
   if (!st || (req.headers.get("x-cron-key") || "") !== st.cron_key) return new Response("forbidden", { status: 403 });
 
+  if (!Deno.env.get("RELAY_TOKEN")) return new Response("no relay token");
+  // 연결 확인만 (문자 안 보냄): ?ping=1 → 중계가 퍼널AI 알리고 잔여 건수를 물어봄
+  if (new URL(req.url).searchParams.get("ping") === "1") {
+    const p = await relay({ ping: 1 });
+    const a = (p.body && p.body.aligo) || {};
+    return new Response(JSON.stringify({ status: p.status, ok: p.body?.ok ?? false, error: p.body?.error || p.err || "",
+      test: p.body?.test, sms: a.SMS_CNT, lms: a.LMS_CNT, code: a.result_code, msg: a.message }), { headers: { "Content-Type": "application/json" } });
+  }
+
   const h = hourKST();
   if (h < 8 || h >= 21) return new Response("quiet hours");
-  if (!Deno.env.get("RELAY_TOKEN")) return new Response("no relay token");
 
   const { data: rows, error } = await sb.rpc("fe_claim_outbox", { p_limit: 30 });
   if (error) return new Response("error: " + error.message, { status: 500 });
