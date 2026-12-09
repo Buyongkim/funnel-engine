@@ -93,6 +93,15 @@ rep("var cc=qs.get('c');", "var cc=null;")
 # 6-2) 결과 밑 팀 회춘 체험 페이지(enohealth.co.kr) 끼워 넣기 끄기 — 체험·주문은 4단계에서 이 사이트 것으로
 rep("S.hcOn=HCON;", "S.hcOn=false;")
 
+# 6-3) 윤정 관련 정보 모두 빼기 (2026-12-09 로터스 "윤정 관련 정보는 다 없애고")
+#   - 결과 화면 체험 상자는 '자세히 보기' 버튼 한 가지(가)로: 한 번 눌러 신청 → 윤정 전화(나)는 끔
+#   - 체험 버튼은 이 사이트의 /trial/ (4단계에서 만듦)
+rep("if(v==='n'&&!(S.lead&&S.lead.lid)) v='g';", "v='g';   /* funnel-engine: 한 번 눌러 신청(상담사 전화)은 끔 */")
+rep_re(r"TRIAL_URL: '[^']*'", "TRIAL_URL: '/trial/'")
+s = s.replace("'010-5663-5989'", "''")
+s = s.replace('생활관리연구소장 윤정', '상담사').replace("윤정 '+tel", "'+tel").replace('윤정', '상담사')
+assert '5663' not in s and '윤정' not in s
+
 # 7) 남은 팀 서버 주소·키는 모두 새 프로젝트로 (실수로라도 팀 DB에 닿지 않게)
 s = s.replace(OLD_HOST, NEW_HOST).replace(OLD_KEY, NEW_KEY)
 assert OLD_HOST not in s and 'script.google.com' not in s
