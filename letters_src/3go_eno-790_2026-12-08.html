@@ -1,0 +1,243 @@
+<!-- 천혈단 육성랜딩 3고 편지 (/care-3go/) · 담당 상담사의 네 번째 편지(D2 다음, D3 앞) · 고혈압·고혈당·고지혈은 왜 함께 오는가  ·  문자 링크: https://enohealth.co.kr/care-3go/?t=결과코드
+     2026-10-26 로터스: 새 편지. 문구 docs/3고_상담사편지_초안_2026-10-26.md. 머리글 경제 3고 비유(로터스 안), 손님별 둘째 줄·칩 3개(혈압·콜레스테롤·혈당 진단, 혈압약 '예'는 혈압으로).
+     틀은 D2(live/landing/care-d2_letter_2026-10-26_log.html)와 같음. 읽기 기록 PG='care-3go' (Supabase log_page_event가 care-3go를 받도록 SQL 필요) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@500;700;900&display=swap">
+<div id="cr-app">
+<style>
+#cr-app{--ink:#2f2a26;--sub:#6e655d;--m:#b5582f;--bad:#b3342f;--warn:#c9821a;--good:#2f7d4f;--paper:#fffdf8;--desk:#f4ede2;--line:#eadfce;
+  width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);padding:28px 14px 56px;box-sizing:border-box;background:var(--desk);
+  font-family:'Noto Serif KR','Noto Sans KR',serif;color:var(--ink);font-size:21px;line-height:2;word-break:keep-all}
+html,body{overflow-x:hidden}
+#cr-app *{box-sizing:border-box}
+/* 편지지: D0·D1과 같음 */
+#cr-app .paper{position:relative;max-width:640px;margin:0 auto;border-radius:4px;padding:34px 22px 40px 34px;
+  background:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.7),transparent 60%),linear-gradient(#fffcf4,#fdf7ea);
+  box-shadow:0 1px 2px rgba(80,60,40,.10),0 10px 26px rgba(80,60,40,.14)}
+#cr-app .paper:before{content:"";position:absolute;top:0;bottom:0;left:18px;width:5px;border-left:1px solid rgba(196,98,76,.35);border-right:1px solid rgba(196,98,76,.35);pointer-events:none}
+#cr-app .from{font-family:'Noto Sans KR',sans-serif;font-size:16px;color:var(--sub);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:10px;border-bottom:3px double #e3d5bf}
+#cr-app h1{font-size:30px;line-height:1.5;font-weight:900;color:var(--bad);margin:0 0 30px;letter-spacing:-.5px}
+#cr-app p{margin:0 0 26px}
+#cr-app .h1x{font-size:30px;line-height:1.5;font-weight:900;color:var(--bad);margin:0 0 22px;letter-spacing:-.5px}
+#cr-app .h1me{font-size:24px;line-height:1.6;font-weight:900;color:var(--ink);margin:0 0 30px}
+#cr-app mark.hl{background:linear-gradient(transparent 50%,#fff176 50%);color:inherit;padding:0 2px}
+#cr-app .pic video{display:block;width:100%;height:auto;border-radius:3px}
+#cr-app .hi{font-weight:700}
+#cr-app h2{font-size:24px;line-height:1.5;font-weight:900;margin:46px 0 18px;padding-bottom:8px;border-bottom:2px solid var(--line);color:var(--ink)}
+#cr-app .q{margin:6px 0 26px;padding:6px 0 6px 18px;border-left:4px solid var(--m);font-weight:700;color:var(--m)}
+#cr-app .ask{font-weight:700}
+#cr-app .key{font-weight:900;color:var(--m);font-size:22px}
+#cr-app .warn{font-family:'Noto Sans KR',sans-serif;font-size:17px;line-height:1.75;color:var(--sub);background:#fbf3ec;border-radius:8px;padding:12px 14px}
+#cr-app .sig{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#cr-app .sig span{font-family:'Noto Sans KR',sans-serif;font-size:16px;line-height:1.5;font-weight:700;padding:6px 12px;border-radius:20px;background:#f1eeeb;color:#9a9a9a}
+#cr-app .sig span.on{background:var(--bad);color:#fff}
+#cr-app .sigleg{font-family:'Noto Sans KR',sans-serif;font-size:15px;color:var(--sub);margin:0 0 20px}
+#cr-app .offer{border:2px solid var(--m);border-radius:14px;padding:20px 18px;margin:8px 0 26px;background:#fff8f1}
+#cr-app .offer p{margin:0 0 14px}
+#cr-app .offer .pack{font-family:'Noto Sans KR',sans-serif;font-size:19px;line-height:1.8;font-weight:700}
+#cr-app .offer .few{font-family:'Noto Sans KR',sans-serif;font-size:17px;color:var(--sub);margin:0}
+#cr-app .chk{margin:0 0 26px;padding:0;list-style:none}
+#cr-app .chk li{position:relative;padding-left:26px;margin:0 0 14px}
+#cr-app .chk li:before{content:"▸";position:absolute;left:0;color:var(--m);font-weight:900}
+#cr-app .honest{margin:0 0 30px;padding:0;list-style:none}
+#cr-app .honest li{position:relative;padding-left:30px;margin:0 0 12px}
+#cr-app .honest li:before{content:"✔";position:absolute;left:0;color:var(--good);font-weight:900}
+#cr-app .btn{display:block;width:100%;text-align:center;text-decoration:none;font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:23px;padding:20px 14px;border-radius:14px;background:var(--m);color:#fff;margin:6px 0 14px;box-shadow:0 3px 0 #8f4322}
+#cr-app .tel{font-family:'Noto Sans KR',sans-serif;font-size:18px;text-align:center;color:var(--sub);margin:0 0 30px;line-height:1.7}
+#cr-app .tel a{color:var(--m);font-weight:700}
+#cr-app .sign{text-align:right;font-family:'Nanum Pen Script',cursive;font-size:38px;line-height:1.4;margin:10px 0 34px;color:#3a332d}
+#cr-app .ps{border-top:1px dashed var(--line);padding-top:22px;font-size:20px}
+#cr-app .disc{font-family:'Noto Sans KR',sans-serif;font-size:15px;color:#857b72;line-height:1.75;margin:30px 0 0}
+#cr-app .pic{margin:4px 0 30px;padding:8px;background:#fff;border:1px solid #eadfce;border-radius:6px;box-shadow:0 2px 8px rgba(80,60,40,.10)}
+#cr-app .pic img{display:block;width:100%;height:auto;border-radius:3px}
+#cr-app .offer .pic{margin:0 0 16px}
+#cr-app .hide{display:none}
+@media (max-width:420px){#cr-app{font-size:20px}#cr-app h1{font-size:27px}#cr-app .h1x{font-size:27px}#cr-app .h1me{font-size:22px}#cr-app h2{font-size:22px}#cr-app .paper{padding:28px 16px 34px 28px}#cr-app .paper:before{left:13px}}
+</style>
+<div class="paper">
+
+  <div class="from"><span id="cr-from">생활관리연구소장 윤정의 네 번째 편지</span><span id="cr-date"></span></div>
+
+  <h1>고물가, 고금리, 고환율.<br>살림을 힘들게 하는 3고입니다.<br><br>건강에도 3고가 있습니다.<br>고혈압, 고혈당, 고지혈.</h1>
+  <figure class="pic"><video src="https://enohealth.co.kr/wp-content/uploads/2026/10/3go-symbol.mp4" autoplay muted loop playsinline preload="auto" width="720" height="405" aria-label="건강검진 결과지와 혈당 측정기"></video></figure>
+  <p class="h1x">왜 이 셋은 붙어 다니며<br>우리 건강을 힘들게 할까요?</p>
+  <p class="h1me" id="cr-h1b">아직 해당이 없으시다면,<br>지금이 지키기 좋은 때입니다.</p>
+
+  <p class="hi"><span id="cr-nm"></span><span id="cr-who">엔오건강 생활관리연구소장 윤정입니다.</span></p>
+
+  <p>어제 편지에서, 혈관은 상처가 나도 아프다고 말하지 않는다고 말씀드렸습니다.</p>
+  <p>혈압 하나 챙기기도 벅찬데, 검진 때마다 "혈당도 좀 높으시네요", "콜레스테롤도 보셔야겠어요" 하는 말이 하나씩 늘어나면 속이 상하시지요.<br>'내가 뭘 잘못했나' 싶기도 하고요.</p>
+  <p class="ask">그런데 이 셋이 하나씩 따로 찾아온 것이 아니라면 어떨까요?</p>
+
+  <h2>열 명 중 일곱 명</h2>
+  <p>한국지질·동맥경화학회가 우리나라 성인의 건강 자료(국민건강영양조사 2016~2020년)를 살펴보았습니다.</p>
+  <p>고혈압이 있는 분은 <b>열 명 중 일곱 명</b>이, 피 속 기름(콜레스테롤·중성지방)에도 이상이 함께 있었습니다.<br>고혈압이 없는 분은 열 명 중 세 명이 채 안 됐습니다.<br>혈당이 높은 분(당뇨)은 열 명 중 아홉 명 가까이였습니다.</p>
+  <p>우연이라고 하기에는, 셋이 너무 자주 함께 다닙니다.</p>
+  <p class="ask">왜 그럴까요?</p>
+
+  <h2>한 뿌리에서 자라는 세 가지</h2>
+  <p>상담하면서 찾아본 자료들이 한목소리로 하는 이야기가 있습니다.</p>
+  <p>이 셋은 <b>같은 뿌리</b>에서 함께 자라는 경우가 많다는 것입니다. 그래서 이 묶음에는 <mark class="hl">'대사증후군'</mark>이라는 이름도 따로 붙어 있습니다.</p>
+  <p>그 뿌리로 꼽히는 것이 두 가지입니다.</p>
+  <p><b>하나는 뱃속에 쌓이는 지방입니다.</b> 우리나라에서는 허리둘레가 남자 90cm, 여자 85cm를 넘으면 복부비만으로 봅니다.</p>
+  <p><b>또 하나는 인슐린이 잘 듣지 않는 상태입니다.</b> 인슐린은 피 속의 당을 몸 구석구석으로 들여보내는 열쇠 같은 것입니다. 열쇠가 잘 맞지 않으면 당이 피에 남아 혈당이 오르고, 그러는 사이 혈압과 피 속 기름도 함께 흔들릴 수 있습니다.</p>
+  <p>그러니 하나씩 늘어난 것은 <span id="cr-nm3"></span>뭘 잘못하셔서가 아닙니다.<br><b>한 뿌리에서, 차례로 고개를 내민 것</b>일 수 있습니다.</p>
+  <div class="hide" id="cr-tri"></div>
+  <p class="ask">그렇다면 셋이 함께 있을 때, 몸에서는 무슨 일이 생길까요?</p>
+
+  <h2>셋이 만나는 곳</h2>
+  <p>이름은 셋이지만, 결국 <b>같은 곳에서 만납니다. 피와 혈관입니다.</b></p>
+  <figure class="pic"><video src="https://enohealth.co.kr/wp-content/uploads/2026/10/3go-link.mp4" autoplay muted loop playsinline preload="metadata" width="720" height="540" aria-label="고혈압·고혈당·고지혈이 각각 혈관에 주는 부담: 세 질환의 공통 표적은 피와 혈관"></video></figure>
+  <ul class="chk">
+    <li><b>혈압이 높으면,</b> 높은 압력이 날마다 혈관 벽을 밀어, 벽이 지치고 딱딱해집니다.</li>
+    <li><b>혈당이 높으면,</b> 피에 남은 당이 혈관 안쪽 벽을 상하게 할 수 있습니다. 피도 끈적해지기 쉽다는 연구가 있습니다.</li>
+    <li><b>콜레스테롤이 높으면,</b> 피 속 기름이 상처 난 혈관 벽에 끼어 길을 좁힙니다. 어제 말씀드린 '찌꺼기'입니다.</li>
+  </ul>
+  <p>그리고 둘 이상이 함께 있으면, 따로 있을 때를 더한 것보다 혈관에 더 큰 부담이 될 수 있다는 연구도 있습니다.</p>
+  <p>혈압 수치, 혈당 수치, 콜레스테롤 수치는 따로따로 잽니다.<br><span class="key">그러나 그 셋을 견디는 혈관은 하나입니다.</span></p>
+  <p class="ask">그럼 약을 셋 다 챙겨 먹으면, 혈관도 챙겨지는 걸까요?</p>
+
+  <h2>약이 맡은 일</h2>
+  <p>혈압약은 혈압 수치를, 당뇨약은 혈당 수치를, 콜레스테롤약은 콜레스테롤 수치를 조절하는 일을 맡습니다. 수치는 병원에서 꾸준히 확인하시는 것이 맞습니다.</p>
+  <p>셋이 함께 지나가는 <b>피의 흐름과 혈관 벽</b>은, 따로 챙겨 주셔야 합니다.</p>
+  
+  <h2>뿌리와 길을 위해, 오늘부터</h2>
+  <p><b>첫째, 앉아 계시다가 30분에 한 번, 3분만 일어나 보세요.</b><br>밖에 나가지 않으셔도 됩니다. 텔레비전을 보시다가 식탁이나 의자 등받이를 잡고,</p>
+  <figure class="pic"><img src="https://enohealth.co.kr/wp-content/uploads/2026/10/3go-heel.jpg" alt="의자 등받이를 잡고 뒤꿈치를 드는 모습" width="1024" height="768" loading="lazy"></figure>
+  <ul class="chk">
+    <li><b>뒤꿈치를 들었다 내리기</b>, 그리고</li>
+    <li><b>의자에 앉을 듯 엉덩이를 반쯤 내렸다 일어서기.</b></li>
+  </ul>
+  <p>식사 뒤 오래 앉아 있는 사이사이 이렇게 3분씩 움직였더니, 그냥 앉아만 있을 때보다 <b>혈당도, 피 속 기름(중성지방)도 덜 올랐다</b>는 연구가 있습니다.<br>다리 근육이 피 속의 당과 기름을 끌어다 쓰기 때문입니다. 무릎이 불편하시면 뒤꿈치 들기만 하셔도 됩니다.</p>
+  <p><b>둘째, 피의 흐름과 혈관 벽을 함께 챙기는 방법을 알아보십시오.</b><br>피의 흐름과 혈관에 좋은 성분을 한 뿌리에 함께 가진 약재가 있습니다. <span class="key">단삼</span>입니다. 그 단삼을 몸에 잘 흡수되도록 발효한 것이 <span class="key">천혈단</span>과 <span class="key">엔오플렉스</span>입니다.</p>
+  <p>혈맥 세트를 드시면, 세 가지 수치를 병원에서 챙기시는 동안 <b>그 셋이 함께 지나가는 피와 혈관 쪽</b>을 함께 챙길 수 있습니다.</p>
+  <ul class="chk" data-ev="benefit">
+    <li><b>피가 잘 돌도록.</b> 발효로 생긴 산화질소의 재료가 혈관을 넓혀, 피가 잘 돌도록 돕습니다.</li>
+    <li><b>혈관 벽까지.</b> 혈관 벽을 지키는 단삼 성분이, 상처 난 혈관 벽까지 전달됩니다.</li>
+    <li><b>잘 흡수되게.</b> 발효로 작게 쪼갠 성분이라 몸에 잘 흡수됩니다.</li>
+  </ul>
+  <p>미리 솔직하게 말씀드립니다. 혈맥 세트가 혈당이나 콜레스테롤 수치를 낮춘다는 말씀은 아닙니다. 수치는 병원과 약이 맡고, 혈맥 세트는 <b>그 셋을 견디는 피와 혈관 쪽</b>을 챙깁니다.</p>
+
+  <h2>5일, 몸에 직접 물어보세요</h2>
+  <p>제 말만 믿으실 필요는 없습니다.<br>5일만 드셔 보시고, 아침의 몸 느낌이 어떤지 살펴보시고, 혈압 수치는 <b>'2027 혈맥 달력'</b>에 적어 보세요.<br>달라졌는지 아닌지는 <span id="cr-nm2">드신 분이</span> 가장 잘 아십니다.</p>
+  <div class="offer">
+    <figure class="pic"><img src="https://enokorea.kr/share-images/de2ded842f53dcc0bc673c76be92a612811296af29eaa16c13f7ea4a2e897d8e.jpg" alt="혈맥 세트 — 엔오플렉스 20정과 천혈단 10포" width="1200" height="900" loading="lazy"></figure>
+    <p>천혈단과 엔오플렉스를 5일 드시면서, 첫날과 마지막 날 아침에 먹기 전과 후를 <b>검지지 색과 혈압계로</b> 비교하고, 잰 혈압 수치를 '2027 혈맥 달력'에 적어 보는 체험입니다.</p>
+    <p>같은 발효단삼을 천혈단은 <b>원액</b>으로 담아 드시자마자 길을 열고, 엔오플렉스는 <b>서방형 정제</b>(몸속에서 천천히 풀리는 정제)로 만들어 그 길을 고르게 오래 이어 갑니다. 엔오플렉스에는 '관절 및 연골 건강에 도움을 줄 수 있는' MSM도 들어 있습니다.</p>
+    <p class="pack">혈맥 세트 5일분 — 천혈단 10포 + 엔오플렉스 20정<br>산화질소 검지지 4매 — 첫날·마지막 날 아침, 드시기 전과 10분 뒤 색으로 확인<br>정가 45,000원 → 23,000원 · 무료배송</p>
+    <p>🎁 체험하시는 분께 드리는 선물: 신년맞이 <b>'2027 혈맥 달력'</b>(휴대폰으로 보는 달력), 장태순 박사 온라인 특강 무료 초대</p>
+    <p class="few">체험분은 선착순 300분까지만 준비되어 있습니다.</p>
+  </div>
+  <p>미리 솔직하게 말씀드릴 것이 있습니다.</p>
+  <ul class="honest">
+    <li>체험 뒤에는 결과를 함께 보는 전화를 <b>한 번</b> 드립니다. 원하지 않으시면 말씀만 해 주세요.</li>
+  </ul>
+
+  <a class="btn" id="cr-cta" href="https://enohealth.co.kr/cheon-trial/">5일 체험 신청하기 →</a>
+  <p class="tel hide" id="cr-tel"></p>
+
+  <div class="sign" id="cr-sign">생활관리연구소장 윤정 드림</div>
+
+  <div class="ps">
+    <p><b>추신.</b> 체험을 하지 않으시더라도, 오늘 텔레비전을 보시다가 의자를 잡고 <b>뒤꿈치 들기 3분</b>만 해 보세요. 뿌리를 다독이는 일은 오늘부터, 집 안에서 할 수 있습니다.<br>원하지 않으시면 문자 아래 <b>무료수신거부</b> 번호로 언제든 멈추실 수 있습니다.</p>
+  </div>
+
+  <p class="disc">※ 천혈단은 일반식품이며, 질병의 예방·치료를 위한 의약품이 아닙니다. 엔오플렉스는 건강기능식품이며, 질병의 예방 및 치료를 위한 의약품이 아닙니다. 단삼에 대한 설명은 원료에 대한 일반적인 내용이며, 제품의 효능을 의미하지 않습니다. 효과에는 개인차가 있습니다.<br>※ 자료: 한국지질·동맥경화학회 「이상지질혈증 팩트시트 2022」(국민건강영양조사 2016~2020년, 20세 이상)</p>
+</div>
+</div>
+<script>
+(function(){
+  var SHEET_URL='https://script.google.com/macros/s/AKfycbyEVw97E3yThDDRzTKCsXYRCD7Hth5i7ECzukzdrwMVNL9WKY3WI-xujrqXkAkrlrK8Ew/exec';
+  var SB='https://oywtjmrsokrunbaozyav.supabase.co/rest/v1/rpc/page_tm', SB_KEY='sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ';
+  var app=document.getElementById('cr-app');
+  /* 테마 머리글·메뉴·푸터 숨기고 이 페이지만 보이게 */
+  function solo(){var el=app;while(el&&el.parentElement&&el!==document.body){var par=el.parentElement;Array.prototype.forEach.call(par.children,function(c){if(c!==el&&!/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(c.tagName))c.style.setProperty('display','none','important');});if(par!==document.body&&par!==document.documentElement){par.style.setProperty('padding-top','0','important');par.style.setProperty('margin-top','0','important');}el=par;}document.body.style.setProperty('background','#f4ede2','important');}
+  solo();window.addEventListener('load',solo);
+  function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function $(id){return document.getElementById(id);}
+  var d=new Date(); $('cr-date').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일';
+  var t=new URLSearchParams(location.search).get('t');
+  if(!t||!/^[A-Za-z0-9]{8,20}$/.test(t)) return;
+
+  /* 담당 상담사: D0~D2와 같음. 이름은 Supabase(page_tm), 전화는 시트 응답의 상담사가 같은 사람일 때만. 2.5초 안에 못 받으면 '엔오건강 상담실' */
+  var TM=null, J=null;
+  function tmShow(){
+    if(!TM) return;
+    $('cr-from').textContent='생활관리연구소장 윤정의 네 번째 편지';
+    $('cr-who').innerHTML='엔오건강 <b>생활관리연구소장 윤정</b>입니다.';
+    $('cr-sign').textContent='생활관리연구소장 윤정 드림';
+    if(J){ var dg='01056635989'; if(dg.length>=8){ var p=$('cr-tel'); p.innerHTML='📞 먼저 물어보고 싶으시면<br>생활관리연구소장 윤정 · <a href="tel:'+dg+'">'+'010-5663-5989</a>'; p.classList.remove('hide'); } }
+  }
+  var tmDone=false, who=$('cr-who'), sign=$('cr-sign'), from=$('cr-from'), h1b=$('cr-h1b');
+  who.style.visibility=sign.style.visibility=from.style.visibility=h1b.style.visibility='hidden';
+  function tmEnd(){ if(tmDone) return; tmDone=true; who.style.visibility=sign.style.visibility=from.style.visibility=''; }
+  setTimeout(tmEnd,2500);
+  setTimeout(function(){ h1b.style.visibility=''; },2500);
+  fetch(SB,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_lid:'',p_t:t,p_ph:''})})
+    .then(function(r){return r.json();}).then(function(n){ if(typeof n==='string'&&n.trim()&&!tmDone){ TM=n.trim(); tmShow(); } tmEnd(); }).catch(tmEnd);
+
+  /* 2026-10-26 로터스 3고 편지: 체크 조건 중 혈압·콜레스테롤(체크 문항 '고지혈증')·혈당 진단으로 머리글 둘째 줄과 칩 3개.
+     혈압약 '예'도 혈압으로 셈. 문구 docs/3고_상담사편지_초안_2026-10-26.md. 진단 아님 — 손님이 체크한 사실만 말함 */
+  var C3=[['혈압','혈압 높다는 말 들음'],['콜레스테롤','콜레스테롤 높다는 말 들음'],['혈당','혈당 높다는 말 들음']];
+  function apply(j){
+    /* 2026-11-28 로터스: 혈맥 운세 손님은 새 3일차 편지(/hm-d3/)로 */
+    /* 2026-12-07 로터스 "운세 손님도 체험 안 하면 상담사 편지": 예전엔 운세 손님을 여기서 /hm-d3/로 넘김 — 이제 이 편지 그대로 */
+    J=j;
+    if(j.lid) $('cr-cta').href='https://enohealth.co.kr/cheon-trial/?lid='+encodeURIComponent(j.lid);
+    var nm=j.name?esc(j.name)+' 님':'';
+    if(nm){ $('cr-nm').innerHTML=nm+', '; $('cr-nm2').innerHTML=nm+'이'; $('cr-nm3').innerHTML=nm+'이 '; }
+    if(j.cond && !(j.page==='maekap' && j.a==null)){   /* 2026-12-06 로터스: 혈관체크 안 한 맥압 손님은 이 질문에 답하지 않았으니 '체크하신 것' 칸 숨김 */
+      var on={}; j.cond.forEach(function(x){ on[x]=1; });
+      if(j.bpMed==='예') on[C3[0][1]]=1;
+      var has=C3.filter(function(x){ return on[x[1]]; }).map(function(x){ return x[0]; });
+      var h='';
+      if(has.length===3) h=(nm?nm+'은 ':'')+'체크에서<br>세 가지 모두 \'예\'라고 답하셨습니다.';
+      else if(has.length===2) h=(nm?nm+'이 ':'')+'체크하신 \''+has[0]+'\'과 \''+has[1]+'\'도,<br>따로따로 온 것이 아닐 수 있습니다.';
+      else if(has[0]==='혈압') h='지금은 혈압 하나만 마음 쓰이셔도,<br>오늘 이야기는 꼭 들어 두셨으면 합니다.';
+      else if(has.length===1) h=(nm?nm+'이 ':'')+'체크하신 \''+has[0]+'\'도,<br>혈압과 같은 뿌리에서 자랄 수 있습니다.';
+      if(h) h1b.innerHTML=h;
+      $('cr-tri').innerHTML='<div class="sig">'+C3.map(function(x){ return '<span'+(on[x[1]]?' class="on"':'')+'>'+x[0]+'</span>'; }).join('')+'</div><p class="sigleg">'+(nm?nm+'이 ':'')+'체크하신 것 · 진한 색: 해당 · 회색: 해당 없음</p>';
+      $('cr-tri').classList.remove('hide');
+    }
+    h1b.style.visibility='';
+    if(TM) tmShow();
+  }
+  fetch('https://oywtjmrsokrunbaozyav.supabase.co/rest/v1/rpc/page_result',{method:'POST',headers:{'apikey':'sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ','Authorization':'Bearer sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ','Content-Type':'application/json'},body:JSON.stringify({p_t:t})}).then(function(r){return r.json();}).then(function(j){ if(j&&j.ok) apply(j); }).catch(function(){});
+})();
+</script>
+<script>
+/* 2026-10-26 읽기 기록 — 분석용(편지별·대목별·유형별). 화면·CRM·상담사에 쓰지 않음. 계획 docs/편지_열람기록_계획_2026-10-26.md, 표 sql/2026-10-26_page_events.sql
+   대목 이름: h0 = 첫 소제목 앞(머리글·인사), h1~ = 소제목(h2) 순서, benefit = data-ev="benefit", offer = 체험 상자. 실패해도 편지에는 영향 없음 */
+(function(){
+  var PG='care-3go';
+  var t=new URLSearchParams(location.search).get('t'); if(!t||!/^[A-Za-z0-9]{8,20}$/.test(t)) return;
+  var U='https://oywtjmrsokrunbaozyav.supabase.co/rest/v1/rpc/log_page_event', K='sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ';
+  var sid='', ch='abcdefghijklmnopqrstuvwxyz0123456789'; for(var i=0;i<16;i++) sid+=ch.charAt(Math.floor(Math.random()*36));
+  var done={};
+  function log(ev,ex){ if(ev!=='dwell'){ if(done[ev]) return; done[ev]=1; }
+    try{ fetch(U,{method:'POST',keepalive:true,headers:{'apikey':K,'Content-Type':'application/json'},body:JSON.stringify({p_t:t,p_page:PG,p_event:ev,p_sid:sid,p_extra:ex||null})}).catch(function(){}); }catch(e){} }
+  log('open');
+  var app=document.getElementById('cr-app'); if(!app) return;
+  var H=app.querySelectorAll('h2'), M=[].slice.call(app.querySelectorAll('[data-ev]')), offer=app.querySelector('.offer');
+  if(offer&&!offer.getAttribute('data-ev')){ offer.setAttribute('data-ev','offer'); M.push(offer); }
+  var dw={}, vis=0, last=0;
+  function sec(){ /* 지금 화면 가운데에 있는 소제목 대목 */
+    var mid=innerHeight/2, n=0; for(var i=0;i<H.length;i++){ if(H[i].getBoundingClientRect().top<=mid) n=i+1; else break; } return 'h'+n; }
+  function tick(){
+    if(document.visibilityState!=='visible') return;
+    vis++; var s=sec(); dw[s]=(dw[s]||0)+1; log('sec:'+s);
+    M.forEach(function(el){ var r=el.getBoundingClientRect(), k=el.getAttribute('data-ev');
+      if(r.top<innerHeight*0.85&&r.bottom>innerHeight*0.15){ dw[k]=(dw[k]||0)+1; log('sec:'+k); } });
+    var a=app.getBoundingClientRect(), p=(innerHeight-a.top)/a.height;
+    if(p>=0.25) log('s25'); if(p>=0.5) log('s50'); if(p>=0.75) log('s75'); if(p>=0.97) log('end');
+    if(vis>=30) log('t30'); if(vis>=120) log('t120');
+    if(vis-last>=20){ last=vis; send(); }
+  }
+  function send(){ if(vis) log('dwell',{sec:dw,vh:innerHeight}); }
+  setInterval(tick,1000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') send(); });
+  addEventListener('pagehide',send);
+  app.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a'); if(!a) return;
+    if(a.id==='cr-cta'||/cheon-trial/.test(a.href)) log('cta_trial'); else if(/^tel:/.test(a.getAttribute('href')||'')) log('cta_tel'); },true);
+})();
+</script>
+</div>

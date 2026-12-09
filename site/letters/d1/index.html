@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>몸이 보내는 신호</title><style>body{margin:0;background:#f4ede2}</style></head><body>
+<script>
+/* ===== funnel-engine 편지 연결 (2026-12-09) ===== */
+var FE={URL:'https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/fe_letter',KEY:'sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf',LETTER:'d1',DEMO:/[?&]demo=1/.test(location.search)};
+var FE_A=['손발 차가움','손발 저림','다리 쥐','다리 부종','목·어깨 뻣뻣','오후 멍함','숨참·피로','단어 막힘'];
+var FE_B=['50세 이상','혈압 높다는 말 들음','콜레스테롤 높다는 말 들음','혈당 높다는 말 들음','흡연','운동 부족','짜고 기름진 식사','수면 부족·스트레스','가족력(혈압·심장·뇌혈관)'];
+function feT(){ if(FE.DEMO) return 'demo000000'; return new URLSearchParams(location.search).get('t'); }
+function feShape(x){   /* fe_letter 답 → 팀 편지가 읽던 모양(page_result) */
+  if(!x||!x.ok) return {ok:false};
+  var an=x.answers||{}, A=an.A||[], B=an.B||[], sym=[], cond=[];
+  A.forEach(function(v,i){ if((v==='자주'||v==='가끔')&&FE_A[i]) sym.push({n:FE_A[i],v:v}); });
+  B.forEach(function(v,i){ if(v==='예'&&FE_B[i]) cond.push(FE_B[i]); });
+  return {ok:true,name:x.name||'',lid:'',page:'bloodcheck',a:x.score_flow,b:x.score_vessel,
+    bpMed:x.bp_med===true?'예':x.bp_med===false?'아니오':'',sym:sym,cond:cond};
+}
+function feLetter(t){
+  if(FE.DEMO) return Promise.resolve(feShape({ok:true,name:'홍길동',score_flow:45,score_vessel:70,bp_med:true,
+    answers:{A:['가끔','없음','자주','없음','자주','없음','',''],B:['예','예','예','아니오','아니오','예','','','아니오']}}));
+  return fetch(FE.URL,{method:'POST',headers:{'apikey':FE.KEY,'Authorization':'Bearer '+FE.KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({p_t:t,p_key:FE.LETTER})}).then(function(r){return r.json();}).then(feShape);
+}
+/* ============================================= */
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@500;700;900&display=swap">
+<div id="cr-app">
+<style>
+#cr-app{--ink:#2f2a26;--sub:#6e655d;--m:#b5582f;--bad:#b3342f;--warn:#c9821a;--good:#2f7d4f;--paper:#fffdf8;--desk:#f4ede2;--line:#eadfce;
+  width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);padding:28px 14px 56px;box-sizing:border-box;background:var(--desk);
+  font-family:'Noto Serif KR','Noto Sans KR',serif;color:var(--ink);font-size:21px;line-height:2;word-break:keep-all}
+html,body{overflow-x:hidden}
+#cr-app *{box-sizing:border-box}
+
+#cr-app .paper{position:relative;max-width:640px;margin:0 auto;border-radius:4px;padding:34px 22px 40px 34px;
+  background:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.7),transparent 60%),linear-gradient(#fffcf4,#fdf7ea);
+  box-shadow:0 1px 2px rgba(80,60,40,.10),0 10px 26px rgba(80,60,40,.14)}
+#cr-app .paper:before{content:"";position:absolute;top:0;bottom:0;left:18px;width:5px;border-left:1px solid rgba(196,98,76,.35);border-right:1px solid rgba(196,98,76,.35);pointer-events:none}
+#cr-app .from{font-family:'Noto Sans KR',sans-serif;font-size:16px;color:var(--sub);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:10px;border-bottom:3px double #e3d5bf}
+#cr-app h1{font-size:30px;line-height:1.5;font-weight:900;color:var(--bad);margin:0 0 30px;letter-spacing:-.5px}
+#cr-app p{margin:0 0 26px}
+#cr-app .hi{margin-bottom:8px;font-weight:700}
+#cr-app .said{color:var(--sub)}
+#cr-app h2{font-size:24px;line-height:1.5;font-weight:900;margin:46px 0 18px;padding-bottom:8px;border-bottom:2px solid var(--line);color:var(--ink)}
+#cr-app .q{margin:6px 0 26px;padding:6px 0 6px 18px;border-left:4px solid var(--m);font-weight:700;color:var(--m)}
+#cr-app .ask{font-weight:700}
+#cr-app .key{font-weight:900;color:var(--m);font-size:22px}
+#cr-app .offer{border:2px solid var(--m);border-radius:14px;padding:20px 18px;margin:8px 0 26px;background:#fff8f1}
+#cr-app .offer p{margin:0 0 14px}
+#cr-app .offer .pack{font-family:'Noto Sans KR',sans-serif;font-size:19px;line-height:1.8;font-weight:700}
+#cr-app .offer .few{font-family:'Noto Sans KR',sans-serif;font-size:17px;color:var(--sub);margin:0}
+#cr-app .honest{margin:0 0 30px;padding:0;list-style:none}
+#cr-app .honest li{position:relative;padding-left:30px;margin:0 0 12px}
+#cr-app .honest li:before{content:"✔";position:absolute;left:0;color:var(--good);font-weight:900}
+#cr-app .btn{display:block;width:100%;text-align:center;text-decoration:none;font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:23px;padding:20px 14px;border-radius:14px;background:var(--m);color:#fff;margin:6px 0 14px;box-shadow:0 3px 0 #8f4322}
+#cr-app .tel{font-family:'Noto Sans KR',sans-serif;font-size:18px;text-align:center;color:var(--sub);margin:0 0 30px;line-height:1.7}
+#cr-app .tel a{color:var(--m);font-weight:700}
+#cr-app .sign{text-align:right;font-family:'Nanum Pen Script',cursive;font-size:38px;line-height:1.4;margin:10px 0 34px;color:#3a332d}
+#cr-app .ps{border-top:1px dashed var(--line);padding-top:22px;font-size:20px}
+#cr-app .disc{font-family:'Noto Sans KR',sans-serif;font-size:15px;color:#857b72;line-height:1.75;margin:30px 0 0}
+#cr-app .pic{margin:4px 0 30px;padding:8px;background:#fff;border:1px solid #eadfce;border-radius:6px;box-shadow:0 2px 8px rgba(80,60,40,.10)}
+#cr-app .pic img{display:block;width:100%;height:auto;border-radius:3px}
+#cr-app .offer .pic{margin:0 0 16px}
+#cr-app .hide{display:none}
+@media (max-width:420px){#cr-app{font-size:20px}#cr-app h1{font-size:27px}#cr-app h2{font-size:22px}#cr-app .paper{padding:28px 16px 34px 28px}#cr-app .paper:before{left:13px}}
+</style>
+<div class="paper">
+
+  <div class="from"><span id="cr-from">엔오건강연구소장 김부용의 두 번째 편지</span><span id="cr-date"></span></div>
+
+  <h1>나이 들면서 느끼는 불편함,<br>나이 탓만은 아닙니다.<br><br>피와 혈관이 보내는 신호일 수 있습니다.</h1>
+
+  <p class="hi" id="cr-hi">밤새 편히 주무셨나요?</p>
+  <p><span id="cr-who">어제 편지를 드린 엔오건강연구소장 김부용입니다.</span><span class="said hide" id="cr-said"></span></p>
+
+  <p>이런 불편이 있는 분들이 흔히 덧붙이시는 말이 있습니다.</p>
+  <p class="q">"나이 들면 다 그렇지 뭐."</p>
+  <p>가족에게 말해 봐도 대수롭지 않게 넘기거나 "병원 가 보세요" 한마디로 끝나니, 그냥 참고 지내신다고들 하셨습니다.<br>그런데 그 불편이 <b>왜 하필 그 자리에</b> 오는지 아시면, 그냥 넘기시기 어려우실 겁니다.</p>
+  <p class="ask">왜 하필 종아리, 손끝, 발끝일까요?</p>
+
+  <h2>피가 가장 늦게 닿는 곳</h2>
+  <figure class="pic"><img src="https://enohealth.co.kr/wp-content/uploads/2026/10/%ED%98%88%EB%A5%98_%EB%A7%90%EB%8B%A8_%EA%B0%90%EC%86%8D_%EC%97%B0%EC%B6%9C.gif" alt="심장에서 멀어질수록 느려지는 피의 흐름" width="840" height="1000" loading="lazy"></figure>
+  <p>손끝, 발끝, 종아리는 우리 몸에서 <b>심장과 가장 먼 곳</b>입니다. 그 길의 끝은 머리카락보다 가는 혈관입니다.</p>
+  <p>피가 맑고 가벼우면 그 끝까지 잘 닿습니다. 그런데 피가 끈적하고 무거워지면, <b>가장 먼 곳부터</b> 덜 닿게 됩니다.</p>
+  <p>그래서 손발이 시리고 저리거나 종아리에 쥐가 자주 나신다면, <b>피의 흐름부터</b> 살펴볼 만합니다.</p>
+  <p class="ask">그럼 피는 언제, 왜 무거워질까요?</p>
+
+  <h2>밤사이, 피는 무거워집니다</h2>
+  <figure class="pic"><img src="https://enohealth.co.kr/wp-content/uploads/2026/10/%ED%98%88%EB%A5%98%EC%A0%95%EC%B2%B4.gif" alt="밤사이 느려지고 고이는 피의 흐름" width="1280" height="720" loading="lazy"></figure>
+  <p>자는 동안 우리는 몇 시간씩 물을 한 모금도 마시지 않습니다. 그사이 피는 진해지고 끈적해지기 쉽습니다.<br>아침에 일어나자마자 뒷목이 뻣뻣하고, 새벽에 종아리가 당기는 것도 바로 이 무렵입니다.</p>
+  <p><b>그런데 피는 무거워졌다고 쉬지 않습니다.</b> 주무시는 동안에도 온몸 구석구석을 돌아야 합니다.<br>무거운 피가 밤새 혈관 속을 지나가려니 혈관 안쪽 벽에 부딪히고 마찰을 일으키게 됩니다. 그 과정에서 <b>혈관 안쪽 벽은 긁히고 조금씩 상처를 입습니다.</b><br>피가 무거워지면서, 혈관도 함께 지치고 상처받는 것입니다.</p>
+  <p>옛 어른들이 아침 인사로 <b>"밤새 안녕하셨어요?"</b> 하고 물은 것도 괜한 일이 아닙니다. 심장에 탈이 나는 일이 하루 중 이른 아침에 가장 많다는 연구가 있습니다.¹ 밤새 무거워진 피와, 그 피에 시달린 혈관 벽이 받는 부담도 그 이유 가운데 하나로 꼽힙니다.</p>
+  <p class="ask">그래서 이것만은 꼭 하시라고 말씀드리고 싶습니다.</p>
+
+  <h2>주무시기 전, 피의 흐름을 챙겨 두세요</h2>
+  <p><b>첫째, 주무시기 전 물 한 잔.</b> 밤새 진해지는 피를 조금이라도 묽게 해 줍니다. (물을 줄이라는 말씀을 들으신 분은 그 말씀을 따라 주세요.)<br>다만 물은 피를 잠시 묽게 할 뿐, <b>밤새 긁히는 혈관 벽까지 챙기지는 못합니다.</b></p>
+  <p><b>둘째, 피의 흐름과 혈관 벽을 함께 챙기는 방법을 알아보십시오.</b><br>어제 편지를 못 보셨을 수도 있으니, 짧게 다시 말씀드리겠습니다.</p>
+  <figure class="pic"><img src="https://enohealth.co.kr/wp-content/uploads/2026/10/%ED%98%88%EA%B4%80%ED%99%95%EC%9E%A51.png" alt="넓어지는 혈관" width="900" height="600" loading="lazy"></figure>
+  <p>피의 흐름과 혈관에 좋은 성분을 한 뿌리에 모두 가진 약재가 있습니다. <span class="key">단삼</span>입니다.<br>단삼에는 피가 잘 돌도록 돕는 성분과 혈관 벽을 지키는 성분이 함께 들어 있습니다. 『동의보감』에도 단삼을 두고 <b>"묵은 피는 깨뜨리고, 새 피는 보탠다"</b>고 적혀 있습니다.</p>
+  <p>그런데 이렇게 좋은 단삼이 우리에게 낯선 데에는 까닭이 있습니다. <b>제대로 먹기가 어려웠기 때문입니다.</b><br>옛 방식대로 물에 달여 먹으면, 피의 흐름을 돕는 성분(살비아놀릭산)은 우러나지만 <b>혈관 벽을 맡는 성분(탄시논)은 기름에 녹는 성질이라 물에는 잘 우러나지 않습니다.</b> 좋은 성분의 한쪽만 드시게 되는 셈입니다.<br>더구나 단삼 성분은 분자 크기가 큰 편이라 흡수도 잘되지 않습니다.</p>
+  <p>그래서 단삼을 <b>발효</b>했습니다. 두 성분을 함께 담고, 몸에 잘 흡수되도록 만든 것이 <span class="key">천혈단</span>과 <span class="key">엔오플렉스</span>입니다.</p>
+  <p>발효로 얻은 것이 하나 더 있습니다. 발효하면 단삼 속 성분이 몸 안에서 <b>산화질소가 되는 재료</b>(산화질소 전구체 아질산염)로 바뀝니다. 산화질소는 혈관을 넓혀 피가 잘 돌도록 돕습니다.</p>
+  <p data-ev="benefit"><b>밤사이 피와 혈관을 함께 지키는 파수꾼</b>이 되도록 만든 것, 그것이 <span class="key">혈맥 세트</span>입니다.</p>
+
+  <h2>5일, 몸에 직접 물어보세요</h2>
+  <p>제 말만 믿으실 필요는 없습니다.<br>5일만 드셔 보시고, 아침 혈압 수치를 <b>'2027 혈맥 달력'</b>에 적어 보세요.<br>내 몸이 어떻게 반응하는지 스스로 확인해 보십시오.</p>
+  <div class="offer">
+    <figure class="pic"><img src="https://enokorea.kr/share-images/de2ded842f53dcc0bc673c76be92a612811296af29eaa16c13f7ea4a2e897d8e.jpg" alt="혈맥 세트 — 엔오플렉스 20정과 천혈단 10포" width="1200" height="900" loading="lazy"></figure>
+    <p>천혈단과 엔오플렉스를 5일 드시면서, 첫날과 마지막 날 아침에 먹기 전과 후를 <b>검지지 색과 혈압계로</b> 비교하고, 잰 혈압 수치를 '2027 혈맥 달력'에 적어 보는 체험입니다.</p>
+    <p>같은 발효단삼을 천혈단은 <b>원액</b>으로 담아 드시자마자 길을 열고, 엔오플렉스는 <b>서방형 정제</b>(몸속에서 천천히 풀리는 정제)로 만들어 그 길을 고르게 오래 이어 갑니다. 엔오플렉스에는 '관절 및 연골 건강에 도움을 줄 수 있는' MSM도 들어 있습니다.</p>
+    <p class="pack">혈맥 세트 5일분 — 천혈단 10포 + 엔오플렉스 20정<br>산화질소 검지지 4매 — 첫날·마지막 날 아침, 드시기 전과 10분 뒤 색으로 확인<br>정가 45,000원 → 23,000원 · 무료배송</p>
+    <p>🎁 체험하시는 분께 드리는 선물: 신년맞이 <b>'2027 혈맥 달력'</b>(휴대폰으로 보는 달력), 장태순 박사 온라인 특강 무료 초대</p>
+    <p class="few">체험분은 선착순 300분까지만 준비되어 있습니다.</p>
+  </div>
+  <p>23,000원도 허투루 쓰실 돈이 아니라는 것, 잘 압니다.<br>미리 솔직하게 말씀드릴 것이 있습니다.</p>
+  <ul class="honest">
+    <li>체험만 하시고 끝내셔도 됩니다. <b>자동으로 결제되거나 더 보내 드리는 것은 없습니다.</b></li>
+  </ul>
+
+  <p>신청은 <b>성함, 휴대폰 번호, 받으실 주소</b> 세 가지만 적으시면 됩니다.<br>입금하실 계좌는 신청하신 뒤 문자로 보내 드립니다.</p>
+  <a class="btn" id="cr-cta" href="/trial/">5일 체험 신청하기 →</a>
+  <p class="tel hide" id="cr-tel"></p>
+
+  <div class="sign" id="cr-sign">엔오건강연구소장 김부용 드림</div>
+
+  <div class="ps">
+    <p><b>추신.</b> 체험을 하지 않으시더라도, 오늘 밤 <b>물 한 잔</b>은 꼭 챙겨 보세요.<br>원하지 않으시면 문자 아래 <b>무료수신거부</b> 번호로 언제든 멈추실 수 있습니다.</p>
+  </div>
+
+  <p class="disc">¹ Muller JE 외, N Engl J Med 1985 — 급성 심근경색이 오전 6시~정오 사이에 가장 많이 발생.<br>※ 천혈단은 일반식품이며, 질병의 예방·치료를 위한 의약품이 아닙니다. 엔오플렉스는 건강기능식품이며, 질병의 예방 및 치료를 위한 의약품이 아닙니다. 단삼에 대한 설명은 원료에 대한 일반적인 내용이며, 제품의 효능을 의미하지 않습니다. 효과에는 개인차가 있습니다.</p>
+</div>
+</div>
+<script>
+(function(){
+  
+  
+  var app=document.getElementById('cr-app');
+  
+  function solo(){var el=app;while(el&&el.parentElement&&el!==document.body){var par=el.parentElement;Array.prototype.forEach.call(par.children,function(c){if(c!==el&&!/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(c.tagName))c.style.setProperty('display','none','important');});if(par!==document.body&&par!==document.documentElement){par.style.setProperty('padding-top','0','important');par.style.setProperty('margin-top','0','important');}el=par;}document.body.style.setProperty('background','#f4ede2','important');}
+  solo();window.addEventListener('load',solo);
+  function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function $(id){return document.getElementById(id);}
+  var d=new Date(); $('cr-date').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일';
+  var t=feT();
+  if(!t||!/^[A-Za-z0-9]{8,20}$/.test(t)) return;
+
+  
+  var TM=null, J=null;
+  function tmShow(){
+    if(!TM) return;
+    $('cr-from').textContent='엔오건강연구소장 김부용의 두 번째 편지';
+    $('cr-who').innerHTML='어제 편지를 드린 <b>엔오건강연구소장 김부용</b>입니다.';
+    $('cr-sign').textContent='엔오건강연구소장 김부용 드림';
+    if(J){ var dg='01097598289'; if(dg.length>=8){ var p=$('cr-tel'); p.innerHTML='📞 먼저 물어보고 싶으시면<br>엔오건강연구소장 김부용 · <a href="tel:'+dg+'">'+'010-9759-8289</a>'; p.classList.remove('hide'); } }
+  }
+  var tmDone=false, who=$('cr-who'), sign=$('cr-sign'), from=$('cr-from');
+  who.style.visibility=sign.style.visibility=from.style.visibility='hidden';
+  function tmEnd(){ if(tmDone) return; tmDone=true; who.style.visibility=sign.style.visibility=from.style.visibility=''; }
+  setTimeout(tmEnd,2500);
+  TM=1; tmShow(); tmEnd();
+
+  
+  var G={
+    '다리 쥐':     ['어젯밤에는 종아리 쥐 때문에 깨지 않고 편히 주무셨나요?','자다가 종아리에 쥐가 나서 깨실 때가 있으시지요?','자다가 다리에 쥐가 난다'],
+    '손발 저림':   ['가만히 계실 때도 손발이 저리거나 찌릿하지는 않으셨나요?','가만히 계셔도 손발이 저리거나 찌릿할 때가 있으시지요?','가만히 있어도 손발이 저리거나 찌릿하다'],
+    '손발 차가움': ['오늘도 손끝·발끝이 시리지는 않으셨나요?','손끝·발끝이 유난히 시릴 때가 있으시지요?','수시로 손끝·발끝이 차갑다'],
+    '목·어깨 뻣뻣':['오늘 아침에도 일어나자마자 뒷목과 어깨부터 뻣뻣하셨나요?','아침에 일어나면 뒷목과 어깨가 뻣뻣할 때가 있으시지요?','아침에 일어나면 뒷목·어깨가 뻣뻣하다'],
+    '다리 부종':   ['오늘 저녁에도 다리가 붓고 무거우셨나요?','저녁이 되면 다리가 붓고 무거울 때가 있으시지요?','저녁이 되면 다리가 붓고 무겁다'],
+    
+    '오후 멍함':   ['여전히 오후가 되면 머리에 안개가 낀 듯 개운치 않으시나요?','여전히 오후가 되면 머리에 안개가 낀 듯 개운치 않으시나요?','오후만 되면 머리가 멍하고 집중이 안 된다'],
+    '숨참·피로':   ['계단 오를 때는 물론이고, 조금만 활동해도 숨이 차시지는 않으신가요?','계단 오를 때는 물론이고, 조금만 활동해도 숨이 차시지는 않으신가요?','계단 두 층만 올라도 숨이 차고 쉽게 지친다'],
+    '단어 막힘':   ['쉽게 떠오르던 단어들, 특히 사람 이름이 입안에서 맴돌아 답답하시지는 않나요?','쉽게 떠오르던 단어들, 특히 사람 이름이 입안에서 맴돌아 답답하시지는 않나요?','사람 이름이나 단어가 입에서 맴돌고 안 나온다']
+  };
+  
+  var HMQ={'다리 쥐':'한밤중에 다리에 쥐가 나서 잠이 깬다','손발 저림':'가만히 앉아 있는데도 손이나 발이 찌릿하다','손발 차가움':'방 안은 따뜻한데 손끝이나 발끝은 차갑다','목·어깨 뻣뻣':'아침에 눈을 뜨면 뒷목이나 어깨가 뻣뻣하다','다리 부종':'저녁에 양말을 벗으면 발목에 자국이 깊게 남는다','오후 멍함':'오후가 되면 머리가 맑지 않고 멍해진다','숨참·피로':'계단을 두 층쯤 오르면 숨이 차서 잠깐 쉬고 싶어진다','단어 막힘':'잘 아는 사람인데도 이름이 입안에서 맴돌고 바로 나오지 않는다'};
+  var ORDER=['다리 쥐','손발 저림','손발 차가움','목·어깨 뻣뻣','다리 부종','오후 멍함','숨참·피로','단어 막힘'];
+  function pick(sym){
+    var on={}; (sym||[]).forEach(function(x){ if(x&&x.n) on[x.n]=x.v; });
+    var lv=['자주','가끔'];
+    for(var a=0;a<lv.length;a++) for(var i=0;i<ORDER.length;i++) if(on[ORDER[i]]===lv[a]) return {n:ORDER[i],v:lv[a]};
+    return null;
+  }
+
+  function apply(j){
+    
+    
+    J=j;
+    if(j.lid) $('cr-cta').href='/trial/?lid='+encodeURIComponent(j.lid);
+    var nm=j.name?esc(j.name)+' 님':'';
+    var s=pick(j.sym);
+    $('cr-hi').innerHTML=(nm?nm+', ':'')+(s?G[s.n][s.v==='자주'?0:1]:'밤새 편히 주무셨나요?');
+    if(s){ var sd=$('cr-said'); var hq=j.page==='hyeolmaek-2027'; sd.innerHTML='<br>'+(hq?'혈맥 운세':'혈관체크')+'에서 \''+(hq&&HMQ[s.n]||G[s.n][2])+'\'에 \''+s.v+'\''+(s.v==='가끔'?'이라고':'라고')+' 답하셨습니다.'; sd.classList.remove('hide'); }
+    if(nm) Array.prototype.forEach.call(app.querySelectorAll('.cr-nm'),function(e){ e.innerHTML=nm+'이 '; });
+    if(TM) tmShow();
+  }
+  feLetter(t).then(function(j){ if(j&&j.ok) apply(j); }).catch(function(){});
+})();
+</script>
+
+</div>
+</body></html>

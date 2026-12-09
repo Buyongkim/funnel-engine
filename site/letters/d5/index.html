@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>영양제가 그때뿐인 이유</title><style>body{margin:0;background:#f4ede2}</style></head><body>
+<script>
+/* ===== funnel-engine 편지 연결 (2026-12-09) ===== */
+var FE={URL:'https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/fe_letter',KEY:'sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf',LETTER:'d5',DEMO:/[?&]demo=1/.test(location.search)};
+var FE_A=['손발 차가움','손발 저림','다리 쥐','다리 부종','목·어깨 뻣뻣','오후 멍함','숨참·피로','단어 막힘'];
+var FE_B=['50세 이상','혈압 높다는 말 들음','콜레스테롤 높다는 말 들음','혈당 높다는 말 들음','흡연','운동 부족','짜고 기름진 식사','수면 부족·스트레스','가족력(혈압·심장·뇌혈관)'];
+function feT(){ if(FE.DEMO) return 'demo000000'; return new URLSearchParams(location.search).get('t'); }
+function feShape(x){   /* fe_letter 답 → 팀 편지가 읽던 모양(page_result) */
+  if(!x||!x.ok) return {ok:false};
+  var an=x.answers||{}, A=an.A||[], B=an.B||[], sym=[], cond=[];
+  A.forEach(function(v,i){ if((v==='자주'||v==='가끔')&&FE_A[i]) sym.push({n:FE_A[i],v:v}); });
+  B.forEach(function(v,i){ if(v==='예'&&FE_B[i]) cond.push(FE_B[i]); });
+  return {ok:true,name:x.name||'',lid:'',page:'bloodcheck',a:x.score_flow,b:x.score_vessel,
+    bpMed:x.bp_med===true?'예':x.bp_med===false?'아니오':'',sym:sym,cond:cond};
+}
+function feLetter(t){
+  if(FE.DEMO) return Promise.resolve(feShape({ok:true,name:'홍길동',score_flow:45,score_vessel:70,bp_med:true,
+    answers:{A:['가끔','없음','자주','없음','자주','없음','',''],B:['예','예','예','아니오','아니오','예','','','아니오']}}));
+  return fetch(FE.URL,{method:'POST',headers:{'apikey':FE.KEY,'Authorization':'Bearer '+FE.KEY,'Content-Type':'application/json'},
+    body:JSON.stringify({p_t:t,p_key:FE.LETTER})}).then(function(r){return r.json();}).then(feShape);
+}
+/* ============================================= */
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@500;700;900&display=swap">
+<div id="cr-app">
+<style>
+#cr-app{--ink:#2f2a26;--sub:#6e655d;--m:#b5582f;--bad:#b3342f;--warn:#c9821a;--good:#2f7d4f;--paper:#fffdf8;--desk:#f4ede2;--line:#eadfce;
+  width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);padding:28px 14px 56px;box-sizing:border-box;background:var(--desk);
+  font-family:'Noto Serif KR','Noto Sans KR',serif;color:var(--ink);font-size:21px;line-height:2;word-break:keep-all}
+html,body{overflow-x:hidden}
+#cr-app *{box-sizing:border-box}
+
+#cr-app .paper{position:relative;max-width:640px;margin:0 auto;border-radius:4px;padding:34px 22px 40px 34px;
+  background:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.7),transparent 60%),linear-gradient(#fffcf4,#fdf7ea);
+  box-shadow:0 1px 2px rgba(80,60,40,.10),0 10px 26px rgba(80,60,40,.14)}
+#cr-app .paper:before{content:"";position:absolute;top:0;bottom:0;left:18px;width:5px;border-left:1px solid rgba(196,98,76,.35);border-right:1px solid rgba(196,98,76,.35);pointer-events:none}
+#cr-app .from{font-family:'Noto Sans KR',sans-serif;font-size:16px;color:var(--sub);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:10px;border-bottom:3px double #e3d5bf}
+#cr-app h1{font-size:30px;line-height:1.5;font-weight:900;color:var(--bad);margin:0 0 30px;letter-spacing:-.5px}
+#cr-app h1.lead{color:var(--ink)}
+#cr-app h1 .r{color:var(--bad)}
+#cr-app p{margin:0 0 26px}
+#cr-app .hi{font-weight:700}
+#cr-app mark.hl{background:linear-gradient(transparent 55%,#fbe58a 55%);color:inherit;font-weight:700;padding:0 2px}
+#cr-app h2{font-size:24px;line-height:1.5;font-weight:900;margin:46px 0 18px;padding-bottom:8px;border-bottom:2px solid var(--line);color:var(--ink)}
+#cr-app .q{margin:6px 0 26px;padding:6px 0 6px 18px;border-left:4px solid var(--m);font-weight:700;color:var(--m)}
+#cr-app .ask{font-weight:700}
+#cr-app .key{font-weight:900;color:var(--m);font-size:22px}
+
+#cr-app .myth{border:2px solid var(--line);border-radius:12px;background:#fff;padding:16px 16px 2px;margin:0 0 18px}
+#cr-app .myth .em{color:var(--bad);font-size:22px}
+#cr-app .myth .pic{margin:0 -12px 22px}
+#cr-app .myth .t{font-weight:900;color:var(--bad);margin:0 0 10px}
+#cr-app .mine{border-radius:12px;background:#fff8f1;border:2px solid var(--m);padding:16px 16px 2px;margin:0 0 26px}
+#cr-app .note{font-family:'Noto Sans KR',sans-serif;font-size:16px;color:var(--sub);line-height:1.7;margin:0 0 18px}
+#cr-app .offer{border:2px solid var(--m);border-radius:14px;padding:20px 18px;margin:8px 0 26px;background:#fff8f1}
+#cr-app .offer p{margin:0 0 14px}
+#cr-app .offer .pack{font-family:'Noto Sans KR',sans-serif;font-size:19px;line-height:1.8;font-weight:700}
+#cr-app .offer .few{font-family:'Noto Sans KR',sans-serif;font-size:17px;color:var(--sub);margin:0}
+#cr-app .em2{color:var(--m);font-size:22px}
+#cr-app .chk{margin:0 0 26px;padding:0;list-style:none}
+#cr-app .chk li{position:relative;padding-left:26px;margin:0 0 14px}
+#cr-app .chk li:before{content:"▸";position:absolute;left:0;color:var(--m);font-weight:900}
+#cr-app .honest{margin:0 0 30px;padding:0;list-style:none}
+#cr-app .honest li{position:relative;padding-left:30px;margin:0 0 12px}
+#cr-app .honest li:before{content:"✔";position:absolute;left:0;color:var(--good);font-weight:900}
+#cr-app .btn{display:block;width:100%;text-align:center;text-decoration:none;font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:23px;padding:20px 14px;border-radius:14px;background:var(--m);color:#fff;margin:6px 0 14px;box-shadow:0 3px 0 #8f4322}
+#cr-app .tel{font-family:'Noto Sans KR',sans-serif;font-size:18px;text-align:center;color:var(--sub);margin:0 0 30px;line-height:1.7}
+#cr-app .tel a{color:var(--m);font-weight:700}
+#cr-app .sign{text-align:right;font-family:'Nanum Pen Script',cursive;font-size:38px;line-height:1.4;margin:10px 0 34px;color:#3a332d}
+#cr-app .ps{border-top:1px dashed var(--line);padding-top:22px;font-size:20px}
+#cr-app .disc{font-family:'Noto Sans KR',sans-serif;font-size:15px;color:#857b72;line-height:1.75;margin:30px 0 0}
+#cr-app .pic{margin:4px 0 30px;padding:8px;background:#fff;border:1px solid #eadfce;border-radius:6px;box-shadow:0 2px 8px rgba(80,60,40,.10)}
+#cr-app .pic img{display:block;width:100%;height:auto;border-radius:3px}
+#cr-app .offer .pic{margin:0 0 16px}
+#cr-app .hide{display:none}
+@media (max-width:420px){#cr-app h1 br.w{display:none}#cr-app{font-size:20px}#cr-app h1{font-size:27px}#cr-app h2{font-size:22px}#cr-app .paper{padding:28px 16px 34px 28px}#cr-app .paper:before{left:13px}}
+</style>
+<div class="paper">
+
+  <div class="from"><span id="cr-from">엔오건강연구소장 김부용의 일곱 번째 편지</span><span id="cr-date"></span></div>
+
+  <h1 class="lead">혈액순환, 왜 신경 쓰시죠?<br>피가 잘 돌면 뭐가 좋길래,<br class="w"> 여기저기서 피가 잘 돌아야 한다고 하는지<br><span class="r">잘 아시나요?</span></h1>
+
+  <p class="hi">안녕하세요? <span id="cr-nm"></span><span id="cr-who">엔오건강연구소장 김부용입니다.</span></p>
+
+  <p>오늘 편지는 이런 당돌한 질문으로 시작했습니다. 혹시 언짢으셨다면 송구합니다.<br>그런데 이 당돌한 질문이, <mark class="hl"><span id="cr-nm2"></span>혈압 관리는 물론 건강 전반에 핵심이 되는 질문</mark>입니다.</p>
+  <p>혈액순환이 중요한 것, 맞습니다.<br>피가 잘 돌아야 하는 것도 맞습니다.</p>
+  <p class="ask">그런데 피만 잘 돌면 되는 것은 아닙니다. 왜 그럴까요?</p>
+
+  <h2>피가 도는 이유는 따로 있습니다</h2>
+  <figure class="pic"><img src="https://enohealth.co.kr/wp-content/uploads/2026/10/d5-delivery.gif" alt="짐칸이 꽉 찬 트럭은 골목 끝 집에 상자를 건네 손님이 기뻐하고, 빈 트럭은 아무것도 주지 않고 떠나 손님이 두 손을 벌리는 그림" width="720" height="608"></figure>
+  <p>우리 몸의 수십조 개 세포는 가장 가는 혈관 끝에서 산소와 영양을 기다립니다.<br>피는 그것을 싣고 가는 <b>택배 트럭</b>입니다. 굵은 혈관은 큰길, 가는 혈관은 골목길, 세포는 골목 끝에서 배달을 기다리는 집입니다.</p>
+  <p>피가 도는 이유는 하나입니다. 영양과 산소, 몸에 좋은 성분을 골목 끝 집까지 <b>전달하고, 그 집에 스며들게 하는 것</b>.<br>트럭이 잘 달리는 것은 그 일을 하기 위한 시작일 뿐입니다.</p>
+  <p class="ask">그런데 많은 분들이 이 부분을 놓치십니다. 무엇을 놓치는 걸까요?</p>
+
+  <h2>많은 분들이 하시는 두 가지 오해</h2>
+  <p>언제부턴가 '혈액순환만 잘되면 그만'이라는 생각이 퍼졌습니다. 마치 혈액순환이 모든 것을 해결해 주는 것처럼요.<br>그래서인지 "피가 잘 안 돌아서 모든 문제가 생긴다, 피만 잘 돌면 된다"는 말을 여기저기서 듣게 됩니다.</p>
+  <p>많은 분들이 여기서 두 가지를 오해하고 계십니다.</p>
+  <div class="myth">
+    <p class="t">첫째, "피만 잘 돌면, 실을 것은 몸이 알아서 채운다."</p>
+    <p>나이가 들면 피가 잘 돌아도, 몸이 스스로 만들어 싣는 좋은 성분은 점점 줄어듭니다. 트럭은 달리는데 짐칸이 비어 가는 것입니다. 애써 집 앞까지 온 택배 트럭이 아무것도 내려놓지 않고 가 버리는 <b class="em">'빈 트럭 현상'</b>이 점점 많아집니다.<br>그래서 몸 밖에서 내 몸에 필요한 것을 채워 주는 일이 필요해집니다.</p>
+  </div>
+  <div class="myth">
+    <p class="t">둘째, "피가 잘 돌면, 혈관도 저절로 좋아진다."</p>
+    <p>트럭이 잘 달린다고 낡은 길이 저절로 고쳐지지는 않습니다. 피가 잘 돈다고 혈관이 저절로 좋아지는 것은 아닙니다.<br>혈관 상태는 그대로 둔 채 피를 잘 돌게 하는 방법이 있습니다. 산화질소를 고농도로 보충하면 혈관이 순간 넓어지면서 피가 잘 돌 수 있습니다. 그러나 혈관이 다시 원래대로 돌아오면, 피돌기도 원래대로 돌아옵니다.</p>
+    <p>꽉 막힌 고속도로에서 어느 한 지점의 병목이 풀리면서 차가 잠시 잘 달리다가, 다시 도로가 막히는 장면을 상상해 보세요.</p>
+    <figure class="pic"><img src="https://enohealth.co.kr/wp-content/uploads/2026/10/d5-bottleneck.gif" alt="꽉 막힌 고속도로의 병목이 잠시 넓어져 차가 잘 달리다가, 다시 좁아져 막히는 그림" width="720" height="405" loading="lazy"></figure>
+    <p>많은 분들이 혈류와 별도로 혈관 건강도 반드시 따로 챙겨야 한다는 것을 모르고 계셨습니다.</p>
+  </div>
+  <p class="ask">그렇다면 답은 뻔하지 않습니까?</p>
+
+  <h2 id="cr-me-h">혈류와 혈관, 함께 챙기셔야 합니다</h2>
+  <div class="mine"><p id="cr-me"><b>혈관에 좋은 유효성분으로 혈관 상태도 함께 챙기셔야 합니다.</b></p></div>
+  <p><span id="cr-sy">손발 시림이나 뒷목 뻣뻣함 같은 불편은</span> 피만 잘 돌린다고 없어지지 않습니다.<br>잠깐 나아지는 듯해도, 빈 트럭이 다녀간 것처럼 얼마 지나지 않아 다시 원점이 되기 쉽습니다. 혈관에 도움 되는 유효성분이 없으니, 혈관 상태가 그대로이기 때문입니다.</p>
+
+  <h2>오늘부터 할 수 있는 것</h2>
+  <p><b>첫째, 앉아서 발끝을 몸 쪽으로 당겼다 펴기를 10번 해 보세요.</b><br>종아리는 '제2의 심장'이라고 불립니다. 종아리가 움직이면 다리 끝 골목길까지 피가 돌아 나오기 쉬워집니다. 텔레비전을 보시면서 해도 됩니다.</p>
+  <p><b>둘째, 단삼을 발효한 혈맥 세트를 드셔 보세요.</b><br>지난 편지에서 말씀드린 단삼은 혈관을 넓히는 산화질소의 재료와, 피가 잘 돌도록 돕는 성분, 혈관 벽을 지키는 성분을 한 뿌리에 함께 담고 있습니다. 그 단삼을 발효해 작은 분자로 쪼개, 잘 스며들게 한 것이 <span class="key">천혈단</span>과 <span class="key">엔오플렉스</span>입니다.</p>
+  <p>혈맥 세트를 드시면, 세 가지를 함께 챙길 수 있습니다.</p>
+  <ul class="chk" data-ev="benefit">
+    <li><b>길을 엽니다.</b> 몸 안에서 산화질소가 생겨 혈관을 넓히고, 피가 잘 돌도록 돕습니다.</li>
+    <li><b>짐을 싣고 갑니다.</b> 넓어진 그 길을 따라, 혈관 벽을 지키는 단삼 성분이 함께 실려 가 혈관 벽까지 전달됩니다.</li>
+    <li><b>골목 끝까지 스며듭니다.</b> 작게 쪼갠 성분이라 가장 가는 혈관 끝까지 잘 스며듭니다.</li>
+  </ul>
+  <p>산화질소만 넣으면 길이 잠깐 넓어졌다가 다시 막힙니다. 혈맥 세트는 길을 여는 그때, 혈관을 챙기는 짐이 함께 갑니다.<br><b class="em2">빈 트럭이 아니라, 꽉 찬 트럭입니다.</b></p>
+  <p id="cr-try">피가 잘 돌고 혈관을 함께 챙기면서 몸의 불편이 어떻게 달라지는지, 직접 발견해 보세요.</p>
+
+  <h2>5일, 몸에 직접 물어보세요</h2>
+  <p>제 말만 믿으실 필요는 없습니다. 5일 체험으로 무엇이 달라지는지 직접 체크해 보실 수 있습니다.</p>
+  <ul class="chk">
+    <li><b>검지지 색</b> — 드시기 전과 드시고 10분 뒤 색을 비교해 보세요. 피가 잘 돌도록 돕는 산화질소가 보충되는지 눈으로 확인하실 수 있습니다.</li>
+    <li><b>혈압계</b> — 드시기 전과 30분 뒤 혈압을 재어 <b>'2027 혈맥 달력'</b>에 적어 보세요. 혈관 상태가 달라지는지 살펴보는 기준이 됩니다.</li>
+    <li><b>몸의 느낌</b> — <span id="cr-rec">5일 동안 몸의 느낌이 어떤지 살펴보세요.</span></li>
+  </ul>
+  <p>달라졌는지 아닌지는 <span id="cr-nm4">드신 분이</span> 가장 잘 아십니다.</p>
+  <div class="offer">
+    <figure class="pic"><img src="https://enokorea.kr/share-images/de2ded842f53dcc0bc673c76be92a612811296af29eaa16c13f7ea4a2e897d8e.jpg" alt="혈맥 세트 — 엔오플렉스 20정과 천혈단 10포" width="1200" height="900" loading="lazy"></figure>
+    <p>천혈단과 엔오플렉스를 5일 드시면서, 첫날과 마지막 날 아침에 먹기 전과 후를 <b>검지지 색과 혈압계로</b> 비교하고, 잰 혈압 수치를 '2027 혈맥 달력'에 적어 보는 체험입니다.</p>
+    <p>같은 발효단삼을 천혈단은 <b>원액</b>으로 담아 드시자마자 길을 열고, 엔오플렉스는 <b>서방형 정제</b>(몸속에서 천천히 풀리는 정제)로 만들어 그 길을 고르게 오래 이어 갑니다. 엔오플렉스에는 '관절 및 연골 건강에 도움을 줄 수 있는' MSM도 들어 있습니다.</p>
+    <p class="pack">혈맥 세트 5일분 — 천혈단 10포 + 엔오플렉스 20정<br>산화질소 검지지 4매 — 첫날·마지막 날 아침, 드시기 전과 10분 뒤 색으로 확인<br>정가 45,000원 → 23,000원 · 무료배송</p>
+    <p>🎁 체험하시는 분께 드리는 선물: 신년맞이 <b>'2027 혈맥 달력'</b>(휴대폰으로 보는 달력), 장태순 박사 온라인 특강 무료 초대</p>
+    <p class="few">체험분은 선착순 300분까지만 준비되어 있습니다.</p>
+  </div>
+  <p>미리 솔직하게 말씀드릴 것이 있습니다.</p>
+  <ul class="honest">
+  </ul>
+
+  <a class="btn" id="cr-cta" href="/trial/">5일 체험 신청하기 →</a>
+  <p class="tel hide" id="cr-tel"></p>
+
+  <div class="sign" id="cr-sign">엔오건강연구소장 김부용 드림</div>
+
+  <div class="ps">
+    <p><b>추신.</b> 체험을 하지 않으시더라도, 발끝 당기기 10번은 오늘부터 해 보세요. 돈 드는 일이 아닙니다.<br>그래도 저는 계속 편지를 드리겠습니다. <span id="cr-nm5"></span>혈압과 혈관 건강은 무엇보다 소중하니까요.<br>원하지 않으시면 문자 아래 <b>무료수신거부</b> 번호로 언제든 멈추실 수 있습니다.</p>
+  </div>
+
+  <p class="disc">※ 천혈단은 일반식품이며, 질병의 예방·치료를 위한 의약품이 아닙니다. 엔오플렉스는 건강기능식품이며, 질병의 예방 및 치료를 위한 의약품이 아닙니다. 단삼에 대한 설명은 원료에 대한 일반적인 내용으로 제품의 효능을 의미하지 않습니다. 효과에는 개인차가 있습니다.</p>
+</div>
+</div>
+<script>
+(function(){
+  
+  
+  var app=document.getElementById('cr-app');
+  
+  function solo(){var el=app;while(el&&el.parentElement&&el!==document.body){var par=el.parentElement;Array.prototype.forEach.call(par.children,function(c){if(c!==el&&!/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(c.tagName))c.style.setProperty('display','none','important');});if(par!==document.body&&par!==document.documentElement){par.style.setProperty('padding-top','0','important');par.style.setProperty('margin-top','0','important');}el=par;}document.body.style.setProperty('background','#f4ede2','important');}
+  solo();window.addEventListener('load',solo);
+  function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function $(id){return document.getElementById(id);}
+  var d=new Date(); $('cr-date').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일';
+  var t=feT();
+  if(!t||!/^[A-Za-z0-9]{8,20}$/.test(t)) return;
+
+  
+  var TM=null, J=null;
+  function tmShow(){
+    if(!TM) return;
+    $('cr-from').textContent='엔오건강연구소장 김부용의 일곱 번째 편지';
+    $('cr-who').innerHTML='<b>엔오건강연구소장 김부용</b>입니다.';
+    $('cr-sign').textContent='엔오건강연구소장 김부용 드림';
+    if(J){ var dg='01097598289'; if(dg.length>=8){ var p=$('cr-tel'); p.innerHTML='📞 먼저 물어보고 싶으시면<br>엔오건강연구소장 김부용 · <a href="tel:'+dg+'">'+'010-9759-8289</a>'; p.classList.remove('hide'); } }
+  }
+  var tmDone=false, who=$('cr-who'), sign=$('cr-sign'), from=$('cr-from');
+  who.style.visibility=sign.style.visibility=from.style.visibility='hidden';
+  function tmEnd(){ if(tmDone) return; tmDone=true; who.style.visibility=sign.style.visibility=from.style.visibility=''; }
+  setTimeout(tmEnd,2500);
+  TM=1; tmShow(); tmEnd();
+
+  
+  var NAME={'목·어깨 뻣뻣':'뒷목·어깨 뻣뻣함','숨참·피로':'계단에서 숨이 차는 것','단어 막힘':'이름이 입에서 맴도는 것','오후 멍함':'오후의 멍함',
+            '다리 부종':'저녁 다리 부기','손발 차가움':'손발 시림','손발 저림':'손발 저림','다리 쥐':'밤의 종아리 쥐'};
+  var ORDER=['손발 차가움','손발 저림','다리 쥐','오후 멍함','숨참·피로','목·어깨 뻣뻣','다리 부종','단어 막힘'];
+  function pick(sym,order,skip){
+    var on={}; (sym||[]).forEach(function(x){ if(x&&x.n&&skip.indexOf(x.n)<0) on[x.n]=x.v; });
+    var lv=['자주','가끔'];
+    for(var a=0;a<lv.length;a++) for(var i=0;i<order.length;i++) if(on[order[i]]===lv[a]) return {n:order[i],v:lv[a]};
+    return null;
+  }
+  
+  function lvOf(raw){ if(raw===''||raw==null||isNaN(+raw)) return ''; var v=Math.max(5,Math.min(100,100-Math.round(+raw))); return v>=64?'양호':v>=33?'주의':'우려'; }
+
+  function apply(j){  
+    J=j;
+    if(j.lid) $('cr-cta').href='/trial/?lid='+encodeURIComponent(j.lid);
+    var nm=j.name?esc(j.name)+' 님':'';
+    
+    var s1=pick(j.sym,ORDER,[]), s2=s1&&pick(j.sym,ORDER,[s1.n]);
+    function jo(w,a,b){ return ((w.charCodeAt(w.length-1)-0xAC00)%28)?a:b; }   
+    if(s1){
+      var A=NAME[s1.n], qa='<b>\''+A+'\'</b>', B=s2?NAME[s2.n]:'', qb=s2?'<b>\''+B+'\'</b>':'';
+      $('cr-sy').innerHTML=(nm?nm+'은 ':'')+'체크에서 '+qa+(s2?jo(A,'과','와')+' '+qb+jo(B,'을','를'):jo(A,'을','를'))+' 답하셨습니다.<br>이런 불편은';
+      $('cr-try').innerHTML=s2
+        ? '피가 잘 돌면서 '+qa+jo(A,'이','가')+' 어떻게 달라지는지, 혈관을 함께 챙기면서 '+qb+jo(B,'은','는')+' 어떤지, '+(nm?nm+'이':'')+' 직접 발견해 보세요.'
+        : '피가 잘 돌고 혈관을 함께 챙기면서 '+qa+jo(A,'이','가')+' 어떻게 달라지는지, '+(nm?nm+'이':'')+' 직접 발견해 보세요.';
+      $('cr-rec').innerHTML='5일 동안 '+qa+(s2?jo(A,'과','와')+' '+qb+jo(B,'이','가'):jo(A,'이','가'))+' 어떤지 살펴보세요.';
+    }
+    if(nm){ $('cr-nm').innerHTML=nm+', '; $('cr-nm2').innerHTML=nm+'의 '; $('cr-nm4').innerHTML=nm+'이'; $('cr-nm5').innerHTML=nm+'의 '; }
+    
+    var la=lvOf(j.a), lb=lvOf(j.b);
+    if(la&&lb){
+      $('cr-me-h').textContent=(nm?j.name+' 님의 ':'')+'혈류와 혈관';
+      $('cr-me').innerHTML=(nm?nm+'은 ':'')+(J&&J.page==='hyeolmaek-2027'?'혈맥 운세':'혈관체크')+'에서 '+(la==='양호'&&lb==='양호'
+        ? '혈류도 혈관도 <b>\'양호\'</b> 단계였습니다. 지금처럼 괜찮을 때, 짐칸과 길을 함께 지키는 것이 훨씬 쉽습니다.'
+        : lb==='양호'
+        ? '혈류가 <b>\''+la+'\'</b>, 혈관은 <b>\'양호\'</b> 단계였습니다. 피가 잘 돌게 챙기시되, <b>실어 보낼 유효성분도 함께 챙기셔야 합니다.</b>'
+        : '혈류가 <b>\''+la+'\'</b>, 혈관이 <b>\''+lb+'\'</b> 단계였습니다. <b>혈관에 좋은 유효성분으로 혈관 상태도 함께 챙기셔야 합니다.</b>');
+    }
+    if(TM) tmShow();
+  }
+  feLetter(t).then(function(j){ if(j&&j.ok) apply(j); }).catch(function(){});
+})();
+</script>
+
+</div>
+</body></html>
