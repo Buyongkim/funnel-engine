@@ -212,6 +212,9 @@ textarea.memo{width:100%;min-height:120px;font-family:var(--font-body);font-size
   <div class="tabs" id="tabs">
     <button data-v="customers" class="active">고객관리</button>
     <button data-v="new">신규</button>
+    <button data-v="pages">랜딩·편지</button>
+    <button data-v="auto">자동 문자</button>
+    <button data-v="sent">발송 현황</button>
   </div>
 
   <div class="stat" id="stat"></div>
@@ -227,6 +230,36 @@ textarea.memo{width:100%;min-height:120px;font-family:var(--font-body);font-size
     <div class="tablewrap"><table>
       <thead><tr><th>들어온 날</th><th>이름</th><th>전화</th><th>혈류</th><th>혈관</th><th>혈압약</th><th>진행</th><th>편지 읽음</th><th>체험 페이지</th><th>문자</th><th>최근 메모</th><th>광고</th></tr></thead>
       <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+
+  <section id="view-pages" class="hide">
+    <div class="muted" style="margin:0 0 8px;">손님이 보는 페이지와 편지입니다. 이름을 누르면 예시 손님(홍길동)으로 열립니다. 숫자는 지금까지 모인 기록입니다.</div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>페이지</th><th>주소</th><th>본 횟수</th><th>본 손님</th><th>단추 누름</th><th>마지막으로 본 때</th></tr></thead>
+      <tbody id="pg-tbody"></tbody>
+    </table></div>
+  </section>
+
+  <section id="view-auto" class="hide">
+    <div class="box" id="live-box" style="margin-bottom:12px;"></div>
+    <div class="muted" style="margin:0 0 8px;">체크한 날이 D0입니다. 정한 날·시각이 되면 문자가 대기열에 들어가고, '발송'이 켜져 있을 때만 실제로 나갑니다. 밤 9시~아침 8시에는 보내지 않습니다.</div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>켜짐</th><th>편지</th><th>보내는 날</th><th>시각</th><th>제목 ({이름} = 손님 이름)</th><th>미리보기</th><th>보냄/대기</th><th></th></tr></thead>
+      <tbody id="au-tbody"></tbody>
+    </table></div>
+  </section>
+
+  <section id="view-sent" class="hide">
+    <div class="toolbar">
+      <select id="f-st"><option value="">상태 전체</option><option value="pending">대기</option><option value="sending">보내는 중</option><option value="sent">보냄</option><option value="failed">실패</option><option value="cancelled">취소</option></select>
+      <select id="f-day"><option value="7">최근 7일</option><option value="1">오늘</option><option value="30">최근 30일</option><option value="0">전체</option></select>
+      <button class="btn ghost" id="btn-cancel-pending">대기 중인 문자 모두 취소</button>
+    </div>
+    <div class="stat" id="sent-stat"></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>시각</th><th>받는 분</th><th>편지</th><th>상태</th><th>광고</th><th>내용</th><th>알리고 답</th><th></th></tr></thead>
+      <tbody id="se-tbody"></tbody>
     </table></div>
   </section>
 </div>
@@ -289,10 +322,12 @@ function load(){
   Promise.all([
     SB.from('leads').select('id,name,phone,stage,created_at,updated_at,consent_ad_at,unsubscribed_at,utm_source,utm_campaign,utm_content,referrer,token,first_page_id').order('created_at',{ascending:false}).limit(2000),
     SB.from('check_results').select('lead_id,score_flow,score_vessel,on_bp_med,answers,check_type,page_id,created_at').order('created_at',{ascending:false}).limit(5000),
-    SB.from('lead_events').select('lead_id,type,data,page_id,created_at').not('lead_id','is',null).in('type',['letter_view','view','click']).order('created_at',{ascending:false}).limit(10000),
-    SB.from('sms_outbox').select('lead_id,status,is_ad,scheduled_at,sent_at,body,step_id').not('lead_id','is',null).order('scheduled_at',{ascending:false}).limit(10000),
+    SB.from('lead_events').select('lead_id,anon_id,type,data,page_id,created_at').in('type',['letter_view','view','click']).order('created_at',{ascending:false}).limit(10000),
+    SB.from('sms_outbox').select('id,lead_id,to_phone,status,is_ad,scheduled_at,sent_at,body,step_id,attempts,result').order('scheduled_at',{ascending:false}).limit(10000),
     SB.from('consult_notes').select('id,lead_id,body,created_at,staff_id').order('created_at',{ascending:false}).limit(5000),
-    SB.from('pages').select('id,slug,kind,title')
+    SB.from('pages').select('id,slug,kind,title'),
+    SB.from('sequence_steps').select('id,key,day_offset,send_hour,is_ad,active,title,letter_path,template,sequence_id').order('day_offset'),
+    SB.from('products').select('id,name,settings')
   ]).then(function(rs){
     var bad=rs.filter(function(r){return r.error;}); if(bad.length){ $('tbody').innerHTML='<tr><td colspan="12" class="err">읽지 못했습니다: '+esc(bad[0].error.message)+'</td></tr>'; return; }
     ST.pages={}; rs[5].data.forEach(function(p){ ST.pages[p.id]=p; });
@@ -301,7 +336,8 @@ function load(){
     rs[2].data.forEach(function(e){ var l=by[e.lead_id]; if(l) l.ev.push(e); });
     rs[3].data.forEach(function(s){ var l=by[s.lead_id]; if(l) l.sms.push(s); });
     rs[4].data.forEach(function(n){ var l=by[n.lead_id]; if(l) l.notes.push(n); });
-    ST.rows=rs[0].data; render(); });
+    ST.rows=rs[0].data; ST.events=rs[2].data; ST.outbox=rs[3].data; ST.steps=rs[6].data; ST.products=rs[7].data; ST.by=by;
+    render(); });
 }
 function pageOf(e){ var p=ST.pages[e.page_id]; return p?p.kind:''; }
 function evCount(l){ var lv={},tv=0,tc=0;
@@ -311,6 +347,10 @@ function evCount(l){ var lv={},tv=0,tc=0;
 
 /* ---------- 표 ---------- */
 function render(){
+  ['customers','pages','auto','sent'].forEach(function(v){ $('view-'+v).classList.toggle('hide', (ST.view==='new'?'customers':ST.view)!==v); });
+  $('stat').classList.toggle('hide', !(ST.view==='customers'||ST.view==='new'));
+  if(!ST.events) return;
+  if(ST.view==='pages') return renderPages(); if(ST.view==='auto') return renderAuto(); if(ST.view==='sent') return renderSent();
   var q=$('q').value.trim().toLowerCase().replace(/-/g,''), fs=$('f-stage').value, fl=$('f-level').value, now=Date.now();
   var rows=ST.rows.filter(function(l){
     if(ST.view==='new' && !(now-new Date(l.created_at).getTime()<3*864e5 && !l.notes.length)) return false;
@@ -342,6 +382,73 @@ $('tabs').addEventListener('click',function(e){ var b=e.target.closest('button')
   [].forEach.call($('tabs').children,function(x){x.classList.toggle('active',x===b);}); ST.view=b.getAttribute('data-v'); render(); });
 
 /* ---------- 상세 ---------- */
+/* ---------- 랜딩·편지 ---------- */
+function renderPages(){ var site=(ST.products[0]&&ST.products[0].settings||{}).site||'https://newhealth.kr', list=[];
+  ST.events.length; var pg=Object.keys(ST.pages).map(function(k){return ST.pages[k];});
+  pg.filter(function(p){return p.kind!=='letter';}).forEach(function(p){
+    var path=p.kind==='check'?'/bloodcheck/':'/'+p.slug+'/';
+    list.push({name:p.title||p.slug,path:path,f:function(e){return e.page_id===p.id&&e.type!=='letter_view';}}); });
+  ST.steps.forEach(function(st){ list.push({name:'편지 '+(LETTER[st.key]||st.key)+' — '+(st.title||'').replace('{이름}','○○'),path:st.letter_path,
+    f:function(e){return e.type==='letter_view'&&(e.data||{}).key===st.key;}}); });
+  $('pg-tbody').innerHTML=list.map(function(x){ var ev=ST.events.filter(x.f), views=ev.filter(function(e){return e.type!=='click';}),
+      who={}; views.forEach(function(e){ who[e.lead_id||e.anon_id||'?']=1; });
+    var last=views.reduce(function(m,e){return e.created_at>m?e.created_at:m;},'');
+    return '<tr><td><a href="'+esc(x.path)+'?demo=1" target="_blank" rel="noopener"><b>'+esc(x.name)+'</b></a></td><td class="mono" style="font-size:.76rem;">'+esc(site+x.path)+'</td>'+
+      '<td>'+views.length+'</td><td>'+Object.keys(who).length+'</td><td>'+ev.filter(function(e){return e.type==='click';}).length+'</td><td class="mono">'+(last?dt(last,1):'-')+'</td></tr>'; }).join(''); }
+
+/* ---------- 자동 문자 ---------- */
+function prod(){ return ST.products[0]||{settings:{}}; }
+function preview(st){ var s=prod().settings||{}, nm='홍길동', t=(st.title||'').split('{이름}').join(nm);
+  var b=st.template.split('{제목}').join(t).split('{이름}').join(nm).split('{편지주소}').join((s.site||'')+st.letter_path+'?t=abc1234567');
+  return (st.is_ad?'(광고)'+(s.sender_name||'')+'\n':'')+b+(st.is_ad?'\n무료수신거부 '+(s.optout_080||''):''); }
+function renderAuto(){ var s=prod().settings||{}, live=!!s.sms_live;
+  $('live-box').innerHTML='<h3>실제 발송: '+(live?'<span class="pill pill-hot">켜짐 — 손님에게 문자가 나갑니다</span>':'<span class="pill pill-idle">꺼짐 — 대기열에만 쌓이고 나가지 않습니다</span>')+'</h3>'+
+    '<div class="muted">보내는 곳 이름 <b>'+esc(s.sender_name||'-')+'</b> · 발신번호 <b>'+esc(phone(s.sender_phone||''))+'</b> · 무료수신거부 <b>'+esc(s.optout_080||'-')+'</b></div>'+
+    '<div style="margin-top:8px;"><button class="btn '+(live?'ghost':'')+'" id="btn-live">'+(live?'발송 끄기':'발송 켜기')+'</button></div>';
+  $('btn-live').onclick=function(){ var to=!live;
+    if(to && !confirm('실제 발송을 켭니다. 켜진 편지 문자가 조건에 맞는 손님에게 바로 나갑니다. 켤까요?')) return;
+    var ns=Object.assign({},s,{sms_live:to});
+    SB.from('products').update({settings:ns}).eq('id',prod().id).then(function(r){ if(r.error) return alert('못 바꿈: '+r.error.message); prod().settings=ns; renderAuto(); }); };
+  $('au-tbody').innerHTML=ST.steps.map(function(st){ var ob=ST.outbox.filter(function(o){return o.step_id===st.id;});
+    return '<tr data-sid="'+st.id+'"><td><input type="checkbox" class="au-on" '+(st.active?'checked':'')+'></td>'+
+      '<td><a href="'+esc(st.letter_path)+'?demo=1" target="_blank" rel="noopener"><b>'+(LETTER[st.key]||st.key)+'</b></a></td>'+
+      '<td>D+'+st.day_offset+'</td><td><select class="inline au-h">'+[8,9,10,11,12,13,14,15,16,17,18,19,20].map(function(h){return '<option'+(h===st.send_hour?' selected':'')+'>'+h+'</option>';}).join('')+'</select>시</td>'+
+      '<td><input type="text" class="au-t" value="'+esc(st.title||'')+'" style="min-width:240px;"></td>'+
+      '<td style="white-space:pre-wrap;font-size:.76rem;color:var(--ink-dim);max-width:280px;">'+esc(preview(st))+'</td>'+
+      '<td>'+ob.filter(function(o){return o.status==='sent';}).length+' / '+ob.filter(function(o){return o.status==='pending';}).length+'</td>'+
+      '<td><button class="btn-tiny au-save">저장</button></td></tr>'; }).join(''); }
+$('au-tbody').addEventListener('click',function(e){ var b=e.target.closest('.au-save,.au-on'); if(!b) return;
+  var tr=b.closest('tr'), id=+tr.getAttribute('data-sid'), st=ST.steps.filter(function(x){return x.id===id;})[0];
+  var up=b.classList.contains('au-on')?{active:b.checked}:{title:tr.querySelector('.au-t').value.trim(),send_hour:+tr.querySelector('.au-h').value};
+  SB.from('sequence_steps').update(up).eq('id',id).then(function(r){ if(r.error){ alert('못 바꿈: '+r.error.message); return; } Object.assign(st,up); renderAuto(); }); });
+
+/* ---------- 발송 현황 ---------- */
+function renderSent(){ var fs=$('f-st').value, d=+$('f-day').value, since=d?Date.now()-d*864e5:0, now=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+  var stp={}; ST.steps.forEach(function(x){stp[x.id]=x;});
+  var rows=ST.outbox.filter(function(o){ var t=o.sent_at||o.scheduled_at;
+    if(d===1) return new Date(new Date(t).getTime()+9*3600e3).toISOString().slice(0,10)===now && (!fs||o.status===fs);
+    return (!since||new Date(t).getTime()>=since)&&(!fs||o.status===fs); });
+  var c={}; rows.forEach(function(o){c[o.status]=(c[o.status]||0)+1;});
+  $('sent-stat').innerHTML=[['sent','보냄'],['pending','대기'],['failed','실패'],['cancelled','취소']].map(function(x){return '<div>'+x[1]+'<b>'+(c[x[0]]||0)+'</b></div>';}).join('');
+  var SN={pending:'대기',sending:'보내는 중',sent:'보냄',failed:'실패',cancelled:'취소'};
+  $('se-tbody').innerHTML=rows.length?rows.slice(0,1000).map(function(o){ var l=ST.by[o.lead_id], st=stp[o.step_id];
+    return '<tr'+(l?' class="clickable" data-lid="'+l.id+'"':'')+'><td class="mono">'+dt(o.sent_at||o.scheduled_at,1)+'</td><td>'+esc(l?(l.name||'-'):'')+' <span class="mono muted">'+phone(o.to_phone)+'</span></td>'+
+      '<td>'+(st?(LETTER[st.key]||st.key):'-')+'</td><td><span class="pill '+(o.status==='sent'?'pill-ok':o.status==='failed'?'pill-hot':'pill-idle')+'">'+(SN[o.status]||o.status)+'</span>'+(o.attempts>1?' <span class="muted">'+o.attempts+'번</span>':'')+'</td>'+
+      '<td>'+(o.is_ad?'광고':'')+'</td><td style="max-width:280px;font-size:.78rem;white-space:pre-wrap;">'+esc(o.body).slice(0,200)+'</td>'+
+      '<td style="max-width:200px;font-size:.74rem;color:var(--ink-dim);overflow:hidden;text-overflow:ellipsis;">'+esc(o.result||'')+'</td>'+
+      '<td>'+(o.status==='pending'?'<button class="btn-tiny danger se-cancel" data-oid="'+o.id+'">취소</button>':'')+'</td></tr>'; }).join('')
+    :'<tr><td colspan="8" class="muted">문자가 없습니다</td></tr>'; }
+['f-st','f-day'].forEach(function(id){ $(id).addEventListener('change',renderSent); });
+function cancelOut(ids){ if(!ids.length) return;
+  SB.from('sms_outbox').update({status:'cancelled',result:'CRM에서 취소'}).in('id',ids).eq('status','pending').then(function(r){
+    if(r.error) return alert('못 바꿈: '+r.error.message);
+    ST.outbox.forEach(function(o){ if(ids.indexOf(o.id)>=0&&o.status==='pending'){o.status='cancelled';o.result='CRM에서 취소';} }); renderSent(); }); }
+$('se-tbody').addEventListener('click',function(e){ var b=e.target.closest('.se-cancel'); if(b){ e.stopPropagation(); cancelOut([+b.getAttribute('data-oid')]); return; }
+  var tr=e.target.closest('tr[data-lid]'); if(tr) openLead(tr.getAttribute('data-lid')); });
+$('btn-cancel-pending').onclick=function(){ var ids=ST.outbox.filter(function(o){return o.status==='pending';}).map(function(o){return o.id;});
+  if(!ids.length) return alert('대기 중인 문자가 없습니다');
+  if(confirm('대기 중인 문자 '+ids.length+'건을 모두 취소할까요?')) cancelOut(ids); };
+
 function openLead(id){ var l=ST.rows.filter(function(r){return r.id===id;})[0]; if(!l) return; ST.cur=l;
   var c=l.chk, an=(c&&c.answers)||{}, A=an.A||[], B=an.B||[], k=evCount(l);
   $('p-title').textContent=(l.name||'(이름 없음)')+' 님'; $('p-sub').textContent=phone(l.phone)+' · '+dt(l.created_at,1)+' 들어옴';
