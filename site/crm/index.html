@@ -215,6 +215,7 @@ textarea.memo{width:100%;min-height:120px;font-family:var(--font-body);font-size
     <button data-v="pages">랜딩·편지</button>
     <button data-v="auto">자동 문자</button>
     <button data-v="sent">발송 현황</button>
+    <button data-v="orders">주문관리</button>
   </div>
 
   <div class="stat" id="stat"></div>
@@ -260,6 +261,19 @@ textarea.memo{width:100%;min-height:120px;font-family:var(--font-body);font-size
     <div class="tablewrap"><table>
       <thead><tr><th>시각</th><th>받는 분</th><th>편지</th><th>상태</th><th>광고</th><th>내용</th><th>알리고 답</th><th></th></tr></thead>
       <tbody id="se-tbody"></tbody>
+    </table></div>
+  </section>
+
+  <section id="view-orders" class="hide">
+    <div class="toolbar">
+      <select id="f-os"><option value="">상태 전체</option><option value="requested">결제 전</option><option value="paid">결제됨(보낼 것)</option><option value="shipped">발송함</option><option value="done">완료</option><option value="cancelled">취소</option><option value="refunded">환불</option></select>
+      <select id="f-ok"><option value="">종류 전체</option><option value="trial">체험</option><option value="purchase">구매</option></select>
+    </div>
+    <div class="stat" id="ord-stat"></div>
+    <div class="muted" style="margin:-4px 0 8px;">enohealth.co.kr 쇼핑몰(토스) 주문이 자동으로 들어옵니다. 송장번호를 넣고 저장하면 '발송함'이 됩니다.</div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>주문한 때</th><th>손님</th><th>종류</th><th>상품</th><th>금액</th><th>상태</th><th>받는 곳</th><th>송장번호</th><th></th></tr></thead>
+      <tbody id="or-tbody"></tbody>
     </table></div>
   </section>
 </div>
@@ -322,12 +336,14 @@ function load(){
   Promise.all([
     SB.from('leads').select('id,name,phone,stage,created_at,updated_at,consent_ad_at,unsubscribed_at,utm_source,utm_campaign,utm_content,referrer,token,first_page_id').order('created_at',{ascending:false}).limit(2000),
     SB.from('check_results').select('lead_id,score_flow,score_vessel,on_bp_med,answers,check_type,page_id,created_at').order('created_at',{ascending:false}).limit(5000),
-    SB.from('lead_events').select('lead_id,anon_id,type,data,page_id,created_at').in('type',['letter_view','view','click']).order('created_at',{ascending:false}).limit(10000),
+    SB.from('lead_events').select('lead_id,anon_id,type,data,page_id,created_at').in('type',['letter_view','view','click','order']).order('created_at',{ascending:false}).limit(10000),
     SB.from('sms_outbox').select('id,lead_id,to_phone,status,is_ad,scheduled_at,sent_at,body,step_id,attempts,result').order('scheduled_at',{ascending:false}).limit(10000),
     SB.from('consult_notes').select('id,lead_id,body,created_at,staff_id').order('created_at',{ascending:false}).limit(5000),
     SB.from('pages').select('id,slug,kind,title'),
     SB.from('sequence_steps').select('id,key,day_offset,send_hour,is_ad,active,title,letter_path,template,sequence_id').order('day_offset'),
-    SB.from('products').select('id,name,settings')
+    SB.from('products').select('id,name,settings'),
+    SB.from('orders').select('id,lead_id,kind,items,amount,pay_method,paid_at,status,ship_name,ship_phone,ship_address,woo_id,woo_status,created_at').order('created_at',{ascending:false}).limit(5000),
+    SB.from('shipments').select('id,order_id,carrier,tracking_no,shipped_at').order('id',{ascending:false}).limit(5000)
   ]).then(function(rs){
     var bad=rs.filter(function(r){return r.error;}); if(bad.length){ $('tbody').innerHTML='<tr><td colspan="12" class="err">읽지 못했습니다: '+esc(bad[0].error.message)+'</td></tr>'; return; }
     ST.pages={}; rs[5].data.forEach(function(p){ ST.pages[p.id]=p; });
@@ -337,6 +353,8 @@ function load(){
     rs[3].data.forEach(function(s){ var l=by[s.lead_id]; if(l) l.sms.push(s); });
     rs[4].data.forEach(function(n){ var l=by[n.lead_id]; if(l) l.notes.push(n); });
     ST.rows=rs[0].data; ST.events=rs[2].data; ST.outbox=rs[3].data; ST.steps=rs[6].data; ST.products=rs[7].data; ST.by=by;
+    ST.ships={}; rs[9].data.forEach(function(x){ if(!ST.ships[x.order_id]) ST.ships[x.order_id]=x; });
+    ST.orders=rs[8].data; rs[0].data.forEach(function(l){ l.orders=[]; }); ST.orders.forEach(function(o){ var l=by[o.lead_id]; if(l) l.orders.push(o); });
     render(); });
 }
 function pageOf(e){ var p=ST.pages[e.page_id]; return p?p.kind:''; }
@@ -347,10 +365,10 @@ function evCount(l){ var lv={},tv=0,tc=0;
 
 /* ---------- 표 ---------- */
 function render(){
-  ['customers','pages','auto','sent'].forEach(function(v){ $('view-'+v).classList.toggle('hide', (ST.view==='new'?'customers':ST.view)!==v); });
+  ['customers','pages','auto','sent','orders'].forEach(function(v){ $('view-'+v).classList.toggle('hide', (ST.view==='new'?'customers':ST.view)!==v); });
   $('stat').classList.toggle('hide', !(ST.view==='customers'||ST.view==='new'));
   if(!ST.events) return;
-  if(ST.view==='pages') return renderPages(); if(ST.view==='auto') return renderAuto(); if(ST.view==='sent') return renderSent();
+  if(ST.view==='pages') return renderPages(); if(ST.view==='auto') return renderAuto(); if(ST.view==='sent') return renderSent(); if(ST.view==='orders') return renderOrders();
   var q=$('q').value.trim().toLowerCase().replace(/-/g,''), fs=$('f-stage').value, fl=$('f-level').value, now=Date.now();
   var rows=ST.rows.filter(function(l){
     if(ST.view==='new' && !(now-new Date(l.created_at).getTime()<3*864e5 && !l.notes.length)) return false;
@@ -449,6 +467,36 @@ $('btn-cancel-pending').onclick=function(){ var ids=ST.outbox.filter(function(o)
   if(!ids.length) return alert('대기 중인 문자가 없습니다');
   if(confirm('대기 중인 문자 '+ids.length+'건을 모두 취소할까요?')) cancelOut(ids); };
 
+/* ---------- 주문관리 ---------- */
+var OS={requested:'결제 전',paid:'결제됨',shipped:'발송함',done:'완료',cancelled:'취소',refunded:'환불'};
+function itemsTxt(o){ return (o.items||[]).map(function(i){return i.name+(i.qty>1?' ×'+i.qty:'');}).join(', '); }
+function renderOrders(){ var fs=$('f-os').value, fk=$('f-ok').value;
+  var rows=ST.orders.filter(function(o){return (!fs||o.status===fs)&&(!fk||o.kind===fk);});
+  var paid=ST.orders.filter(function(o){return ['paid','shipped','done'].indexOf(o.status)>=0;});
+  $('ord-stat').innerHTML='<div>보낼 것<b>'+ST.orders.filter(function(o){return o.status==='paid';}).length+'</b></div>'+
+    '<div>체험 결제<b>'+paid.filter(function(o){return o.kind==='trial';}).length+'</b></div><div>구매 결제<b>'+paid.filter(function(o){return o.kind==='purchase';}).length+'</b></div>'+
+    '<div>결제 금액<b>'+paid.reduce(function(a,o){return a+o.amount;},0).toLocaleString()+'원</b></div>';
+  $('or-tbody').innerHTML=rows.length?rows.map(function(o){ var l=ST.by[o.lead_id]||{}, sh=ST.ships[o.id];
+    return '<tr data-oid="'+o.id+'"><td class="mono">'+dt(o.created_at,1)+'<div class="muted">#'+(o.woo_id||o.id)+'</div></td>'+
+      '<td class="clickable-name" style="cursor:pointer;" data-lid="'+o.lead_id+'"><b>'+esc(l.name||'-')+'</b><div class="mono muted">'+phone(l.phone)+'</div></td>'+
+      '<td>'+(o.kind==='trial'?'체험':'구매')+'</td><td style="max-width:200px;">'+esc(itemsTxt(o))+'</td><td>'+o.amount.toLocaleString()+'원<div class="muted">'+esc(o.pay_method||'')+'</div></td>'+
+      '<td><select class="inline or-st">'+Object.keys(OS).map(function(k){return '<option value="'+k+'"'+(k===o.status?' selected':'')+'>'+OS[k]+'</option>';}).join('')+'</select></td>'+
+      '<td style="max-width:240px;font-size:.78rem;">'+esc(o.ship_name||'')+' '+phone(o.ship_phone||'')+'<br>'+esc(o.ship_address||'')+'</td>'+
+      '<td><input type="text" class="or-tr" value="'+esc(sh?sh.tracking_no||'':'')+'" placeholder="송장번호" style="width:130px;"></td>'+
+      '<td><button class="btn-tiny or-save">저장</button></td></tr>'; }).join('')
+    :'<tr><td colspan="9" class="muted">주문이 없습니다</td></tr>'; }
+['f-os','f-ok'].forEach(function(id){ $(id).addEventListener('change',renderOrders); });
+$('or-tbody').addEventListener('click',function(e){ var n=e.target.closest('[data-lid]'); if(n){ openLead(n.getAttribute('data-lid')); return; }
+  var b=e.target.closest('.or-save'); if(!b) return; var tr=b.closest('tr'), id=+tr.getAttribute('data-oid'),
+    o=ST.orders.filter(function(x){return x.id===id;})[0], tn=tr.querySelector('.or-tr').value.trim(), st=tr.querySelector('.or-st').value, sh=ST.ships[id], jobs=[];
+  if(tn && (!sh||sh.tracking_no!==tn)){ if(st==='paid') st='shipped';
+    jobs.push((sh?SB.from('shipments').update({tracking_no:tn}).eq('id',sh.id).select().single()
+      :SB.from('shipments').insert({order_id:id,carrier:'택배',tracking_no:tn,shipped_at:new Date().toISOString()}).select().single())
+      .then(function(r){ if(r.error) throw r.error; ST.ships[id]=r.data; })); }
+  if(st!==o.status) jobs.push(SB.from('orders').update({status:st,updated_at:new Date().toISOString()}).eq('id',id).then(function(r){ if(r.error) throw r.error; o.status=st; }));
+  if(!jobs.length) return; b.disabled=true;
+  Promise.all(jobs).then(function(){ renderOrders(); }).catch(function(e){ alert('저장 못 함: '+(e.message||e)); b.disabled=false; }); });
+
 function openLead(id){ var l=ST.rows.filter(function(r){return r.id===id;})[0]; if(!l) return; ST.cur=l;
   var c=l.chk, an=(c&&c.answers)||{}, A=an.A||[], B=an.B||[], k=evCount(l);
   $('p-title').textContent=(l.name||'(이름 없음)')+' 님'; $('p-sub').textContent=phone(l.phone)+' · '+dt(l.created_at,1)+' 들어옴';
@@ -467,8 +515,12 @@ function openLead(id){ var l=ST.rows.filter(function(r){return r.id===id;})[0]; 
       '<dt>편지 주소</dt><dd class="mono" style="font-size:.78rem;">'+(l.token?'https://newhealth.kr/letters/d0/?t='+esc(l.token):'-')+'</dd></dl></div>';
   $('p-top').innerHTML=top;
   var ev=l.ev.slice().sort(function(a,b){return a.created_at<b.created_at?1:-1;});
-  $('p-rest').innerHTML='<div class="box"><h3>지나온 기록</h3><ul class="tl">'+(ev.length?ev.map(function(e){
-      var what=e.type==='letter_view'?'편지 '+(LETTER[(e.data||{}).key]||'')+' 읽음':(ST.pages[e.page_id]?ST.pages[e.page_id].title||ST.pages[e.page_id].slug:'페이지')+(e.type==='click'?' — 단추 누름':' — 봄');
+  var ords=(l.orders||[]);
+  $('p-rest').innerHTML='<div class="box"><h3>주문</h3><ul class="tl">'+(ords.length?ords.map(function(o){
+      return '<li><span class="t">'+dt(o.created_at,1)+'</span><span><b>'+(o.kind==='trial'?'체험':'구매')+' · '+(OS[o.status]||o.status)+'</b> '+o.amount.toLocaleString()+'원<br><span class="muted">'+esc(itemsTxt(o))+'</span></span></li>'; }).join(''):'<li class="muted">주문 없음</li>')+'</ul></div>'+
+    '<div class="box"><h3>지나온 기록</h3><ul class="tl">'+(ev.length?ev.map(function(e){
+      var what=e.type==='order'?'주문 '+((e.data||{}).kind==='trial'?'체험':'구매')+' — '+(OS[{processing:'paid',completed:'done',cancelled:'cancelled',failed:'cancelled',refunded:'refunded'}[(e.data||{}).status]||'requested'])
+        :e.type==='letter_view'?'편지 '+(LETTER[(e.data||{}).key]||'')+' 읽음':(ST.pages[e.page_id]?ST.pages[e.page_id].title||ST.pages[e.page_id].slug:'페이지')+(e.type==='click'?' — 단추 누름':' — 봄');
       return '<li><span class="t">'+dt(e.created_at,1)+'</span><span>'+esc(what)+'</span></li>'; }).join(''):'<li class="muted">기록 없음</li>')+'</ul></div>'+
     '<div class="box"><h3>문자</h3><ul class="tl">'+(l.sms.length?l.sms.map(function(s){
       var st={pending:'대기',sending:'보내는 중',sent:'보냄',failed:'실패',cancelled:'취소'}[s.status]||s.status;
