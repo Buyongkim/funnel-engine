@@ -14,3 +14,10 @@
   to = "/404"
   status = 404
   force = true
+
+# CRM은 검색에 안 뜨게 (2026-12-10)
+[[headers]]
+  for = "/crm/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-cache"

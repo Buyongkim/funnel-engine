@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>퍼널AI CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<!-- 2026-12-10 퍼널AI CRM 첫판. 모양은 팀 CRM(eno-crm/crm/index.html) 스타일을 그대로 옮김. 손님 데이터는 퍼널AI Supabase만 읽음. -->
+<style>
+:root{
+  --bg:#f6f4ef; --surface:#ffffff; --surface-2:#f0ece2; --border:#e2dccb;
+  --ink:#241f17; --ink-dim:#766f5e; --accent:#1f6f5c; --accent-ink:#ffffff;
+  --warn:#b2641c; --warn-bg:#fbe9d6; --ok:#1f6f5c; --ok-bg:#dcefe7; --idle-bg:#ece8dc; --idle-ink:#766f5e;
+  --danger:#a23b3b; --danger-bg:#f6e0de;
+  --font-body:'Noto Sans KR',-apple-system,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);margin:0;min-height:100vh;}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;}
+.hide{display:none!important;}
+/* ---------- login ---------- */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px 28px;width:min(360px,100%);display:flex;flex-direction:column;gap:14px;}
+.login-card h1{font-size:1.25rem;margin:0 0 4px;}
+.login-card .sub{color:var(--ink-dim);font-size:.85rem;margin:-10px 0 6px;}
+.field label{display:block;font-size:.76rem;color:var(--ink-dim);margin-bottom:4px;font-weight:600;}
+input[type=email],input[type=password],input[type=text]{
+  width:100%;font-family:var(--font-body);font-size:.9rem;padding:10px 11px;border-radius:9px;
+  border:1px solid var(--border);background:var(--surface-2);color:var(--ink);
+}
+.btn{background:var(--accent);color:var(--accent-ink);border:none;border-radius:9px;padding:10px 16px;font-weight:700;font-size:.88rem;cursor:pointer;}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--ink-dim);}
+.btn.ghost.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+.err{color:var(--danger);font-size:.82rem;min-height:1.2em;}
+/* ---------- app shell ---------- */
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+h1.pagehead{font-size:1.4rem;margin:0;}
+.who{font-size:.82rem;color:var(--ink-dim);}
+.who b{color:var(--ink);}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+select, input[type=text].search{font-size:.85rem;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--ink);}
+input[type=text].search{flex:1;min-width:160px;}
+.tablewrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:auto;}
+table{width:100%;border-collapse:collapse;font-size:.83rem;min-width:720px;}
+thead th{position:sticky;top:0;background:var(--surface-2);text-align:left;padding:10px 12px;font-size:.72rem;color:var(--ink-dim);border-bottom:1px solid var(--border);white-space:nowrap;}
+tbody td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+.mono{font-family:var(--font-mono);}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;}
+.pill-ok{background:var(--ok-bg);color:var(--ok);}
+.pill-warn{background:var(--warn-bg);color:var(--warn);}
+.pill-idle{background:var(--idle-bg);color:var(--idle-ink);}
+.pill-hot{background:var(--danger-bg);color:var(--danger);}
+.btn-tiny{font-size:.72rem;font-weight:700;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--ink-dim);cursor:pointer;white-space:nowrap;margin-right:4px;}
+.btn-tiny.danger{border-color:var(--danger);color:var(--danger);}
+.btn-tiny.danger:hover{background:var(--danger-bg);}
+select.inline{font-size:.78rem;padding:4px 6px;border-radius:7px;}
+input.inline{font-size:.8rem;padding:4px 6px;border-radius:7px;width:100%;min-width:90px;}
+.tabs{display:flex;gap:6px;margin-bottom:14px;}
+.tabs button{font-size:.82rem;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink-dim);cursor:pointer;font-weight:600;}
+.tabs button.active{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
+#view-orders2 td.mono{white-space:nowrap;}  /* 2026-11-04 주문관리2: 금액·번호가 두 줄로 갈라지지 않게 */
+/* 2026-11-04 주문 한 건 = 두 줄(로터스): 윗줄 누구 주문, 아랫줄 적는 칸. 옆으로 밀지 않아도 되게 */
+td.ocell{padding:10px 12px;border-top:2px solid var(--border);}
+table:has(td.ocell){min-width:0;table-layout:fixed;}   /* 두 줄 표는 화면 폭에 맞춰 줄바꿈(옆으로 안 밀게) */
+.o-top span{overflow-wrap:anywhere;}
+tr:focus-within td.ocell{background:var(--warn-bg);}
+.o-top{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:.88rem;line-height:1.5;}
+.o-top .no{font-family:var(--font-mono);font-weight:700;}
+.o-top .nm{font-weight:700;}
+.o-top .k{color:var(--ink-dim);margin-right:3px;}
+.o-top .muted{font-size:inherit;}   /* 윗줄은 모두 같은 크기(로터스) */
+.o-lines{margin-top:6px;border:1px solid var(--border);border-radius:8px;overflow:hidden;font-size:.88rem;}
+.o-line{display:grid;grid-template-columns:64px 1fr auto;gap:4px 12px;align-items:baseline;padding:5px 10px;border-top:1px solid var(--border);}
+.o-line:first-child{border-top:0;}
+.o-line .tag{font-weight:700;color:var(--ink-dim);}
+.o-line .money{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.o-line .money .k{color:var(--ink-dim);margin-right:3px;}
+.o-line .sep{color:var(--ink-dim);margin:0 6px;}
+.o-line.total{background:var(--surface-2);font-weight:700;}
+@media (max-width:640px){ .o-line{grid-template-columns:52px 1fr;} .o-line .money{grid-column:2;text-align:left;white-space:normal;} }
+.o-bot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin-top:8px;}
+.o-bot .f{display:flex;flex-direction:column;gap:3px;font-size:.72rem;color:var(--ink-dim);}
+.o-bot .f .v{font-size:.85rem;color:var(--ink);}
+.o-bot .f.wide{flex:1 1 220px;}
+.cpy{border:1px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:9px;padding:9px 12px;font-size:.88rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+/* 공급사 정산: 기간 칸 고정 */
+table:has(#o2-sup-tbody) th:first-child, #o2-sup-tbody td:first-child{position:sticky;left:0;z-index:2;background:var(--surface);box-shadow:1px 0 0 var(--border);}
+table:has(#o2-sup-tbody) th:first-child{z-index:4;background:var(--surface-2);}
+/* 2026-11-04 송장번호 칸: 장동순이 휴대폰으로 적음 → 넓고 크게 */
+input[data-tm="tracking_no"], input[data-o2="tracking_no"]{min-width:190px;width:190px;font-size:1rem;padding:9px 10px;letter-spacing:.03em;}
+input[data-tm="order_handled"]{min-width:120px;font-size:.95rem;padding:8px 8px;}
+@media (max-width:700px){ input[data-tm="tracking_no"], input[data-o2="tracking_no"]{min-width:210px;width:210px;font-size:1.05rem;padding:11px 10px;} }
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.82rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:200;}  /* 2026-10-15: 상세 창(56) 위로 — 예전엔 창 뒤에 가려져 '복사됨'이 안 보였음 */
+.toast.show{opacity:1;}
+.empty{padding:36px 16px;text-align:center;color:var(--ink-dim);font-size:.88rem;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;padding:16px;z-index:60;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--surface);border-radius:14px;padding:20px;width:min(380px,100%);display:flex;flex-direction:column;gap:10px;border:1px solid var(--border);}
+.row-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;}
+tbody tr.clickable{cursor:pointer;}
+tbody tr.clickable:hover{background:var(--surface-2);}
+/* ---------- detail panel ---------- */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:55;}
+.overlay.show{display:block;}
+.panel{position:fixed;top:0;right:0;height:100%;width:min(1180px,96vw);background:var(--surface);
+  border-left:1px solid var(--border);z-index:56;transform:translateX(100%);transition:transform .2s ease;
+  display:flex;flex-direction:column;}
+.panel.show{transform:translateX(0);}
+.panel-head{padding:18px 18px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.panel-body{padding:16px 18px 32px;overflow:auto;flex:1;}
+/* 2026-10-15 상세 화면 배치: 왼쪽=고객 보기(위에서 아래로 읽기), 오른쪽=이번 콜 쓰기(스크롤해도 고정).
+   좁은 화면에서는 한 줄로: 요약·지난 콜 → 이번 콜 → 나머지 */
+.dgrid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "call" "rest";}
+.dtop{grid-area:top;} .dcall{grid-area:call;} .drest{grid-area:rest;}
+.dtop,.drest{display:flex;flex-direction:column;gap:18px;min-width:0;}
+@media (min-width:900px){
+  .dgrid{grid-template-columns:minmax(0,1fr) minmax(340px,440px);grid-template-areas:"top call" "rest call";align-items:start;}
+  .dcall{position:sticky;top:0;max-height:calc(100vh - 110px);overflow:auto;}
+}
+.callcard{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;background:var(--surface);}
+.callcard-head{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;font-size:.9rem;}
+.callcard-head b{font-size:1.15rem;color:var(--accent);}
+.muted{font-size:.78rem;color:var(--ink-dim);}
+/* 2026-11-02 상세 화면 개편(로터스): 고객정보→주문·진행→혈관체크→손님 이야기 / 콜회차→목적·결과·내용→반응→다음콜→저장 */
+.fld textarea.talk{min-height:220px;font-size:1rem;line-height:1.6;}
+.story-row{display:flex;gap:10px;font-size:.88rem;line-height:1.5;padding:4px 0;border-bottom:1px dashed var(--border);}
+.story-row:last-child{border-bottom:none;}
+.story-k{flex:0 0 92px;color:var(--ink-dim);font-weight:700;font-size:.8rem;padding-top:1px;}
+ol.ask{margin:6px 0 4px 18px;padding:0;font-size:.9rem;line-height:1.7;}
+.qlabel{font-size:.86rem;font-weight:700;margin:14px 0 6px;}
+.box{border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.box .sec{border-top:1px solid var(--border);padding-top:10px;margin-top:10px;}
+details.fold{margin-top:10px;} details.fold>summary{cursor:pointer;font-size:.78rem;font-weight:700;color:var(--ink-dim);padding:4px 0;}
+.logcard{border:1px solid var(--border);border-radius:9px;padding:8px 10px;margin-bottom:8px;font-size:.82rem;line-height:1.45;}
+.logcard-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px;}
+.mini-sum{font-size:.82rem;margin-top:8px;line-height:1.5;}
+.close-btn{border:none;background:var(--surface-2);color:var(--ink-dim);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;flex:none;}
+.sec-title{font-size:.76rem;font-weight:700;color:var(--ink-dim);letter-spacing:.03em;margin:0 0 8px;text-transform:uppercase;}
+.sec{border-top:1px solid var(--border);padding-top:14px;}
+.sec:first-child{border-top:none;padding-top:0;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fld label{display:block;font-size:.72rem;color:var(--ink-dim);margin-bottom:3px;font-weight:600;}
+.fld input, .fld select, .fld textarea{
+  width:100%;font-family:var(--font-body);font-size:.84rem;padding:7px 9px;border-radius:8px;
+  border:1px solid var(--border);background:var(--surface-2);color:var(--ink);
+}
+.fld textarea{min-height:64px;resize:vertical;font-family:var(--font-body);}
+.fld input[type=checkbox]{width:auto;padding:0;margin:0;flex:none;}  /* 2026-10-15: 체크박스가 칸 너비만큼 늘어나 글자가 깨지던 문제 */
+.fld.readonly input, .fld.readonly textarea{background:transparent;border-color:transparent;padding-left:0;color:var(--ink-dim);}
+.answer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;}
+.answer-chip{font-size:.72rem;padding:4px 8px;border-radius:7px;background:var(--idle-bg);color:var(--idle-ink);}
+.answer-chip.on{background:var(--ok-bg);color:var(--ok);font-weight:700;}
+.answer-chip.lvl1{background:var(--warn-bg);color:var(--warn);font-weight:700;}
+.answer-chip.lvl2{background:var(--danger-bg);color:var(--danger);font-weight:700;}
+.score-row{display:flex;gap:16px;}
+.score-box{flex:1;background:var(--surface-2);border-radius:10px;padding:10px 12px;}
+.score-box .n{font-family:var(--font-mono);font-size:1.3rem;font-weight:700;display:inline-block;margin-right:6px;}
+.score-box .l{font-size:.72rem;color:var(--ink-dim);}
+.lvl-badge{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:999px;vertical-align:middle;}
+.lvl-badge.lvl-ok{background:var(--ok-bg);color:var(--ok);}
+.lvl-badge.lvl-warn{background:var(--warn-bg);color:var(--warn);}
+.lvl-badge.lvl-danger{background:var(--danger-bg);color:var(--danger);}
+.fld .lvl-badge{margin-top:4px;}
+.cmp-grid{display:flex;flex-direction:column;gap:4px;}
+.cmp-row{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:var(--surface-2);border-radius:8px;font-size:.78rem;}
+.cmp-badge{font-size:.68rem;font-weight:700;padding:2px 9px;border-radius:999px;}
+.cmp-badge.cmp-good{background:var(--ok-bg);color:var(--ok);}
+.cmp-badge.cmp-bad{background:var(--danger-bg);color:var(--danger);}
+.cmp-badge.cmp-same{background:var(--idle-bg);color:var(--idle-ink);}
+.osum-fee{color:var(--ok);}
+.osum-tms{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;margin-top:4px;color:var(--ink-dim);}
+.osum-note{font-size:.76rem;color:var(--ink-dim);margin-top:2px;}
+.osec-title{font-size:1rem;margin:4px 0 10px;}
+</style>
+<style>
+.dl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:.88rem;}
+.dl dt{color:var(--ink-dim);font-weight:600;}
+.box{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface);}
+.box h3{margin:0 0 8px;font-size:.95rem;}
+.tl{list-style:none;margin:0;padding:0;font-size:.84rem;}
+.tl li{padding:5px 0;border-bottom:1px dashed var(--border);display:flex;gap:10px;}
+.tl li .t{color:var(--ink-dim);white-space:nowrap;font-family:var(--font-mono);font-size:.76rem;}
+.cnt{display:inline-block;min-width:20px;text-align:center;font-weight:700;}
+textarea.memo{width:100%;min-height:120px;font-family:var(--font-body);font-size:.95rem;line-height:1.6;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.stat div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:.8rem;color:var(--ink-dim);}
+.stat b{display:block;font-size:1.3rem;color:var(--ink);}
+</style>
+</head>
+<body>
+<div id="login-screen">
+  <form class="login-card" id="login-form">
+    <h1>퍼널AI CRM</h1>
+    <div class="sub">엔오건강연구소 · 관리자 로그인</div>
+    <div class="field"><label>이메일</label><input type="email" id="login-email" required autocomplete="username"></div>
+    <div class="field"><label>비밀번호</label><input type="password" id="login-pw" required autocomplete="current-password"></div>
+    <div class="err" id="login-err"></div>
+    <button class="btn" type="submit">로그인</button>
+  </form>
+</div>
+
+<div id="app-screen" class="wrap hide">
+  <header class="top">
+    <h1 class="pagehead">퍼널AI CRM</h1>
+    <div class="who"><b id="who-name">-</b> · <span id="who-role">-</span>
+      <button class="btn ghost" id="btn-logout" style="margin-left:10px;">로그아웃</button></div>
+  </header>
+  <div class="tabs" id="tabs">
+    <button data-v="customers" class="active">고객관리</button>
+    <button data-v="new">신규</button>
+  </div>
+
+  <div class="stat" id="stat"></div>
+
+  <section id="view-customers">
+    <div class="toolbar">
+      <input type="text" class="search" id="q" placeholder="이름, 전화번호, 메모로 검색">
+      <select id="f-stage"><option value="">진행 전체</option></select>
+      <select id="f-level"><option value="">단계 전체</option><option>양호</option><option>주의</option><option>우려</option></select>
+      <button class="btn ghost" id="btn-reload">↻ 새로 읽기</button>
+    </div>
+    <div class="muted" style="margin:-4px 0 8px;">행을 누르면 체크 답·편지 읽음·체험 페이지·문자·메모를 볼 수 있습니다</div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>들어온 날</th><th>이름</th><th>전화</th><th>혈류</th><th>혈관</th><th>혈압약</th><th>진행</th><th>편지 읽음</th><th>체험 페이지</th><th>문자</th><th>최근 메모</th><th>광고</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="panel" id="panel">
+  <div class="panel-head"><div><h2 id="p-title" style="margin:0;font-size:1.2rem;">-</h2><div class="muted" id="p-sub"></div></div>
+    <button class="btn ghost" id="p-close">닫기</button></div>
+  <div class="panel-body"><div class="dgrid">
+    <div class="dtop" id="p-top"></div>
+    <div class="dcall"><div class="callcard">
+      <div class="callcard-head"><b>메모</b><span class="muted">통화·상담 내용</span></div>
+      <div class="field" style="margin-bottom:8px;"><label>진행</label><select id="p-stage"></select></div>
+      <textarea class="memo" id="p-memo" placeholder="통화 내용, 손님이 한 말, 다음에 할 일"></textarea>
+      <div class="row-actions"><span class="err" id="p-err" style="flex:1"></span><button class="btn" id="p-save">저장</button></div>
+      <div id="p-notes" style="margin-top:12px;"></div>
+    </div></div>
+    <div class="drest" id="p-rest"></div>
+  </div></div>
+</aside>
+
+<script>
+(function(){
+var SB=supabase.createClient('https://azbhmzpdkvmzpbgelazb.supabase.co','sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf');
+var A_N=['손발 차가움','손발 저림','다리 쥐','다리 부종','목·어깨 뻣뻣','오후 멍함','숨참·피로','단어 막힘'];
+var B_N=['50세 이상','혈압 높다는 말 들음','콜레스테롤 높다는 말 들음','혈당 높다는 말 들음','흡연','운동 부족','짜고 기름진 식사','수면 부족·스트레스','가족력(혈압·심장·뇌혈관)'];
+var STAGE={new:'새 손님',checked:'체크함',trial:'체험',bought:'구매',stopped:'중단'};
+var LETTER={d0:'D0',d1:'D1',d2:'D2','3go':'3고',d3:'D3',d4:'D4',d5:'D5',d6:'D6',d7:'D7',trial:'체험'};
+var ST={rows:[],view:'customers',me:null,cur:null,pages:{}};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function vis(raw){ if(raw==null) return null; return Math.max(5,Math.min(100,100-Math.round(raw))); }
+function lvl(p){ return p==null?'':p>=64?'양호':p>=33?'주의':'우려'; }
+function pill(p){ if(p==null) return '<span class="muted">-</span>'; var l=lvl(p), c=l==='양호'?'pill-ok':l==='주의'?'pill-warn':'pill-hot';
+  return '<span class="pill '+c+'">'+p+'점 '+l+'</span>'; }
+function phone(p){ p=String(p||''); return p.length===11?p.slice(0,3)+'-'+p.slice(3,7)+'-'+p.slice(7):p; }
+function dt(s,full){ if(!s) return ''; var d=new Date(s), k=new Date(d.getTime()+9*3600e3).toISOString();
+  return full? k.slice(5,10).replace('-','/')+' '+k.slice(11,16) : k.slice(5,10).replace('-','/'); }
+Object.keys(STAGE).forEach(function(k){ $('f-stage').insertAdjacentHTML('beforeend','<option value="'+k+'">'+STAGE[k]+'</option>');
+  $('p-stage').insertAdjacentHTML('beforeend','<option value="'+k+'">'+STAGE[k]+'</option>'); });
+
+/* ---------- 로그인 ---------- */
+$('login-form').addEventListener('submit',function(e){ e.preventDefault(); $('login-err').textContent='';
+  SB.auth.signInWithPassword({email:$('login-email').value.trim(),password:$('login-pw').value}).then(function(r){
+    if(r.error){ $('login-err').textContent='이메일이나 비밀번호가 맞지 않습니다.'; return; } start(); }); });
+$('btn-logout').onclick=function(){ SB.auth.signOut().then(function(){ location.reload(); }); };
+SB.auth.getSession().then(function(r){ if(r.data&&r.data.session) start(); });
+
+function start(){
+  SB.auth.getUser().then(function(u){ var uid=u.data.user.id;
+    return SB.from('staff').select('id,name,role').eq('id',uid).maybeSingle(); }).then(function(r){
+    if(!r.data){ $('login-err').textContent='관리자로 등록되지 않은 계정입니다.'; SB.auth.signOut(); return; }
+    ST.me=r.data; $('who-name').textContent=r.data.name; $('who-role').textContent=r.data.role==='admin'?'관리자':'상담';
+    $('login-screen').classList.add('hide'); $('app-screen').classList.remove('hide'); load(); });
+}
+
+/* ---------- 읽기 ---------- */
+function load(){
+  $('tbody').innerHTML='<tr><td colspan="12" class="muted">읽는 중…</td></tr>';
+  Promise.all([
+    SB.from('leads').select('id,name,phone,stage,created_at,updated_at,consent_ad_at,unsubscribed_at,utm_source,utm_campaign,utm_content,referrer,token,first_page_id').order('created_at',{ascending:false}).limit(2000),
+    SB.from('check_results').select('lead_id,score_flow,score_vessel,on_bp_med,answers,check_type,page_id,created_at').order('created_at',{ascending:false}).limit(5000),
+    SB.from('lead_events').select('lead_id,type,data,page_id,created_at').not('lead_id','is',null).in('type',['letter_view','view','click']).order('created_at',{ascending:false}).limit(10000),
+    SB.from('sms_outbox').select('lead_id,status,is_ad,scheduled_at,sent_at,body,step_id').not('lead_id','is',null).order('scheduled_at',{ascending:false}).limit(10000),
+    SB.from('consult_notes').select('id,lead_id,body,created_at,staff_id').order('created_at',{ascending:false}).limit(5000),
+    SB.from('pages').select('id,slug,kind,title')
+  ]).then(function(rs){
+    var bad=rs.filter(function(r){return r.error;}); if(bad.length){ $('tbody').innerHTML='<tr><td colspan="12" class="err">읽지 못했습니다: '+esc(bad[0].error.message)+'</td></tr>'; return; }
+    ST.pages={}; rs[5].data.forEach(function(p){ ST.pages[p.id]=p; });
+    var by={}; rs[0].data.forEach(function(l){ l.chk=null; l.ev=[]; l.sms=[]; l.notes=[]; by[l.id]=l; });
+    rs[1].data.forEach(function(c){ var l=by[c.lead_id]; if(l&&!l.chk) l.chk=c; });
+    rs[2].data.forEach(function(e){ var l=by[e.lead_id]; if(l) l.ev.push(e); });
+    rs[3].data.forEach(function(s){ var l=by[s.lead_id]; if(l) l.sms.push(s); });
+    rs[4].data.forEach(function(n){ var l=by[n.lead_id]; if(l) l.notes.push(n); });
+    ST.rows=rs[0].data; render(); });
+}
+function pageOf(e){ var p=ST.pages[e.page_id]; return p?p.kind:''; }
+function evCount(l){ var lv={},tv=0,tc=0;
+  l.ev.forEach(function(e){ if(e.type==='letter_view') lv[(e.data||{}).key]=1;
+    else if(pageOf(e)==='trial'){ if(e.type==='view') tv++; else if(e.type==='click') tc++; } });
+  return {letters:Object.keys(lv),tv:tv,tc:tc}; }
+
+/* ---------- 표 ---------- */
+function render(){
+  var q=$('q').value.trim().toLowerCase().replace(/-/g,''), fs=$('f-stage').value, fl=$('f-level').value, now=Date.now();
+  var rows=ST.rows.filter(function(l){
+    if(ST.view==='new' && !(now-new Date(l.created_at).getTime()<3*864e5 && !l.notes.length)) return false;
+    if(fs && l.stage!==fs) return false;
+    if(fl){ var c=l.chk; if(!c) return false; var w=Math.min(vis(c.score_flow),vis(c.score_vessel)); if(lvl(w)!==fl) return false; }
+    if(q){ var hay=((l.name||'')+' '+l.phone+' '+l.notes.map(function(n){return n.body;}).join(' ')).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+    return true; });
+  var all=ST.rows, d1=all.filter(function(l){return now-new Date(l.created_at).getTime()<864e5;}).length;
+  $('stat').innerHTML='<div>전체<b>'+all.length+'</b></div><div>오늘(24시간)<b>'+d1+'</b></div>'+
+    '<div>신규·메모 없음<b>'+all.filter(function(l){return now-new Date(l.created_at).getTime()<3*864e5&&!l.notes.length;}).length+'</b></div>'+
+    '<div>체험<b>'+all.filter(function(l){return l.stage==='trial';}).length+'</b></div><div>구매<b>'+all.filter(function(l){return l.stage==='bought';}).length+'</b></div>';
+  if(!rows.length){ $('tbody').innerHTML='<tr><td colspan="12" class="muted">'+(ST.rows.length?'맞는 손님이 없습니다':'아직 손님이 없습니다')+'</td></tr>'; return; }
+  $('tbody').innerHTML=rows.map(function(l){ var c=l.chk||{}, k=evCount(l), sent=l.sms.filter(function(s){return s.status==='sent';}).length,
+      wait=l.sms.filter(function(s){return s.status==='pending';}).length;
+    return '<tr class="clickable" data-id="'+l.id+'"><td class="mono">'+dt(l.created_at,1)+'</td><td><b>'+esc(l.name||'(이름 없음)')+'</b></td>'+
+      '<td class="mono">'+phone(l.phone)+'</td><td>'+pill(vis(c.score_flow))+'</td><td>'+pill(vis(c.score_vessel))+'</td>'+
+      '<td>'+(c.on_bp_med===true?'먹음':c.on_bp_med===false?'안 먹음':'-')+'</td>'+
+      '<td><span class="pill pill-idle">'+(STAGE[l.stage]||l.stage)+'</span></td>'+
+      '<td>'+(k.letters.length?k.letters.map(function(x){return LETTER[x]||x;}).join(' '):'<span class="muted">-</span>')+'</td>'+
+      '<td>'+(k.tv||k.tc?'봄 '+k.tv+(k.tc?' · <b style="color:var(--danger)">누름 '+k.tc+'</b>':''):'<span class="muted">-</span>')+'</td>'+
+      '<td>'+(sent||wait?'보냄 '+sent+(wait?' · 대기 '+wait:''):'<span class="muted">-</span>')+'</td>'+
+      '<td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+esc(l.notes[0]?l.notes[0].body:'')+'</td>'+
+      '<td>'+(l.unsubscribed_at?'<span class="pill pill-hot">거부</span>':l.consent_ad_at?'동의':'-')+'</td></tr>'; }).join('');
+}
+$('tbody').addEventListener('click',function(e){ var tr=e.target.closest('tr[data-id]'); if(tr) openLead(tr.getAttribute('data-id')); });
+['q','f-stage','f-level'].forEach(function(id){ $(id).addEventListener(id==='q'?'input':'change',render); });
+$('btn-reload').onclick=load;
+$('tabs').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return;
+  [].forEach.call($('tabs').children,function(x){x.classList.toggle('active',x===b);}); ST.view=b.getAttribute('data-v'); render(); });
+
+/* ---------- 상세 ---------- */
+function openLead(id){ var l=ST.rows.filter(function(r){return r.id===id;})[0]; if(!l) return; ST.cur=l;
+  var c=l.chk, an=(c&&c.answers)||{}, A=an.A||[], B=an.B||[], k=evCount(l);
+  $('p-title').textContent=(l.name||'(이름 없음)')+' 님'; $('p-sub').textContent=phone(l.phone)+' · '+dt(l.created_at,1)+' 들어옴';
+  $('p-stage').value=l.stage; $('p-memo').value=''; $('p-err').textContent='';
+  var src=[l.utm_source,l.utm_campaign,l.utm_content].filter(Boolean).join(' / ')||l.referrer||'-';
+  var top='<div class="box"><h3>혈관체크</h3>'+(c?
+      '<dl class="dl"><dt>혈류</dt><dd>'+pill(vis(c.score_flow))+'</dd><dt>혈관</dt><dd>'+pill(vis(c.score_vessel))+'</dd>'+
+      '<dt>혈압약</dt><dd>'+(c.on_bp_med===true?'먹음':c.on_bp_med===false?'안 먹음':'-')+'</dd><dt>나이대</dt><dd>'+esc(an.age_band||'-')+'</dd>'+
+      '<dt>증상</dt><dd>'+(A.map(function(v,i){return (v==='자주'||v==='가끔')&&A_N[i]?A_N[i]+'('+v+')':'';}).filter(Boolean).join(', ')||'없음')+'</dd>'+
+      '<dt>해당 사항</dt><dd>'+(B.map(function(v,i){return v==='예'&&B_N[i]?B_N[i]:'';}).filter(Boolean).join(', ')||'없음')+'</dd>'+
+      '<dt>체크한 때</dt><dd>'+dt(c.created_at,1)+'</dd></dl>':'<div class="muted">체크 기록 없음</div>')+'</div>'+
+    '<div class="box"><h3>손님 정보</h3><dl class="dl"><dt>들어온 곳</dt><dd>'+esc(src)+'</dd>'+
+      '<dt>광고 문자</dt><dd>'+(l.unsubscribed_at?'수신거부 '+dt(l.unsubscribed_at,1):l.consent_ad_at?'동의':'-')+'</dd>'+
+      '<dt>편지 읽음</dt><dd>'+(k.letters.map(function(x){return LETTER[x]||x;}).join(' ')||'-')+'</dd>'+
+      '<dt>체험 페이지</dt><dd>봄 '+k.tv+' · 신청 단추 누름 '+k.tc+'</dd>'+
+      '<dt>편지 주소</dt><dd class="mono" style="font-size:.78rem;">'+(l.token?'https://newhealth.kr/letters/d0/?t='+esc(l.token):'-')+'</dd></dl></div>';
+  $('p-top').innerHTML=top;
+  var ev=l.ev.slice().sort(function(a,b){return a.created_at<b.created_at?1:-1;});
+  $('p-rest').innerHTML='<div class="box"><h3>지나온 기록</h3><ul class="tl">'+(ev.length?ev.map(function(e){
+      var what=e.type==='letter_view'?'편지 '+(LETTER[(e.data||{}).key]||'')+' 읽음':(ST.pages[e.page_id]?ST.pages[e.page_id].title||ST.pages[e.page_id].slug:'페이지')+(e.type==='click'?' — 단추 누름':' — 봄');
+      return '<li><span class="t">'+dt(e.created_at,1)+'</span><span>'+esc(what)+'</span></li>'; }).join(''):'<li class="muted">기록 없음</li>')+'</ul></div>'+
+    '<div class="box"><h3>문자</h3><ul class="tl">'+(l.sms.length?l.sms.map(function(s){
+      var st={pending:'대기',sending:'보내는 중',sent:'보냄',failed:'실패',cancelled:'취소'}[s.status]||s.status;
+      return '<li><span class="t">'+dt(s.sent_at||s.scheduled_at,1)+'</span><span><b>'+st+'</b>'+(s.is_ad?' · 광고':'')+'<br><span class="muted">'+esc(s.body).slice(0,160)+'</span></span></li>'; }).join(''):'<li class="muted">보낸 문자 없음</li>')+'</ul></div>';
+  notes(); $('overlay').classList.add('show'); $('panel').classList.add('show'); }
+function notes(){ var l=ST.cur; $('p-notes').innerHTML=l.notes.length?'<ul class="tl">'+l.notes.map(function(n){
+  return '<li><span class="t">'+dt(n.created_at,1)+'</span><span style="white-space:pre-wrap;">'+esc(n.body)+'</span></li>'; }).join('')+'</ul>':'<div class="muted">메모 없음</div>'; }
+function closeP(){ $('overlay').classList.remove('show'); $('panel').classList.remove('show'); render(); }
+$('p-close').onclick=closeP; $('overlay').onclick=closeP;
+$('p-save').onclick=function(){ var l=ST.cur, body=$('p-memo').value.trim(), stg=$('p-stage').value, jobs=[];
+  if(stg!==l.stage) jobs.push(SB.from('leads').update({stage:stg,updated_at:new Date().toISOString()}).eq('id',l.id).then(function(r){ if(r.error) throw r.error; l.stage=stg; }));
+  if(body) jobs.push(SB.from('consult_notes').insert({lead_id:l.id,staff_id:ST.me.id,body:body}).select('id,lead_id,body,created_at,staff_id').single().then(function(r){ if(r.error) throw r.error; l.notes.unshift(r.data); }));
+  if(!jobs.length){ $('p-err').textContent='바뀐 것이 없습니다'; return; }
+  $('p-save').disabled=true; Promise.all(jobs).then(function(){ $('p-memo').value=''; $('p-err').textContent='저장했습니다'; notes(); })
+    .catch(function(e){ $('p-err').textContent='저장 못 함: '+(e.message||e); }).finally(function(){ $('p-save').disabled=false; }); };
+})();
+</script>
+</body>
+</html>
