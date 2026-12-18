@@ -301,7 +301,7 @@ var SB=supabase.createClient('https://azbhmzpdkvmzpbgelazb.supabase.co','sb_publ
 var A_N=['손발 차가움','손발 저림','다리 쥐','다리 부종','목·어깨 뻣뻣','오후 멍함','숨참·피로','단어 막힘'];
 var B_N=['50세 이상','혈압 높다는 말 들음','콜레스테롤 높다는 말 들음','혈당 높다는 말 들음','흡연','운동 부족','짜고 기름진 식사','수면 부족·스트레스','가족력(혈압·심장·뇌혈관)'];
 var STAGE={new:'새 손님',checked:'체크함',trial:'체험',bought:'구매',stopped:'중단'};
-var LETTER={d0:'D0',d1:'D1',d2:'D2','3go':'3고',d3:'D3',d4:'D4',d5:'D5',d6:'D6',d7:'D7',trial:'체험'};
+var LETTER={dd0:'DD0','care-d0':'결과편지',dd1:'DD1',dd2:'DD2',dd3:'DD3',dd4:'DD4',dd5:'DD5',dd6:'DD6',dd7:'DD7','hm-tvlast':'혈맥1','hm-ltr2':'혈맥2','hm-ltr3':'혈맥3','cheon-trial':'체험이어보기','hoechun-trial':'회춘체험',d0:'D0',d1:'D1',d2:'D2','3go':'3고',d3:'D3',d4:'D4',d5:'D5',d6:'D6',d7:'D7',trial:'체험'};
 var ST={rows:[],view:'customers',me:null,cur:null,pages:{}};
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

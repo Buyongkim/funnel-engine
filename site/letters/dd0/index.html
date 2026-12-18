@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>편지 일곱 통을 드리는 까닭</title><style>body{margin:0;background:#f4ede2}img{max-width:100%;height:auto}</style>
+<script>
+/* ===== funnel-engine 연결 (2026-12-18) — 팀 서버로는 아무것도 보내지 않는다 ===== */
+(function(){
+  var H='https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/', K='sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf', PG='dd0', TEL='010-9759-8289', ME='엔오건강연구소장 김부용';
+  var q=new URLSearchParams(location.search), DEMO=q.get('demo')==='1';
+  if(DEMO&&!q.get('t')){ q.set('t','demo000000'); try{ history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash); }catch(e){} }
+  var T=q.get('t'); if(!T||!/^[0-9a-f]{10}$/.test(T)) T=(DEMO?'demo000000':null);
+  window.FE={page:PG,t:T,demo:DEMO,sent:[]};
+  var of=window.fetch?window.fetch.bind(window):null;
+  function J(v){ return Promise.resolve(new Response(JSON.stringify(v),{status:200,headers:{'Content-Type':'application/json'}})); }
+  function call(fn,b){
+    if(DEMO||!of){ window.FE.sent.push({fn:fn,body:b}); return Promise.resolve(null); }
+    return of(H+fn,{method:'POST',keepalive:true,headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify(b)})
+      .then(function(r){ return r.status===204?null:r.json(); });
+  }
+  var A=['손발 차가움','손발 저림','다리 쥐','다리 부종','목·어깨 뻣뻣','오후 멍함','숨참·피로','단어 막힘'];
+  var B=['50세 이상','혈압 높다는 말 들음','콜레스테롤 높다는 말 들음','혈당 높다는 말 들음','흡연','운동 부족','짜고 기름진 식사','수면 부족·스트레스','가족력(혈압·심장·뇌혈관)'];
+  var DEMO_X={ok:true,name:'홍길동',score_flow:45,score_vessel:70,bp_med:true,
+    answers:{A:['가끔','없음','자주','없음','자주','없음','',''],B:['예','예','예','아니오','아니오','예','','','아니오']}};
+  var memo=null;
+  function letter(){ if(DEMO) return Promise.resolve(DEMO_X); if(!T) return Promise.resolve({ok:false});
+    return memo||(memo=call('fe_letter',{p_t:T,p_key:PG}).catch(function(){ return {ok:false}; })); }
+  function shape(x){   /* fe_letter 답 → 팀 page_result 모양 */
+    if(!x||!x.ok) return {ok:false};
+    var an=x.answers||{}, sym=[], cond=[];
+    (an.A||[]).forEach(function(v,i){ if((v==='자주'||v==='가끔')&&A[i]) sym.push({n:A[i],v:v}); });
+    (an.B||[]).forEach(function(v,i){ if(v==='예'&&B[i]) cond.push(B[i]); });
+    return {ok:true,name:x.name||'',lid:'',check:'완료',a:x.score_flow,b:x.score_vessel,type:x.type||'',
+      bpMed:x.bp_med===true?'예':x.bp_med===false?'아니오':'',bpMon:'',trial:'',sym:sym,cond:cond,page:'bloodcheck',tm:ME,tel:TEL};
+  }
+  function track(type,data){ if(T&&!DEMO) call('fe_track',{p_t:T,p_page:PG,p_type:type,p_data:data||{}}).catch(function(){}); }
+  window.FE.track=track;
+  if(of) window.fetch=function(u,o){
+    var s=(typeof u==='string')?u:(u&&u.url)||'';
+    if(s.indexOf('fe:')!==0) return of.apply(window,arguments);
+    if(s.indexOf('fe:rpc/')!==0) return J(null);   /* fe:fn/… = 팀 상담·전화 요청 창구 → 막음 */
+    var fn=s.slice(7), b={}; try{ b=JSON.parse((o&&o.body)||'{}'); }catch(e){}
+    if(fn==='page_result') return letter().then(function(x){ return J(shape(x)); });
+    if(fn==='page_name') return letter().then(function(x){ return J(x&&x.ok?x.name:null); });
+    if(fn==='ab_assign') return J('a');
+    if(fn==='log_page_event'){ var ev=String(b.p_event||'');
+      if(ev==='open') track('view',{}); else if(/^cta/.test(ev)) track('click',{ev:ev.slice(0,30)}); return J(null); }
+    return J(null);   /* page_tm·page_bank·momse_lookup·contact_to_customer·log_funnel_step 등: 이 사이트에 없음 → 빈 답 */
+  };
+  if(navigator.sendBeacon){ var sb=navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon=function(u){ if(String(u||'').indexOf('fe:')===0) return true; return sb.apply(navigator,arguments); }; }
+  track('view',{});
+  /* 체험 페이지로 가는 링크에 손님 코드·편지 이름을 붙인다(열람·신청 기록용) */
+  function link(){ Array.prototype.forEach.call(document.querySelectorAll('a[href^="/cheon-trial/"],a[href^="/hoechun-trial/"],a[href^="/letters/"]'),function(a){
+      if(a.getAttribute('data-fe')) return; a.setAttribute('data-fe','1');
+      var h=a.getAttribute('href'), i=h.indexOf('#'), hash=i>=0?h.slice(i):'', p=i>=0?h.slice(0,i):h;
+      var add=(/trial/.test(p)?'from='+encodeURIComponent(PG):'')+(T&&!DEMO?(/trial/.test(p)?'&':'')+'t='+T:'')+(DEMO?(/trial/.test(p)||T?'&':'')+'demo=1':'');
+      if(add) a.setAttribute('href',p+(p.indexOf('?')>=0?'&':'?')+add.replace(/^&/,'')+hash); }); }
+  document.addEventListener('DOMContentLoaded',link); window.addEventListener('load',link);
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a'); if(!a) return; var h=a.getAttribute('href')||'';
+    if(/add-to-cart/.test(h)){ track('click',{a:'buy'}); if(DEMO){ e.preventDefault(); alert('미리보기라 결제 화면으로 넘어가지 않습니다.'); } }
+    else if(/^tel:/.test(h)) track('click',{a:'tel'}); else if(/trial/.test(h)) track('click',{a:'trial'}); link(); },true);
+})();
+</script>
+</head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@500;700;900&display=swap">
+<div id="cr-app">
+<style>.gbtn span.fg{display:inline-block!important;font-size:inherit!important;font-weight:inherit!important;margin:0 0 0 4px;opacity:1}.fg{display:inline-block;margin-left:4px;line-height:1;transform-origin:50% 100%;animation:fgTap .9s ease-in-out infinite}@keyframes fgTap{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-10deg)}}
+
+#cr-app{--ink:#2f2a26;--sub:#6e655d;--m:#b5582f;--bad:#b3342f;--warn:#c9821a;--good:#2f7d4f;--paper:#fffdf8;--desk:#f4ede2;--line:#eadfce;
+  width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);padding:28px 14px 56px;box-sizing:border-box;background:var(--desk);
+  font-family:'Noto Serif KR','Noto Sans KR',serif;color:var(--ink);font-size:21px;line-height:2;word-break:keep-all}
+html,body{overflow-x:hidden}
+#cr-app *{box-sizing:border-box}
+
+#cr-app .paper{position:relative;max-width:640px;margin:0 auto;border-radius:4px;padding:34px 22px 40px 34px;
+  background:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.7),transparent 60%),linear-gradient(#fffcf4,#fdf7ea);
+  box-shadow:0 1px 2px rgba(80,60,40,.10),0 10px 26px rgba(80,60,40,.14)}
+#cr-app .paper:before{content:"";position:absolute;top:0;bottom:0;left:18px;width:5px;border-left:1px solid rgba(196,98,76,.35);border-right:1px solid rgba(196,98,76,.35);pointer-events:none}
+#cr-app .from{font-family:'Noto Sans KR',sans-serif;font-size:16px;color:var(--sub);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:10px;border-bottom:3px double #e3d5bf}
+#cr-app h1{font-size:30px;line-height:1.5;font-weight:900;color:var(--bad);margin:0 0 30px;letter-spacing:-.5px}
+#cr-app h1.lead{color:var(--ink)}
+#cr-app h1 .r{color:var(--bad)}
+#cr-app p{margin:0 0 26px}
+#cr-app .hi{font-weight:700}
+#cr-app mark.hl{background:linear-gradient(transparent 55%,#fbe58a 55%);color:inherit;font-weight:700;padding:0 2px}
+#cr-app h2{font-size:24px;line-height:1.5;font-weight:900;margin:46px 0 18px;padding-bottom:8px;border-bottom:2px solid var(--line);color:var(--ink)}
+#cr-app .q{margin:6px 0 26px;padding:6px 0 6px 18px;border-left:4px solid var(--m);font-weight:700;color:var(--m)}
+#cr-app .ask{font-weight:700}
+#cr-app .key{font-weight:900;color:var(--m);font-size:22px}
+
+#cr-app .myth{border:2px solid var(--line);border-radius:12px;background:#fff;padding:16px 16px 2px;margin:0 0 18px}
+#cr-app .myth .em{color:var(--bad);font-size:22px}
+#cr-app .myth .pic{margin:0 -12px 22px}
+#cr-app .myth .t{font-weight:900;color:var(--bad);margin:0 0 10px}
+#cr-app .mine{border-radius:12px;background:#fff8f1;border:2px solid var(--m);padding:16px 16px 2px;margin:0 0 26px}
+#cr-app .note{font-family:'Noto Sans KR',sans-serif;font-size:16px;color:var(--sub);line-height:1.7;margin:0 0 18px}
+#cr-app .offer{border:2px solid var(--m);border-radius:14px;padding:20px 18px;margin:8px 0 26px;background:#fff8f1}
+#cr-app .offer p{margin:0 0 14px}
+#cr-app .offer .pack{font-family:'Noto Sans KR',sans-serif;font-size:19px;line-height:1.8;font-weight:700}
+#cr-app .offer .few{font-family:'Noto Sans KR',sans-serif;font-size:17px;color:var(--sub);margin:0}
+#cr-app .em2{color:var(--m);font-size:22px}
+#cr-app .chk{margin:0 0 26px;padding:0;list-style:none}
+#cr-app .chk li{position:relative;padding-left:26px;margin:0 0 14px}
+#cr-app .chk li:before{content:"▸";position:absolute;left:0;color:var(--m);font-weight:900}
+#cr-app .honest{margin:0 0 30px;padding:0;list-style:none}
+#cr-app .honest li{position:relative;padding-left:30px;margin:0 0 12px}
+#cr-app .honest li:before{content:"✔";position:absolute;left:0;color:var(--good);font-weight:900}
+#cr-app .btn .fing{display:inline-block;font-size:38px;line-height:1;vertical-align:-6px;margin-right:6px;animation:crFing 1s ease-in-out infinite}
+@keyframes crFing{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+#cr-app .after-cta{text-align:center;margin:4px 0 14px}
+#cr-app .ap3{background:#fff;border:2px solid var(--bad);border-radius:16px;padding:18px 14px 6px;margin:0 0 18px;font-family:'Noto Sans KR',sans-serif}
+#cr-app .ap3-t{font-size:22px;font-weight:900;text-align:center;margin:0 0 14px}
+#cr-app .hbtn{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:900;font-size:20px;line-height:1.45;padding:16px 14px;border-radius:14px;background:var(--bad);color:#fff;margin:0 0 14px;border:2px solid var(--bad)}
+#cr-app .hbtn .no{flex:0 0 32px;height:32px;line-height:32px;text-align:center;border-radius:50%;background:#fff;color:var(--bad);font-size:17px}
+#cr-app .hbtn .tap{display:block;font-size:16px;font-weight:700;opacity:.9;margin-top:2px}
+#cr-app .hbtn.b2{background:#fff;color:var(--bad)}
+#cr-app .hbtn.b2 .no{background:var(--bad);color:#fff}
+#cr-app .askbox{background:#fff8f1;border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:0 0 20px;font-family:'Noto Sans KR',sans-serif}
+#cr-app .askbox .t{font-size:21px;font-weight:900;line-height:1.5;margin:0 0 10px}
+#cr-app .askbox .q2{font-size:18px;margin:0 0 16px}
+#cr-app .askbox .gbtn{display:block;text-align:center;text-decoration:none;background:#2f7d4f;color:#fff;border-radius:14px;padding:18px 12px;font-size:22px;font-weight:900;line-height:1.5}
+#cr-app .askbox .gbtn span{display:block;font-size:17px;font-weight:500}
+#cr-app .askbox .rbtn{display:block;text-align:center;text-decoration:none;background:#fff;color:var(--m);border:2px solid var(--m);border-radius:14px;padding:14px;font-size:20px;font-weight:900;margin:14px 0 8px}
+#cr-app .askbox .small{font-size:15px;color:var(--sub);text-align:center;margin:0}
+#cr-app .btn{display:block;width:100%;text-align:center;text-decoration:none;font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:23px;padding:20px 14px;border-radius:14px;background:var(--m);color:#fff;margin:6px 0 14px;box-shadow:0 3px 0 #8f4322}
+#cr-app .tel{font-family:'Noto Sans KR',sans-serif;font-size:18px;text-align:center;color:var(--sub);margin:0 0 30px;line-height:1.7}
+#cr-app .tel a{color:var(--m);font-weight:700}
+#cr-app .sign{text-align:right;font-family:'Nanum Pen Script',cursive;font-size:38px;line-height:1.4;margin:10px 0 34px;color:#3a332d}
+#cr-app .ps{border-top:1px dashed var(--line);padding-top:22px;font-size:20px}
+#cr-app .disc{font-family:'Noto Sans KR',sans-serif;font-size:15px;color:#857b72;line-height:1.75;margin:30px 0 0}
+#cr-app .pic{margin:4px 0 30px;padding:8px;background:#fff;border:1px solid #eadfce;border-radius:6px;box-shadow:0 2px 8px rgba(80,60,40,.10)}
+#cr-app .pic img{display:block;width:100%;height:auto;border-radius:3px}
+#cr-app .offer .pic{margin:0 0 16px}
+#cr-app .hide{display:none}
+@media (max-width:420px){#cr-app h1 br.w{display:none}#cr-app{font-size:20px}#cr-app h1{font-size:27px}#cr-app h2{font-size:22px}#cr-app .paper{padding:28px 16px 34px 28px}#cr-app .paper:before{left:13px}}
+#cr-app .star{border-radius:14px;background:#fff8f1;border:2px solid var(--m);padding:18px 18px 4px;margin:0 0 18px}
+#cr-app .star .t{font-weight:900;color:var(--m);font-size:22px;margin:0 0 10px}
+#cr-app .habits{margin:0 0 26px;padding:0;list-style:none;counter-reset:h}
+#cr-app .habits li{position:relative;padding:12px 12px 12px 48px;margin:0 0 10px;border:2px solid var(--line);border-radius:12px;background:#fff;counter-increment:h}
+#cr-app .habits li:before{content:counter(h);position:absolute;left:12px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--line);color:var(--ink);font-family:'Noto Sans KR',sans-serif;font-size:16px;font-weight:900;line-height:26px;text-align:center}
+#cr-app .habits li.on{border-color:var(--m);background:#fff8f1}
+#cr-app .habits li.on:before{content:"★";background:var(--m);color:#fff}
+#cr-app .habits .me{display:block;font-family:'Noto Sans KR',sans-serif;font-size:16px;font-weight:900;color:var(--m);line-height:1.6}
+#cr-app .three{margin:0 0 26px;padding:0;list-style:none}
+#cr-app .three li{margin:0 0 16px}
+#cr-app .three b.n{color:var(--m)}
+#cr-app .btn2{display:block;width:100%;text-align:center;text-decoration:none;font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:20px;padding:14px 12px;border-radius:12px;background:#fff;color:var(--m);border:2px solid var(--m);margin:4px 0 40px}
+#cr-app .toptel{font-family:'Noto Sans KR',sans-serif;font-size:18px;line-height:1.7;margin:-12px 0 30px;padding:10px 14px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+#cr-app .toptel a{color:var(--m);font-weight:900;text-decoration:none;white-space:nowrap}
+#cr-app .save b,#cr-app .save .nm{white-space:nowrap}
+@media (max-width:420px){#cr-app h1{font-size:23px;letter-spacing:-.8px}}
+#cr-app .save{border:2px dashed var(--m);border-radius:14px;background:#fff;padding:18px 18px 6px;margin:0 0 30px;font-family:'Noto Sans KR',sans-serif;font-size:19px;line-height:1.8}
+#cr-app .save .t{font-weight:900;font-size:21px;margin:0 0 10px}
+#cr-app .save .nm{font-weight:900;color:var(--m)}
+#cr-app .save .row{display:flex;gap:10px;margin:6px 0 14px}
+#cr-app .save .row a{flex:1;text-align:center;text-decoration:none;font-weight:900;font-size:19px;padding:14px 6px;border-radius:12px;background:var(--m);color:#fff}
+#cr-app .save .row a.s{background:#fff;color:var(--m);border:2px solid var(--m)}
+#cr-app .save .note{margin:0 0 12px}
+#cr-app .big{font-size:28px;line-height:1.6;font-weight:900;color:var(--m);text-align:center;margin:0 0 30px}
+@media (max-width:420px){#cr-app .big{font-size:25px}}
+</style>
+<div class="paper">
+
+  <div class="from"><span id="cr-from">엔오건강연구소장 김부용의 편지</span><span id="cr-date"></span></div>
+
+  <span id="cr-nm-h" style="display:none"></span><h1 class="lead">일곱 가지 질문,<br><span id="dd0-nm"></span>궁금하신가요?</h1>
+
+  <p class="hi"><span id="cr-nm"></span>엔오건강연구소장 김부용입니다.</p>
+  <p id="dd0-p1">혈관체크로 혈류와 혈관 점수를 보셨습니다.</p>
+  <div class="rs" id="dd0-rs" style="display:none">
+    <div class="rs-h"><span id="dd0-rs-nm"></span>혈관건강 체크 결과</div>
+    <div class="rs-row"><span class="rs-k">🩸 혈류 점수</span><span class="rs-v"><b id="dd0-a"></b>점 <em id="dd0-ag"></em></span></div>
+    <div class="rs-row"><span class="rs-k">🫀 혈관 점수</span><span class="rs-v"><b id="dd0-b"></b>점 <em id="dd0-bg"></em></span></div>
+    <div class="rs-note">점수는 높을수록 좋습니다 · 90점 이상 양호 · 60~89 주의 · 43~59 경계 · 42 이하 심각</div>
+  </div>
+  <p id="dd0-p2">그런데 점수를 보고 나면 질문하고 싶은 것이 생깁니다.</p>
+  <p><span id="dd0-q1">혈압약을 먹는데 왜 이런 점수가 나오는지,</span><br>혈압은 왜 날마다 다른지,<br>수치가 좋으면 혈관도 괜찮은 건지.</p>
+  <p>병원에서는 진료 시간이 짧아 속 시원히 질문하기 어렵습니다.<br>그래서 많은 분들이 가장 많이 물으시는 것 일곱 가지를 편지로 썼습니다.</p>
+  <p><b>읽고 싶은 것부터 눌러 보세요.</b></p>
+
+  <h2 id="letters" style="scroll-margin-top:16px"><span id="cr-nm-l"></span>드리는 편지 일곱 통</h2>
+  <script>(function(){if(location.hash!=="#letters")return;function go(){var e=document.getElementById("letters");if(e)e.scrollIntoView();}window.addEventListener("load",function(){go();setTimeout(go,400);});})();</script>
+  <ol class="ll">
+    <li><a href="/letters/dd1/" data-ll="dd1"><span class="n">1</span><span class="t">혈압약, 언제까지 먹어야 할까요?</span><span class="f" aria-hidden="true">👆</span></a></li>
+    <li><a href="/letters/dd2/" data-ll="dd2"><span class="n">2</span><span class="t">혈압, 왜 날마다 다르게 나올까요?</span><span class="f" aria-hidden="true">👆</span></a></li>
+    <li><a href="/letters/dd3/" data-ll="dd3"><span class="n">3</span><span class="t">인삼은 알아도, 단삼은 처음이시지요?</span><span class="f" aria-hidden="true">👆</span></a></li>
+    <li><a href="/letters/dd4/" data-ll="dd4"><span class="n">4</span><span class="t">혈압 수치가 좋으면 혈관도 괜찮은 걸까요?</span><span class="f" aria-hidden="true">👆</span></a></li>
+    <li><a href="/letters/dd5/" data-ll="dd5"><span class="n">5</span><span class="t">혈압은 재는데, 맥압도 확인하시나요?</span><span class="f" aria-hidden="true">👆</span></a></li>
+    <li><a href="/letters/dd6/" data-ll="dd6"><span class="n">6</span><span class="t">혈압만 걱정했는데, 콜레스테롤·혈당은 왜 따라올까요?</span><span class="f" aria-hidden="true">👆</span></a></li>
+    <li><a href="/letters/dd7/" data-ll="dd7"><span class="n">7</span><span class="t">단삼엔오, 믿고 먹어도 될까요?</span><span class="f" aria-hidden="true">👆</span></a></li>
+  </ol>
+  
+  <p class="bridge">편지 일곱 통을 다 읽으실 때까지 기다리지 않으셔도 됩니다. <span class="nm-b"></span>혈압을 올리는 혈류와 혈관, 두 가지를 한 번에 살리는 방법이 바로 아래 있습니다.</p>
+  <script>(function(){var n=0,t=setInterval(function(){var e=document.getElementById('cr-nm');var v=e&&e.textContent.replace(/[,\s]+$/,'');if(v){[].forEach.call(document.querySelectorAll('.nm-b'),function(s){s.textContent=v+' ';});clearInterval(t);}if(++n>40)clearInterval(t);},250);})();</script>
+  <h2>다른 것 말고 단삼엔오 체험부터 해 보세요</h2>
+  <p><b>드시고 30분 뒤, 위 혈압이 20~30까지 뚝 내려가는지</b><br>내 혈압계로 먼저 5일만 직접 확인해 보세요.</p>
+  <figure class="pic"><img decoding="async" src="https://enohealth.co.kr/wp-content/uploads/2026/12/hm-pch-bp-change-20y.png" alt="혈맥 세트 섭취 전·30분 후·80분 후 혈압계 화면" width="1400" height="1000" loading="lazy" style="background:#fff"></figure>
+
+  <h2>5일 동안 이렇게 확인해 보세요</h2>
+  <div class="offer">
+    <figure class="pic"><img decoding="async" src="https://enohealth.co.kr/wp-content/uploads/2026/12/%EC%83%9D%ED%99%9C%EA%B4%80%EB%A6%AC%EC%97%B0%EA%B5%AC%EC%86%8C-3.png" alt="혈맥 세트 — 엔오플렉스 20정과 천혈단 10포" width="1400" height="1000" loading="lazy"></figure>
+    <p>천혈단과 엔오플렉스를 5일 동안 아침·저녁으로 드시고, 드시기 전과 30분 뒤 혈압을 비교해 보십시오.</p>
+    <p>천혈단은 <b>액상</b>이라 드시자마자 혈관을 넓혀 주고, 엔오플렉스는 <b>몸속에서 천천히 풀리는 정제</b>로 만들어, 기존 산화질소보다 오래 유지되도록 설계했습니다.</p>
+    <p class="pack">혈맥 세트 5일분 — 천혈단 10포 + 엔오플렉스 20정<br>산화질소 검지지 4매<br>체험가 <b>23,000원</b> · 무료배송(제주도 및 도서산간 제외)</p>
+    <p>🎁 체험하시는 분께 드리는 선물: 신년맞이 <b>'2027 혈맥 달력'</b>(휴대폰으로 보는 달력), 장태순 박사 온라인 특강 무료 초대</p>
+  </div>
+  <div class="ap3"><p class="ap3-t">체험 신청하는 법</p><a class="hbtn cta" href="https://enohealth.co.kr/checkout/?add-to-cart=1046"><span class="no">1</span><span class="tx">카드·간편결제로<br>바로 신청하기 <span class="fg" aria-hidden="true">👆</span><span class="tap">누르시면 결제 화면으로 넘어갑니다</span></span></a><a class="hbtn b2" href="/cheon-trial/"><span class="no">2</span><span class="tx">체험 안내 자세히 보기 <span class="fg" aria-hidden="true">👆</span><span class="tap">눌러 주세요</span></span></a></div>
+  <div class="askbox"><p class="t">5일 동안 무엇을 받고, 어떻게 재 보는지 김부용에게 먼저 물어보시고 신청하셔도 됩니다</p><p class="q2">“5일 체험은 무엇이 오고, 혈압은 언제 재 보면 돼요?” 이렇게 물어보시면 됩니다.</p><a class="gbtn" href="tel:01097598289">📞 상담 먼저 해보기 <span class="fg" aria-hidden="true">👆</span><span>엔오건강연구소장 김부용</span><span>010-9759-8289</span></a></div>
+  <p class="after-cta">체험하시면서 궁금한 점이 있으시면 언제든 연락 주세요.</p>
+
+  <div class="sign" id="cr-sign">엔오건강연구소장 김부용 드림</div>
+
+  <div class="ps">
+    <p><b>추신.</b> 편지는 문자로 보내 드립니다. 원하지 않으시면 문자 아래 <b>무료수신거부</b> 번호로 언제든 멈추실 수 있습니다.</p>
+  </div>
+
+  <p class="disc">※ 천혈단은 일반식품이며, 엔오플렉스는 건강기능식품입니다.</p>
+</div>
+<script>
+(function(){
+  var app=document.getElementById('cr-app');
+  
+  function solo(){var el=app;while(el&&el.parentElement&&el!==document.body){var par=el.parentElement;Array.prototype.forEach.call(par.children,function(c){if(c!==el&&!/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(c.tagName))c.style.setProperty('display','none','important');});if(par!==document.body&&par!==document.documentElement){par.style.setProperty('padding-top','0','important');par.style.setProperty('margin-top','0','important');}el=par;}document.body.style.setProperty('background','#f4ede2','important');}
+  solo();window.addEventListener('load',solo);
+  function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function $(id){return document.getElementById(id);}
+  var d=new Date(); $('cr-date').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일';
+  var t=new URLSearchParams(location.search).get('t');
+  if(!t||!/^[A-Za-z0-9]{8,20}$/.test(t)) return;
+  var K='';
+  fetch('fe:rpc/page_result',{method:'POST',headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_t:t})}).then(function(r){return r.json();}).then(function(j){
+    if(!j||!j.ok) return;
+    if(j.lid){ var u='/cheon-trial/?lid='+encodeURIComponent(j.lid); [].forEach.call(app.querySelectorAll('a.cta'),function(a){ a.href=u; }); }
+    if(j.name){ var nm=esc(j.name)+' 님'; $('cr-nm-h').innerHTML=nm+',<br>'; $('cr-nm').innerHTML=nm+', '; }
+  }).catch(function(){});
+})();
+</script>
+<script>
+
+(function(){
+  var PG='dd0';
+  var t=new URLSearchParams(location.search).get('t'); if(!t||!/^[A-Za-z0-9]{8,20}$/.test(t)) return;
+  var U='fe:rpc/log_page_event', K='';
+  var sid='', ch='abcdefghijklmnopqrstuvwxyz0123456789'; for(var i=0;i<16;i++) sid+=ch.charAt(Math.floor(Math.random()*36));
+  var done={};
+  function log(ev,ex){ if(ev!=='dwell'){ if(done[ev]) return; done[ev]=1; }
+    try{ fetch(U,{method:'POST',keepalive:true,headers:{'apikey':K,'Content-Type':'application/json'},body:JSON.stringify({p_t:t,p_page:PG,p_event:ev,p_sid:sid,p_extra:ex||null})}).catch(function(){}); }catch(e){} }
+  log('open');
+  var app=document.getElementById('cr-app'); if(!app) return;
+  var H=app.querySelectorAll('h2'), M=[].slice.call(app.querySelectorAll('[data-ev]')), offer=app.querySelector('.offer');
+  if(offer&&!offer.getAttribute('data-ev')){ offer.setAttribute('data-ev','offer'); M.push(offer); }
+  var dw={}, vis=0, last=0;
+  function sec(){ 
+    var mid=innerHeight/2, n=0; for(var i=0;i<H.length;i++){ if(H[i].getBoundingClientRect().top<=mid) n=i+1; else break; } return 'h'+n; }
+  function tick(){
+    if(document.visibilityState!=='visible') return;
+    vis++; var s=sec(); dw[s]=(dw[s]||0)+1; log('sec:'+s);
+    M.forEach(function(el){ var r=el.getBoundingClientRect(), k=el.getAttribute('data-ev');
+      if(r.top<innerHeight*0.85&&r.bottom>innerHeight*0.15){ dw[k]=(dw[k]||0)+1; log('sec:'+k); } });
+    var a=app.getBoundingClientRect(), p=(innerHeight-a.top)/a.height;
+    if(p>=0.25) log('s25'); if(p>=0.5) log('s50'); if(p>=0.75) log('s75'); if(p>=0.97) log('end');
+    if(vis>=30) log('t30'); if(vis>=120) log('t120');
+    if(vis-last>=20){ last=vis; send(); }
+  }
+  function send(){ if(vis) log('dwell',{sec:dw,vh:innerHeight}); }
+  setInterval(tick,1000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') send(); });
+  addEventListener('pagehide',send);
+  app.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a'); if(!a) return;
+    if(a.id==='cr-cta'||/cheon-trial/.test(a.href)) log('cta_trial',{n:a.getAttribute('data-n')||''}); else if(/^tel:/.test(a.getAttribute('href')||'')) log('cta_tel'); },true);
+})();
+</script>
+
+<style>#cr-app h2{padding:12px 14px 12px 16px!important;border-left:6px solid #b3342f!important;border-radius:4px 10px 10px 4px!important;background:#f1e9de!important;color:#2b2b2b!important;text-align:left!important}</style>
+<style>
+#cr-app ol.ll{list-style:none;margin:8px 0 10px;padding:0}
+#cr-app ol.ll li{margin:0 0 12px;padding:0}
+#cr-app ol.ll a{display:flex;align-items:center;gap:12px;text-decoration:none;background:#fff;border:1.5px solid #d9c3b0;border-radius:14px;padding:16px 14px;color:#2b2b2b;font-weight:700;font-size:19px;line-height:1.45;box-shadow:0 2px 0 rgba(0,0,0,.04)}
+#cr-app ol.ll a:active{background:#f8efe6}
+#cr-app ol.ll .n{flex:0 0 34px;height:34px;border-radius:50%;background:#8f1d2c;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900}
+#cr-app ol.ll .t{flex:1;word-break:keep-all}
+#cr-app ol.ll .f{flex:0 0 auto;font-size:32px;line-height:1;filter:drop-shadow(1.5px 0 0 #000) drop-shadow(-1.5px 0 0 #000) drop-shadow(0 1.5px 0 #000) drop-shadow(0 -1.5px 0 #000)}   
+</style>
+<script>
+(function(){ function go(){ var t=new URLSearchParams(location.search).get('t'); var app=document.getElementById('cr-app'); if(!app) return;
+  [].forEach.call(app.querySelectorAll('ol.ll a'),function(a){ if(t&&/^[A-Za-z0-9]{8,20}$/.test(t)) a.href=a.href.split('?')[0]+'?t='+encodeURIComponent(t);
+    a.addEventListener('click',function(){ try{ if(window.clarity) clarity('event','dd0_'+a.getAttribute('data-ll')); }catch(_e){} }); });
+  var o=new MutationObserver(function(){ var s=document.getElementById('cr-nm'); var l=document.getElementById('cr-nm-l'); if(s&&l&&s.textContent&&!l.textContent){ l.textContent=s.textContent.replace(/,\s*$/,'')+'께 '; var d=document.getElementById('dd0-nm'); if(d&&!d.innerHTML) d.innerHTML=s.textContent.replace(/,\s*$/,'').replace(/[<>&]/g,'')+'도<br>'; } }); o.observe(app,{subtree:true,childList:true,characterData:true}); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); })();
+</script>
+
+<style>
+#cr-app .rs{background:#fbf6ef;border:1.5px solid #e2cdb8;border-radius:14px;padding:16px 16px 12px;margin:6px 0 22px}
+#cr-app .rs-h{font-weight:800;font-size:18px;color:#8f1d2c;margin:0 0 10px}
+#cr-app .rs-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px dashed #e2cdb8;font-size:19px}
+#cr-app .rs-k{font-weight:700;color:#3a2a22}
+#cr-app .rs-v b{font-size:26px;color:#2b2b2b}
+#cr-app .rs-v em{font-style:normal;font-weight:800;font-size:16px;padding:3px 9px;border-radius:999px;margin-left:6px;color:#fff;background:#8a8a8a}
+#cr-app .rs-v em.g1{background:#3f7a4a}#cr-app .rs-v em.g2{background:#b7791f}#cr-app .rs-v em.g3{background:#c2562b}#cr-app .rs-v em.g4{background:#8f1d2c}
+#cr-app .rs-note{font-size:14px;color:#7a6a5e;line-height:1.5;margin-top:8px;word-break:keep-all}
+</style>
+<script>
+(function(){ var t=new URLSearchParams(location.search).get('t'); if(!t||!/^[A-Za-z0-9]{8,20}$/.test(t)) return;
+  var K='';
+  function sh(v){ return Math.max(5,Math.min(100,100-Math.round(Number(v)))); }
+  function gr(s){ return s>=90?['양호','g1']:s>=60?['주의','g2']:s>=43?['경계','g3']:['심각','g4']; }
+  function put(id,v){ var s=sh(v), g=gr(s); document.getElementById(id).textContent=s; var e=document.getElementById(id+'g'); e.textContent=g[0]; e.className=g[1]; }
+  function ok(x){ return x!==null&&x!==undefined&&x!==''&&!isNaN(Number(x)); }
+  fetch('fe:rpc/page_result',{method:'POST',headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_t:t})}).then(function(r){return r.json();}).then(function(j){
+    if(j&&j.ok&&j.page==='hm-direct'&&!(ok(j.a)&&ok(j.b))){  var hp1=document.getElementById('dd0-p1'),hp2=document.getElementById('dd0-p2'),hq1=document.getElementById('dd0-q1'); if(hp1) hp1.textContent='혈맥 세트 5일 체험 안내를 읽어 보셨습니다.'; if(hp2) hp2.textContent='그런데 체험을 보고 나면 질문하고 싶은 것이 생깁니다.'; if(hq1) hq1.textContent='혈압약은 언제까지 먹어야 하는지,'; return; }
+    if(j&&j.ok&&j.page==='maekap'&&!(ok(j.a)&&ok(j.b))){  var p1=document.getElementById('dd0-p1'),p2=document.getElementById('dd0-p2'),q1=document.getElementById('dd0-q1'); if(p1) p1.textContent='맥압을 확인해 보셨습니다.'; if(p2) p2.textContent='그런데 맥압을 보고 나면 질문하고 싶은 것이 생깁니다.'; if(q1) q1.textContent='혈압약은 언제까지 먹어야 하는지,'; return; }
+    if(!j||!j.ok||!ok(j.a)||!ok(j.b)) return;
+    put('dd0-a',j.a); put('dd0-b',j.b);
+    if(j.name) document.getElementById('dd0-rs-nm').textContent=String(j.name)+' 님의 ';
+    document.getElementById('dd0-rs').style.display='';
+  }).catch(function(){}); })();
+</script>
+
+		</div>
+
+			</div>
+</article>
+</body></html>

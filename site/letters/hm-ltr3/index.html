@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>이미 드시는 건강식품이 있다면</title><style>body{margin:0;background:#fff}img{max-width:100%;height:auto}</style>
+<script>
+/* ===== funnel-engine 연결 (2026-12-18) — 팀 서버로는 아무것도 보내지 않는다 ===== */
+(function(){
+  var H='https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/', K='sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf', PG='hm-ltr3', TEL='010-9759-8289', ME='엔오건강연구소장 김부용';
+  var q=new URLSearchParams(location.search), DEMO=q.get('demo')==='1';
+  if(DEMO&&!q.get('t')){ q.set('t','demo000000'); try{ history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash); }catch(e){} }
+  var T=q.get('t'); if(!T||!/^[0-9a-f]{10}$/.test(T)) T=(DEMO?'demo000000':null);
+  window.FE={page:PG,t:T,demo:DEMO,sent:[]};
+  var of=window.fetch?window.fetch.bind(window):null;
+  function J(v){ return Promise.resolve(new Response(JSON.stringify(v),{status:200,headers:{'Content-Type':'application/json'}})); }
+  function call(fn,b){
+    if(DEMO||!of){ window.FE.sent.push({fn:fn,body:b}); return Promise.resolve(null); }
+    return of(H+fn,{method:'POST',keepalive:true,headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify(b)})
+      .then(function(r){ return r.status===204?null:r.json(); });
+  }
+  var A=['손발 차가움','손발 저림','다리 쥐','다리 부종','목·어깨 뻣뻣','오후 멍함','숨참·피로','단어 막힘'];
+  var B=['50세 이상','혈압 높다는 말 들음','콜레스테롤 높다는 말 들음','혈당 높다는 말 들음','흡연','운동 부족','짜고 기름진 식사','수면 부족·스트레스','가족력(혈압·심장·뇌혈관)'];
+  var DEMO_X={ok:true,name:'홍길동',score_flow:45,score_vessel:70,bp_med:true,
+    answers:{A:['가끔','없음','자주','없음','자주','없음','',''],B:['예','예','예','아니오','아니오','예','','','아니오']}};
+  var memo=null;
+  function letter(){ if(DEMO) return Promise.resolve(DEMO_X); if(!T) return Promise.resolve({ok:false});
+    return memo||(memo=call('fe_letter',{p_t:T,p_key:PG}).catch(function(){ return {ok:false}; })); }
+  function shape(x){   /* fe_letter 답 → 팀 page_result 모양 */
+    if(!x||!x.ok) return {ok:false};
+    var an=x.answers||{}, sym=[], cond=[];
+    (an.A||[]).forEach(function(v,i){ if((v==='자주'||v==='가끔')&&A[i]) sym.push({n:A[i],v:v}); });
+    (an.B||[]).forEach(function(v,i){ if(v==='예'&&B[i]) cond.push(B[i]); });
+    return {ok:true,name:x.name||'',lid:'',check:'완료',a:x.score_flow,b:x.score_vessel,type:x.type||'',
+      bpMed:x.bp_med===true?'예':x.bp_med===false?'아니오':'',bpMon:'',trial:'',sym:sym,cond:cond,page:'bloodcheck',tm:ME,tel:TEL};
+  }
+  function track(type,data){ if(T&&!DEMO) call('fe_track',{p_t:T,p_page:PG,p_type:type,p_data:data||{}}).catch(function(){}); }
+  window.FE.track=track;
+  if(of) window.fetch=function(u,o){
+    var s=(typeof u==='string')?u:(u&&u.url)||'';
+    if(s.indexOf('fe:')!==0) return of.apply(window,arguments);
+    if(s.indexOf('fe:rpc/')!==0) return J(null);   /* fe:fn/… = 팀 상담·전화 요청 창구 → 막음 */
+    var fn=s.slice(7), b={}; try{ b=JSON.parse((o&&o.body)||'{}'); }catch(e){}
+    if(fn==='page_result') return letter().then(function(x){ return J(shape(x)); });
+    if(fn==='page_name') return letter().then(function(x){ return J(x&&x.ok?x.name:null); });
+    if(fn==='ab_assign') return J('a');
+    if(fn==='log_page_event'){ var ev=String(b.p_event||'');
+      if(ev==='open') track('view',{}); else if(/^cta/.test(ev)) track('click',{ev:ev.slice(0,30)}); return J(null); }
+    return J(null);   /* page_tm·page_bank·momse_lookup·contact_to_customer·log_funnel_step 등: 이 사이트에 없음 → 빈 답 */
+  };
+  if(navigator.sendBeacon){ var sb=navigator.sendBeacon.bind(navigator);
+    navigator.sendBeacon=function(u){ if(String(u||'').indexOf('fe:')===0) return true; return sb.apply(navigator,arguments); }; }
+  track('view',{});
+  /* 체험 페이지로 가는 링크에 손님 코드·편지 이름을 붙인다(열람·신청 기록용) */
+  function link(){ Array.prototype.forEach.call(document.querySelectorAll('a[href^="/cheon-trial/"],a[href^="/hoechun-trial/"],a[href^="/letters/"]'),function(a){
+      if(a.getAttribute('data-fe')) return; a.setAttribute('data-fe','1');
+      var h=a.getAttribute('href'), i=h.indexOf('#'), hash=i>=0?h.slice(i):'', p=i>=0?h.slice(0,i):h;
+      var add=(/trial/.test(p)?'from='+encodeURIComponent(PG):'')+(T&&!DEMO?(/trial/.test(p)?'&':'')+'t='+T:'')+(DEMO?(/trial/.test(p)||T?'&':'')+'demo=1':'');
+      if(add) a.setAttribute('href',p+(p.indexOf('?')>=0?'&':'?')+add.replace(/^&/,'')+hash); }); }
+  document.addEventListener('DOMContentLoaded',link); window.addEventListener('load',link);
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a'); if(!a) return; var h=a.getAttribute('href')||'';
+    if(/add-to-cart/.test(h)){ track('click',{a:'buy'}); if(DEMO){ e.preventDefault(); alert('미리보기라 결제 화면으로 넘어가지 않습니다.'); } }
+    else if(/^tel:/.test(h)) track('click',{a:'tel'}); else if(/trial/.test(h)) track('click',{a:'trial'}); link(); },true);
+})();
+</script>
+</head><body>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+.site-header,.main-navigation,#site-navigation,#mobile-header,.mobile-header-navigation,.top-bar,.entry-header,.page-header{display:none!important}
+.site-footer,.footer-widgets,#footer-widgets,.site-info,.generate-back-to-top,footer.site-footer{display:none!important}
+.site-content{padding-top:0!important}
+.inside-article,.separate-containers .inside-article,.one-container .site-content{padding:0!important;background:transparent!important}
+.separate-containers .site-main{margin-top:0!important}
+body{background:#fff!important;overflow-x:hidden}
+.site,.site-content,.content-area,.site-main,.inside-article,.entry-content,.grid-container,.container{max-width:100%!important}
+</style>
+<div id="ct-app">
+<script>(function(){try{var t=0,i=setInterval(function(){if(window.clarity){clarity("set","trial_ver","ltr3_v2");clearInterval(i);}if(++t>20)clearInterval(i);},500);}catch(e){}})();</script>
+
+<style>html.hc-embed,html.hc-embed body{margin:0!important;padding:0!important;background:transparent!important;overflow:hidden!important}
+html.hc-embed #hc-float,html.hc-embed #wpadminbar{display:none!important}</style>
+
+  
+  
+  <style>
+
+body #ct-app{--m:#8f1d2c;--m2:#7a1624;--gold:#b8434d;--cream:#f7ebea;--line:#ead3d2;--wine:#8f1d2c;--ink:#1d1517}
+#ct-app > .hc-hero{max-width:none!important;margin-left:-16px!important;margin-right:-16px!important;background:#8f1d2c;color:#fff;padding:34px 0 0;overflow:hidden}
+#ct-app .hc-in{max-width:560px;margin:0 auto;padding:0 24px}
+#ct-app .hc-hi{display:block;font-size:18px;font-weight:700;color:#f6c9c4;margin:0 0 4px}
+#ct-app .hc-open{font-size:18px;line-height:1.7;color:#fff;font-weight:500;margin:0 0 22px}
+html:not(.hc-mk) #ct-app .hc-k-mk,html.hc-mk #ct-app .hc-k-ck{display:none}
+#ct-app .hc-cs2{margin:18px 0 6px}
+#ct-app .hc-hero h1{font-family:'Noto Serif KR',serif;font-weight:900;font-size:clamp(30px,8.4vw,40px);line-height:1.3;letter-spacing:-.02em;color:#fff;margin:0 0 18px;text-align:left}
+#ct-app .hc-two{font-size:19px;line-height:1.6;font-weight:700;color:#fff;margin:0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.28)}
+#ct-app .hc-fig{position:relative;height:170px;margin-top:22px}
+#ct-app .hc-fig svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ct-app .hc-wall{transform-origin:200px 90px;animation:hcBreath 3.2s ease-in-out infinite}
+#ct-app .hc-cells{animation:hcFlow 4s linear infinite}
+@keyframes hcBreath{0%,100%{transform:scaleY(.9)}50%{transform:scaleY(1.08)}}
+@keyframes hcFlow{from{transform:translateX(-80px)}to{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){#ct-app .hc-wall,#ct-app .hc-cells{animation:none}}
+#ct-app .hc{padding:8px 4px 0;font-size:19px;line-height:1.78;color:var(--ink)}
+#ct-app .hc section{padding:34px 0 6px;border-top:1px solid var(--line)}
+#ct-app .hc section:first-child{border-top:0}
+#ct-app .hc h2{font-family:'Noto Serif KR',serif;font-weight:900;font-size:26px;line-height:1.38;letter-spacing:-.02em;color:var(--ink);margin:0 0 16px;text-align:left}
+#ct-app .hc p{margin:0 0 16px}
+#ct-app .hc b{color:var(--ink)}
+#ct-app .hc .key{font-family:'Noto Serif KR',serif;font-weight:800;font-size:22px;line-height:1.55;color:#8f1d2c;margin:22px 0 18px}
+#ct-app .hc .note{font-size:16px;color:#6e5e60}
+#ct-app .hc-rings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;background:#f7ebea;border-radius:14px;padding:18px 12px 14px;margin:6px 0 20px}
+#ct-app .hc-rings figure{margin:0;text-align:center}
+#ct-app .hc-rings svg{width:100%;max-width:150px;height:auto;display:block;margin:0 auto}
+#ct-app .hc-rings figcaption{font-size:16px;line-height:1.45;font-weight:700;color:var(--ink);margin-top:6px}
+#ct-app .hc-rings figcaption span{display:block;font-weight:400;color:#6e5e60;font-size:15px}
+#ct-app .hc .pic{margin:4px 0 18px}
+#ct-app .hc .pic img{width:100%;height:auto;border-radius:12px;display:block}
+#ct-app .hc dl{margin:4px 0 18px}
+#ct-app .hc dt{font-weight:900;color:#8f1d2c;font-size:19px;margin-top:12px}
+#ct-app .hc dd{margin:2px 0 0}
+#ct-app .hc-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 20px}
+#ct-app .hc-times div{background:#f7ebea;border-radius:12px;padding:14px 6px;text-align:center;font-size:15px;line-height:1.4;color:#6e5e60}
+#ct-app .hc-times b{display:block;font-family:'Noto Serif KR',serif;font-size:22px;color:#8f1d2c;white-space:nowrap}
+#ct-app .hc-cs{background:#f7ebea;border-radius:14px;padding:20px 16px 18px;margin:4px 0 28px}
+#ct-app .hc-cs-t{font-family:'Noto Serif KR',serif;font-weight:800;font-size:20px;line-height:1.5;color:#1d1517;margin:0 0 12px}
+#ct-app .hc-cs .ct-btn{margin-top:0;box-shadow:none;border-radius:12px;font-size:20px}
+#ct-app .hc-cs-btn{background:#fff!important;color:#8f1d2c!important;border:2px solid #8f1d2c!important}
+#ct-app .hc-cs input{display:block;width:100%;font-size:18px;padding:13px;border:2px solid #ead3d2;border-radius:10px;margin:0 0 8px;font-family:inherit;background:#fff}
+#ct-app .hc-cs .err{color:#b3261e;font-weight:700;font-size:16px;margin:10px 0 0}
+#hc-float{position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.96);border-top:1px solid #ead3d2;transition:transform .25s}
+#hc-float.off,body:has(.hc-pkon) #hc-float{transform:translateY(110%)}
+#hc-float a{display:block;max-width:528px;margin:0 auto;background:#8f1d2c;color:#fff;text-align:center;text-decoration:none;font-family:'Noto Sans KR',sans-serif;font-weight:900;font-size:20px;padding:15px;border-radius:12px}
+#ct-app{padding-bottom:110px!important}
+#ct-app .hc .ct-btn.main{background:#8f1d2c;color:#fff;box-shadow:none;border-radius:12px;font-size:20px}
+#ct-app .hc-strip{font-size:17px;margin:14px 0 0;opacity:.92}
+#ct-app .hc-back{display:none;margin:16px 0 0}
+#ct-app button.hc-go{border:0;cursor:pointer;font-family:inherit}
+#ct-app a.hc-go,#ct-app button.hc-go{display:inline-block;background:#8f1d2c;color:#fff!important;text-decoration:none;font-weight:700;font-size:19px;padding:14px 22px;border-radius:12px}
+#ct-app .hc-hero a.hc-go{background:#fff;color:#8f1d2c!important}
+html:not(.hc-mk) #ct-app .hc-hero .hc-two,html:not(.hc-mk) #ct-app .hc-hero .hc-strip,html:not(.hc-mk) #ct-app .hc-hero .hc-back{display:none!important} 
+#ct-app .hc .fx-cap{font-size:17px;font-weight:700;color:#8f1d2c;margin:-8px 0 18px;text-align:center}
+#ct-app .hc-cta{margin:18px 0 6px}#ct-app .hc-cta .p{font-size:18px;line-height:1.6;margin:0 0 12px}#ct-app .hc-cta .p b{font-size:22px}#ct-app .hc-cta a,#ct-app .hc-cta button{display:block;width:100%;box-sizing:border-box;text-align:center;font-family:inherit;font-weight:900;font-size:20px;padding:15px;border-radius:12px;margin:0 0 10px;cursor:pointer;text-decoration:none}#ct-app .hc-hero .hc-cta a{background:#fff;color:#8f1d2c!important;border:0}#ct-app .hc-hero .hc-cta button{background:transparent;color:#fff;border:2px solid #fff}#ct-app .hc .hc-cta{background:#f7ebea;border-radius:14px;padding:18px 16px 8px}#ct-app .hc .hc-cta a{background:#8f1d2c;color:#fff!important;border:0}#ct-app .hc .hc-cta button{background:#fff;color:#8f1d2c;border:2px solid #8f1d2c}#ct-app .hc-cta .dc{display:none;font-size:17px;margin:-2px 0 12px}html.hc-dc #ct-app .hc-cta .dc{display:block} #ct-app .hc-dd{display:none} html.hc-dc #ct-app .hc-dd{display:inline} html.hc-dc #ct-app .hc-nd{display:none} #ct-app .hc-cta + #hc-consult .hc-cs{margin-top:12px;text-align:left} #ct-app .hc-dd2{display:none} html #ct-app .hc-dd2{display:block;text-align:center;margin:4px 0 8px;font-size:17px} html #ct-app .hc-cs-b2{font-size:16px;margin:0 0 6px;opacity:.85} html #ct-app .hc-cta button.hc-csb{background:#8f1d2c;color:#fff;border:0} html #ct-app .hc-hero .hc-cta button.hc-csb{background:#5e0f1a;color:#fff;border:2px solid #fff} #ct-app .hc-hand,#hc-float .hc-hand{display:inline-block;font-size:1.7em;line-height:1;vertical-align:middle;margin-left:4px;transform-origin:50% 100%;animation:hcTap .9s ease-in-out infinite} @keyframes hcTap{0%,60%,100%{transform:translate(0,0) scale(1)}30%{transform:translate(2px,8px) scale(.85)}} #ct-app .hc-hero #hc-consult{color:#2b2b2b} #ct-app .hc-hero #hc-consult .hc-cs-t{color:#2b2b2b}
+  </style>
+
+  
+  <section class="hc-hero dt-hero">
+    <div class="hc-in">
+      <div class="dt-from"><span>엔오건강연구소장 김부용의 편지</span><span id="dt-date"></span></div>
+      <span id="ct-hi" class="hc-hi" style="display:none"></span>
+      <p class="hc-open" id="ct-open" style="display:none"></p>
+      <h1 class="ck-h1"><span class="dt-nm"></span>다른 건강식품 때문에 체험을 망설이신다면<br>이 편지를 읽고 정하셔도 늦지 않습니다</h1>
+      <p class="dt-q ck-sub">단삼엔오가 다른 건강식품과 무엇이 다른지,<br>이 편지에 담았습니다.</p>
+    </div>
+  </section>
+
+  <div class="hc">
+    <section>
+      <p>체험을 망설이시는 분을 보면, 부산 해운대에 사시는 68세 김○○ 여사님이 생각납니다.</p>
+      <figure class="pic"><img decoding="async" src="https://enohealth.co.kr/wp-content/uploads/2026/12/ltr3-alone.jpg" alt="건강식품 병을 앞에 두고 생각에 잠긴 여사님" width="1024" height="768" loading="lazy"><figcaption style="font-size:15px;line-height:1.6;color:#8a7f74;margin-top:8px;text-align:center">개인정보 보호를 위해 실명은 밝히지 않았습니다.<br>사진은 이해를 돕기 위해 AI로 만든 이미지입니다.</figcaption></figure>
+      <p>여사님은 혼자 사십니다.<br>돌봐 줄 사람이 없으니, 무엇보다 내 건강이 가장 큰 걱정이셨습니다.<br>"내가 아프면 큰일 나요."</p>
+      <p>자식이 있는 어르신들도 마음은 같습니다.<br>"내가 아프면 누가 날 돌봐 주랴."<br>이 걱정을 하지 않는 분은 드뭅니다.<br>그래서 어르신들은 좋다는 건강식품을 이것저것 드십니다.</p>
+      <p>여사님도 그러셨습니다.<br>혈압이 올라 약을 드시고, 운동도 하시고, 좋다는 건강식품도 다 드셨습니다.<br>매일 바다를 보며 마음도 다스리셨습니다.</p>
+      <p>그런데도 혈압이 생각만큼 잡히지 않았습니다.</p>
+      <p>그래도 체험은 한참을 망설이셨습니다.<br>"먹는 게 이미 있어서요."<br>"이것저것 먹어 봤는데, 별 효과가 없더라고요."</p>
+    </section>
+
+    <section>
+      <h2>먹은 것이 몸에 닿기까지</h2>
+      <p>건강식품은 먹는다고 끝이 아닙니다. 먹은 것이 몸에 닿으려면 세 단계를 거쳐야 합니다.</p>
+      <p><b>첫째, 흡수입니다.</b><br>먹은 것이 장에서 몸 안으로 들어와야 합니다.<br>아무리 좋은 성분도 들어오지 못하면, 그대로 몸 밖으로 나갑니다.</p>
+      <p><b>둘째, 혈류입니다.</b><br>몸 안에 들어온 성분은 피를 타고 온몸으로 갑니다.<br>피가 손끝, 발끝까지 돌지 않으면 그곳에는 닿지 않습니다.</p>
+      <p><b>셋째, 혈관입니다.</b><br>피를 보내는 것은 혈관입니다.<br>건강한 혈관은 스스로 산화질소를 만들어 넓어지며 피를 보냅니다.<br>혈관이 굳으면 이 일을 잘 하지 못하고, 피도 제대로 돌지 못합니다.</p>
+      <p class="key">셋 중 하나만 막혀도, 좋은 성분은 중간에서 멈춥니다.</p>
+    </section>
+
+    <section>
+      <h2>그래서 혈관 점수를 먼저 봅니다</h2>
+      <p><span class="ltr3-sc" style="display:none"><span class="ltr3-nm"></span>혈관 점수는 <b><span class="ltr3-v"></span>점, '<span class="ltr3-lv"></span>' 단계</b>였습니다.<br>이 점수가 바로 셋째 단계, 혈관의 상태입니다.</span><span class="ltr3-ns">세 단계 가운데 먼저 보아야 할 것은 셋째 단계, 혈관입니다.</span></p>
+      <p>혈관이 굳어 있으면, 흡수가 잘 되는 것을 드셔도 몸 구석구석까지 닿기 어렵습니다.</p>
+    </section>
+
+    <section>
+      <h2>세 단계를 하나에 담은 단삼엔오</h2>
+      <p>단삼은 분자가 커서, 그냥 드시면 흡수가 제대로 되지 않습니다.<br>분자한의학 연구소는 단삼을 발효해 성분을 잘게 나누었습니다. 그래서 몸에 잘 들어옵니다.</p>
+      <p>발효하는 과정에서 산화질소가 생깁니다. 산화질소는 혈관을 넓혀 피가 잘 돌게 합니다.<br>그리고 단삼에는 혈관 벽이 상하지 않도록 지키는 항산화 성분이 있습니다.</p>
+      <p><b>흡수, 혈류, 혈관. 단삼엔오 하나에 세 단계가 함께 들어 있습니다.</b></p>
+      <p>천혈단은 원액이라 드시자마자 몸에 들어오고,<br>엔오플렉스는 서방형 정제라 몸속에서 천천히 풀려 오래 작용합니다.</p>
+    </section>
+
+    <section>
+      <h2>5일이 끝나기도 전에<br>걸려 온 전화</h2>
+      <p>여사님은 "그럼 한번 해 볼까요" 하시며, 큰 기대 없이 체험을 시작하셨습니다.</p>
+      <p>그런데 5일이 다 끝나기도 전에 전화가 왔습니다.<br><b>"아니, 30분 만에 혈압이 이렇게 내려가는 건 처음이에요.</b><br><b>어떤 건강식품을 먹어도 이런 건 못 느꼈거든요."</b></p>
+      <figure class="pic"><img decoding="async" src="https://enohealth.co.kr/wp-content/uploads/2026/12/ltr3-phone.jpg" alt="혈압계 옆에서 웃으며 전화하는 여사님" width="1024" height="765" loading="lazy"></figure>
+      <p>여사님은 그 자리에서 혈맥 세트를 직접 주문하셨습니다.</p>
+      <p>30분 만에 혈압이 내려가는 것은 산화질소가 하는 일입니다.<br>그런데 산화질소 제품은 많습니다. 대부분 채소에서 얻은 산화질소라, 혈관을 잠깐 넓히고 끝납니다.</p>
+      <p class="key">단삼엔오는 단삼을 발효해 잘게 나눈 것입니다.<br>그래서 산화질소와 함께, 혈관을 돌보는 단삼 성분이 몸에 들어옵니다.</p>
+      <p>엔오플렉스는 서방형 정제라, 그 힘이 몸속에서 오래 이어집니다.<br>저희가 직접 재 보았을 때, 드시고 30분 뒤 위 혈압이 20~30 내려갔습니다.<br>믿으실 필요는 없습니다. 내 혈압계가 보여 줍니다.</p>
+    </section>
+
+    <section id="ck-s4">
+      <h2>다른 것 말고 단삼엔오 체험부터 해 보세요</h2>
+      <p><b>드시고 30분 뒤, 위 혈압이 20~30까지 뚝 내려가는지</b><br>내 혈압계로 먼저 5일만 직접 확인해 보세요.</p>
+      <figure class="pic"><img decoding="async" src="https://enohealth.co.kr/wp-content/uploads/2026/12/hm-pch-bp-change-20y.png" alt="혈맥 세트 섭취 전·30분 후·80분 후 혈압계 화면" width="1400" height="1000" loading="lazy" style="background:#fff"></figure>
+    </section>
+  </div>
+  <script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.hc-go");if(!a)return;e.preventDefault();var t=document.getElementById("ct-deal");if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-12,behavior:"smooth"});try{if(window.clarity)clarity("event","trial_"+a.getAttribute("data-a"));}catch(_e){}});</script>
+  <div id="hc-float" class="off"><a href="#ct-apply" data-a="hcfloat">특별 체험하기 <span class="hc-hand" aria-hidden="true">👆</span></a></div>
+  <script>
+  (function(){try{var f=document.getElementById('hc-float');document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-a="hcfloat"]');if(!a)return;e.preventDefault();var t=document.getElementById('ct-apply');if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'});try{if(window.clarity)clarity('event','trial_float');}catch(_e){}});
+  var go=function(){var up=function(){var b=document.getElementById('ck-s4'),t=document.getElementById('ct-apply'),h=window.innerHeight||700;var past=!!b&&b.getBoundingClientRect().top<0;var ap=false;if(t){var r=t.getBoundingClientRect();ap=r.top<h&&r.bottom>0;}f.classList.toggle('off',!past||ap);};window.addEventListener('scroll',up,{passive:true});window.addEventListener('resize',up);up();setTimeout(up,800);};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(x){}})();</script>
+
+  
+  <section class="ct-sec" style="padding-top:0" id="ct-deal">
+    <h2>5일 동안 이렇게 확인해 보세요</h2>
+    <div class="lt-offer">
+      <figure class="lt-pic"><img decoding="async" src="https://enohealth.co.kr/wp-content/uploads/2026/12/%EC%83%9D%ED%99%9C%EA%B4%80%EB%A6%AC%EC%97%B0%EA%B5%AC%EC%86%8C-3.png" alt="혈맥 세트 — 엔오플렉스 20정과 천혈단 10포" width="1400" height="1000" loading="lazy"></figure>
+      <p>천혈단과 엔오플렉스를 5일 동안 아침·저녁으로 드시고, 드시기 전과 30분 뒤 혈압을 비교해 보십시오.</p>
+      <p>천혈단은 <b>액상</b>이라 드시자마자 혈관을 넓혀 주고, 엔오플렉스는 <b>몸속에서 천천히 풀리는 정제</b>로 만들어, 기존 산화질소보다 오래 유지되도록 설계했습니다.</p>
+      <p class="lt-pack">혈맥 세트 5일분 — 천혈단 10포 + 엔오플렉스 20정<br>산화질소 검지지 4매<br>체험가 <b>23,000원</b> · 무료배송(제주도 및 도서산간 제외)</p>
+      <p>🎁 체험하시는 분께 드리는 선물: 신년맞이 <b>'2027 혈맥 달력'</b>(휴대폰으로 보는 달력), 장태순 박사 온라인 특강 무료 초대</p>
+    </div>
+  </section>
+
+  
+  <section class="ct-sec apply" id="ct-apply">
+    <div id="ct-form"></div>
+    <div id="hc-consult"></div>
+    <p class="lt-after">체험하시면서 궁금한 점이 있으시면 언제든 연락 주세요.</p>
+  </section>
+  <div class="dt-sign">엔오건강연구소장 김부용 드림</div>
+  <p class="ct-legal ck-legal">※ 천혈단은 일반식품이며, 엔오플렉스는 건강기능식품입니다.</p>
+
+
+</div>
+
+<style>
+#ct-app{--m:#c8643b;--m2:#b5582f;--gold:#e0875c;--cream:#fdf3ec;--line:#f0d9cb;--ink:#2b2b2b;--sub:#6b6b6b;--wine:#8c2f2a;
+  width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);padding:0 16px 40px;font-family:'Noto Sans KR',sans-serif;color:var(--ink);font-size:18px;line-height:1.7;word-break:keep-all;box-sizing:border-box;background:#fff}
+#ct-app *{box-sizing:border-box}
+#ct-app > *{max-width:560px;margin-left:auto!important;margin-right:auto!important}
+#ct-app p{margin:0 0 12px}
+#ct-app h1,#ct-app h2,#ct-app h3{margin:0}
+#ct-app .ct-hero{background:var(--m);color:#fff;border-radius:0 0 22px 22px;padding:34px 22px 26px;text-align:center}
+#ct-app .ct-hero .tag{display:inline-block;background:rgba(255,255,255,.16);border-radius:30px;padding:5px 14px;font-size:14px;margin-bottom:16px}
+#ct-app .ct-hero h1{font-family:'Noto Serif KR',serif;font-weight:900;font-size:32px;line-height:1.38;color:#fff;margin-bottom:14px}
+#ct-app .ct-hero h1 #ct-hi{display:block;font-family:'Noto Sans KR',sans-serif;font-size:19px;font-weight:700;color:#ffe2c9;margin-bottom:6px}
+#ct-app .ct-hero .sub{color:#fbe6d8;font-size:17px}
+#ct-app .ct-price{background:#fff;color:var(--ink);border-radius:16px;padding:16px 18px;margin:20px 0 4px}
+#ct-app .ct-price .row{display:flex;justify-content:center;gap:8px;font-size:17px;color:var(--sub)}
+#ct-app .ct-price .row b{color:var(--m2)}
+#ct-app .ct-price .won{font-size:44px;font-weight:900;color:var(--m2);line-height:1.2}
+#ct-app .ct-price .won small{font-size:22px;margin-left:2px}
+#ct-app .ct-btn{display:block;width:100%;background:#fff;color:var(--m2);font-size:21px;font-weight:900;padding:18px;border-radius:14px;margin-top:16px;text-align:center;text-decoration:none;border:0;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+#ct-app .apply .ct-btn,#ct-app .ct-btn.main{background:var(--m);color:#fff}
+#ct-app .ct-btn[disabled]{opacity:.5;cursor:not-allowed}
+#ct-app .ct-hero .mini{font-size:14px;color:#fbe6d8;margin:12px 0 0}
+#ct-app .ct-sec{padding:34px 4px 6px}
+#ct-app .ct-sec.cream{background:var(--cream);border-radius:20px;padding:30px 18px 22px;margin-top:30px}
+#ct-app .ct-h2{font-family:'Noto Serif KR',serif;font-weight:900;font-size:26px;line-height:1.4;text-align:center;margin-bottom:20px}
+#ct-app .ct-eyebrow{text-align:center;color:var(--m);font-weight:700;font-size:14px;letter-spacing:.12em;margin-bottom:8px}
+#ct-app .ct-gift{border:2px solid var(--gold);border-radius:16px;padding:20px 18px;margin-bottom:12px;text-align:center;background:#fff}
+#ct-app .ct-gift .no{display:inline-block;background:var(--m);color:#fff;font-size:13px;font-weight:700;border-radius:20px;padding:2px 12px;margin-bottom:8px}
+#ct-app .ct-gift h3{font-size:22px;font-weight:900;line-height:1.4;color:var(--m2);margin-bottom:8px}
+#ct-app .ct-gift p{font-size:16px;color:var(--sub);margin:0}
+#ct-app .ct-gift .val{margin-top:10px;font-size:16px}
+#ct-app .ct-gift .val s{color:#999}
+#ct-app .ct-gift .val b{color:var(--wine);margin-left:6px}
+#ct-app .ct-vs{display:flex;align-items:stretch;gap:8px;margin-bottom:22px}
+#ct-app .ct-vs .c{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center}
+#ct-app .ct-vs .c.us{border:2px solid var(--m)}
+#ct-app .ct-vs .l{font-size:13px;color:var(--sub);font-weight:700}
+#ct-app .ct-vs .us .l{color:var(--m)}
+#ct-app .ct-vs .b{font-family:'Noto Serif KR',serif;font-weight:900;font-size:19px}
+#ct-app .ct-vs .us .b{color:var(--m2)}
+#ct-app .ct-vs .mid{display:flex;align-items:center;font-weight:900;color:var(--gold)}
+#ct-app .ct-point{display:flex;gap:12px;margin-bottom:16px}
+#ct-app .ct-point .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--m);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:2px}
+#ct-app .ct-point h3{font-size:20px;font-weight:900;margin-bottom:6px}
+#ct-app .ct-point p{font-size:16.5px;color:#444}
+#ct-app .ct-fig{margin:0 0 18px}
+#ct-app .ct-fig img{width:100%;height:auto;display:block;border-radius:14px}
+#ct-app .ct-fig figcaption{text-align:center;font-size:13px;color:var(--sub);margin-top:6px}
+#ct-app .ct-stat{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+#ct-app .ct-stat b{font-size:24px;color:var(--wine);white-space:nowrap}
+#ct-app .ct-stat span{font-size:14.5px;color:var(--sub);line-height:1.5}
+#ct-app .ct-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
+#ct-app .ct-badges span{background:#fff;border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:13.5px}
+#ct-app .ct-how{display:flex;gap:8px}
+#ct-app .ct-how div{flex:1;background:var(--cream);border-radius:14px;padding:14px 4px;text-align:center;font-weight:700;font-size:17px}
+#ct-app .ct-how span{display:block;font-size:28px}
+#ct-app .ct-tip{margin-top:14px!important;font-size:16px;color:#444}
+#ct-app .ct-warn{background:#fff7e6;border:1px solid #f0d49b;border-radius:10px;padding:12px 14px;font-size:15.5px}
+#ct-app .ct-steps{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:18px;text-align:center;font-size:15px;font-weight:700}
+#ct-app .ct-steps div{flex:1;background:var(--cream);border-radius:12px;padding:10px 4px;line-height:1.35}
+#ct-app .ct-steps b{display:block;color:var(--m);font-size:18px}
+#ct-app .ct-steps small{font-weight:500;color:var(--sub);font-size:12.5px}
+#ct-app .ct-steps i{color:var(--gold);font-style:normal}
+#ct-app .ct-who{background:var(--cream);border-radius:14px;padding:16px;text-align:center;font-size:18px}
+#ct-app .ct-who b{color:var(--m2)}
+#ct-app .ct-input{display:block;width:100%;font-size:19px;padding:14px;border:2px solid var(--line);border-radius:10px;margin-top:10px;font-family:inherit}
+#ct-app .ct-check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-size:15.5px}
+#ct-app .ct-check input{width:22px;height:22px;margin-top:3px;flex-shrink:0;accent-color:var(--m)}
+#ct-app .ct-check .more{background:none;border:0;color:var(--sub);text-decoration:underline;font-size:14px;cursor:pointer;padding:0 0 0 4px}
+#ct-app .ct-terms{display:none;background:#f6f3ee;border-radius:8px;padding:10px 12px;font-size:14px;color:#555;margin:0 0 6px 32px;line-height:1.6}
+#ct-app .ct-terms.open{display:block}
+#ct-app .ct-err{color:#b3342f;font-size:15px;margin-top:10px}
+#ct-app .ct-done{text-align:center;background:var(--cream);border-radius:18px;padding:28px 18px}
+#ct-app .ct-done .ok{font-size:46px}
+#ct-app .ct-done h3{font-size:23px;font-weight:900;margin:6px 0 12px;line-height:1.4}
+#ct-app .ct-done p{font-size:17px}
+#ct-app .ct-legal{font-size:12.5px;color:#888;line-height:1.7;margin-top:30px;padding:14px;background:#f7f7f7;border-radius:10px}
+#ct-app .ct-h2 .hl{color:var(--m2)}
+#ct-app .ct-h3{font-size:21px;font-weight:900;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+#ct-app .ct-h3 span{background:var(--m);color:#fff;font-size:14px;border-radius:8px;padding:2px 8px}
+#ct-app .ct-h3.c{justify-content:center;margin-top:24px}
+#ct-app .ct-p{font-size:17px;color:#333}
+#ct-app .ct-pull{background:#fff7f1;border-left:5px solid var(--gold);border-radius:0 12px 12px 0;padding:14px 16px;font-size:16.5px;margin:6px 0 4px}
+#ct-app .ct-duo{display:flex;flex-direction:column;gap:10px;margin:6px 0 14px}
+#ct-app .ct-duo .d{background:#fff;border:1px solid var(--line);border-left:5px solid var(--m);border-radius:12px;padding:14px 16px}
+#ct-app .ct-duo .d.a{border-left-color:#2d5a5a}
+#ct-app .ct-duo h4{margin:0 0 4px;font-size:18px;font-weight:900}
+#ct-app .ct-duo h4 small{font-size:13px;color:var(--sub);font-weight:500;margin-left:4px}
+#ct-app .ct-duo p{margin:0;font-size:15.5px;color:var(--sub)}
+#ct-app .ct-flow{background:var(--m);color:#fff;border-radius:14px;padding:16px;text-align:center;font-size:17px;line-height:1.8}
+#ct-app .ct-flow span{background:rgba(255,255,255,.18);border-radius:6px;padding:1px 8px;font-weight:700;margin-right:4px}
+#ct-app .ct-flow b{color:#ffe2c9}
+#ct-app .ct-cmp{display:flex;gap:8px;margin:8px 0 14px}
+#ct-app .ct-cmp .c{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 12px}
+#ct-app .ct-cmp .c.us{border:2px solid var(--m)}
+#ct-app .ct-cmp .l{font-size:13px;font-weight:700;color:var(--sub)}
+#ct-app .ct-cmp .us .l{color:var(--m)}
+#ct-app .ct-cmp h4{margin:4px 0 6px;font-size:17px;font-weight:900;line-height:1.35}
+#ct-app .ct-cmp .us h4{color:var(--m2)}
+#ct-app .ct-cmp p{margin:0;font-size:14.5px;color:#444}
+#ct-app .ct-checks{list-style:none;padding:0;margin:0 0 14px}
+#ct-app .ct-checks li{position:relative;padding-left:26px;margin-bottom:8px;font-size:16px}
+#ct-app .ct-checks li:before{content:'✔';position:absolute;left:0;color:var(--m)}
+#ct-app .ct-feat{display:flex;gap:12px;background:var(--cream);border-radius:14px;padding:16px;margin-bottom:10px}
+#ct-app .ct-feat .n{flex:0 0 32px;height:32px;border-radius:50%;background:var(--m);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+#ct-app .ct-feat h4{margin:2px 0 4px;font-size:18px;font-weight:900}
+#ct-app .ct-feat p{margin:0;font-size:15.5px;color:#444}
+#ct-app .ct-product{background:#fff;border:2px solid var(--m);border-radius:16px;padding:16px 18px}
+#ct-app .ct-product .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15.5px}
+#ct-app .ct-product .row span{color:var(--sub);flex-shrink:0}
+#ct-app .ct-product .row b{text-align:right}
+#ct-app .ct-product .won{text-align:center;font-size:40px;font-weight:900;color:var(--m2);margin-top:8px}
+#ct-app .ct-product .won small{font-size:20px}
+#ct-app .ct-p.c{text-align:center}
+#ct-app .ct-proof{border:2px solid var(--m);border-radius:16px;padding:18px 16px;margin-top:14px;background:#fff}
+#ct-app .ct-proof .hd{font-size:20px;font-weight:900;color:var(--m2);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+#ct-app .ct-proof .hd span{background:var(--m);color:#fff;font-size:13px;border-radius:20px;padding:2px 10px}
+#ct-app .ct-proof .lead{font-size:16.5px;margin-bottom:12px}
+#ct-app .ct-proof .steps{display:flex;align-items:center;gap:4px;text-align:center;font-size:14.5px;line-height:1.35}
+#ct-app .ct-proof .steps div{flex:1;background:var(--cream);border-radius:10px;padding:10px 2px}
+#ct-app .ct-proof .steps b{display:block;color:var(--m);font-size:17px}
+#ct-app .ct-proof .steps i{color:var(--gold);font-style:normal}
+#ct-app .ct-proof .sm{font-size:14.5px;color:var(--sub);margin:10px 0 0}
+#ct-app > .ct-prodimg{margin:18px auto 0!important}
+#ct-app .ct-prodimg img{width:100%;height:auto;display:block;border-radius:16px}
+#ct-app .ct-hbox{background:var(--m);color:#fff;border-radius:14px;padding:16px;text-align:center;font-size:17px;line-height:1.7;margin:4px 0 8px}
+#ct-app .ct-hbox b{color:#ffe2c9}
+#ct-app .ct-note{font-size:13px;color:var(--sub)}
+#ct-app .ct-banner{background:linear-gradient(135deg,#3a2a25,#6b3a2c);color:#f3e6dc;border-radius:14px;padding:18px 16px;text-align:center;font-size:16.5px;line-height:1.7;margin:14px 0}
+#ct-app .ct-banner.dark{background:linear-gradient(135deg,#1f2d33,#2d4a52);color:#bfe3f0;font-style:italic}
+#ct-app .ct-banner b{color:#fff}
+#ct-app .ct-lab{list-style:none;padding:0;margin:6px 0}
+#ct-app .ct-lab li{position:relative;padding:9px 0 9px 28px;border-bottom:1px dashed var(--line);font-size:16.5px}
+#ct-app .ct-lab li:before{content:'✔';position:absolute;left:2px;color:var(--m)}
+#ct-app .ct-lab li .s{font-size:14.5px;color:var(--sub)}
+#ct-app .ct-dr{text-align:center;margin:18px 0 12px}
+#ct-app .ct-dr img{width:170px;height:170px;object-fit:cover;border-radius:50%;border:4px solid var(--cream);display:block;margin:0 auto 10px}
+#ct-app .ct-dr h3{font-size:20px;font-weight:900}
+#ct-app .ct-dr .sub{font-size:14.5px;color:var(--sub)}
+#ct-app .ct-fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ct-app .ct-fgrid div{background:var(--cream);border-radius:12px;padding:12px}
+#ct-app .ct-fgrid h4{margin:0 0 4px;font-size:15.5px;font-weight:900;color:var(--m2);line-height:1.35}
+#ct-app .ct-fgrid p{margin:0;font-size:13.5px;color:#555;line-height:1.5}
+#ct-app .ct-who small{font-size:14px;color:var(--sub)}
+#ct-app .ct-addr{display:flex;gap:8px;align-items:center}
+#ct-app .ct-addr .ct-input{flex:1;background:#faf8f5}
+#ct-app .ct-find{flex:0 0 auto;margin-top:10px;background:#3a2a25;color:#fff;border:0;border-radius:10px;padding:16px 16px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+#ct-app .ct-bank{background:#fff;border:2px solid var(--m);border-radius:14px;padding:14px 16px;margin:14px 0;text-align:left}
+#ct-app .ct-bank .r{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:16px}
+#ct-app .ct-bank .r span{color:var(--sub)}
+#ct-app .ct-copy{display:block;width:100%;margin-top:12px;background:var(--m);color:#fff;border:0;border-radius:10px;padding:13px;font-size:17px;font-weight:700;font-family:inherit;cursor:pointer}
+#ct-app .ct-price .was{font-size:16px;color:var(--sub);margin-top:8px;line-height:1.5}
+#ct-app .ct-price .was s{color:#999}
+#ct-app .ct-price .ship{font-size:16px;font-weight:700;color:var(--m2)}
+#ct-app .ct-hero .mini b{color:#fff}
+#ct-app .ct-art{padding:30px 4px 0}
+#ct-app .ct-art .ct-h2{margin:34px 0 18px}
+#ct-app .ct-art h3{font-size:22px;font-weight:900;line-height:1.45;margin:26px 0 12px;color:var(--wine)}
+#ct-app .ct-art p{font-size:19px;line-height:1.85;margin:0 0 16px}
+#ct-app .ct-art .pic{margin:0 0 16px}#ct-app .ct-art .pic img{display:block;width:100%;height:auto;border-radius:12px}
+#ct-app .ct-art .pic figcaption{font-size:14px;color:var(--sub);text-align:center;margin-top:6px}
+#ct-app .ct-art .q1{font-weight:800;font-size:21px;color:var(--ink)}
+#ct-app .ct-art .li{margin:0 0 16px;padding-left:24px;font-size:18px;line-height:1.75}#ct-app .ct-art .li li{margin:0 0 10px}#ct-app .ct-art .li small{font-size:15px;color:#777}
+#ct-app .ct-art .key{font-size:21px;font-weight:800;line-height:1.6;text-align:center;color:var(--wine);margin:20px 0}
+#ct-app .ct-art .cal{background:#fff6ec;border:2px solid #e8b98f;border-radius:16px;padding:16px;margin:18px 0}
+#ct-app .ct-art .cal .t{font-size:18px;color:#8a3a20;margin:0 0 2px;font-weight:700}
+#ct-app .ct-art .cal .n{font-size:26px;font-weight:800;color:var(--wine);margin:0 0 10px}
+#ct-app .ct-art .cal p{font-size:18px}
+#ct-app .deal{background:#fff;border:2px solid var(--wine);border-radius:16px;padding:16px;margin:22px 0 4px;text-align:center}
+#ct-app .deal .t{font-size:22px;font-weight:800;line-height:1.45;margin:0 0 4px}
+#ct-app .deal .kit{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:17px;line-height:1.5;text-align:left}
+#ct-app .deal .kit,#ct-app .deal .kit tr{border:0!important;background:transparent!important}
+#ct-app .deal .kit td{padding:8px 0;border:0!important;border-bottom:1px dashed #d9c7b8!important;vertical-align:top;background:transparent!important}
+#ct-app .deal .kit td.w{padding-left:8px;text-align:right;white-space:nowrap}
+#ct-app .deal .price{font-size:22px;font-weight:800;margin:18px 0 6px;line-height:1.5}#ct-app .deal .price s{color:#999;font-weight:400}#ct-app .deal .price b{color:var(--wine);font-size:28px}
+#ct-app .deal .limit{font-size:18px;margin:10px 0 0}
+#ct-app .deal.top{color:var(--ink);margin:20px 0 4px;border-color:#fff}
+#ct-app .deal.chk{text-align:left;padding:6px 14px 16px}#ct-app .deal.chk .ct-art{padding:0}#ct-app .deal.chk .chk-h{margin:14px 0 12px;font-size:24px;text-align:center}#ct-app .deal.chk .calcap{text-align:center}
+#ct-app .deal .kit td.ph{text-align:center;padding:12px 0}
+#ct-app .calrow{display:flex;gap:10px;justify-content:center;align-items:flex-start}
+#ct-app .calrow figure{flex:1;margin:0;max-width:48%}
+#ct-app .calrow figcaption{font-size:14px;color:var(--ink);font-weight:700;margin-top:6px;line-height:1.4}
+#ct-app .calph{width:100%;margin:0 auto;border:6px solid #2b2b2b;border-radius:22px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.18);background:#2b2b2b}
+#ct-app .calph img{display:block;width:100%;height:auto}
+#ct-app .calcap{font-size:15px;color:var(--sub);margin:8px 0 0!important}
+#ct-app .ct-sec.apply{padding-top:14px}
+#ct-app #ct-effect{margin-top:34px}
+#ct-app #ct-effect .ct-p.c{text-align:center;font-size:20px;line-height:1.6;color:var(--wine)}
+#ct-app .ct-more{margin-top:30px;border-top:1px solid var(--line);padding-top:10px}
+#ct-app .ct-more summary{cursor:pointer;list-style:none;text-align:center;font-size:18px;font-weight:700;color:var(--sub);padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+#ct-app .ct-more summary::-webkit-details-marker{display:none}
+#ct-app .ct-more[open] summary{margin-bottom:6px}
+#ct-app .ct-ap3{border:2px solid var(--m);border-radius:14px;background:#fff;padding:18px 14px 8px;margin:6px 0 18px}
+#ct-app .ct-ap3-t{font-weight:900;font-size:22px;text-align:center;margin:0 0 14px;color:var(--ink)}
+#ct-app .ct-hbtn{display:block;width:100%;box-sizing:border-box;text-align:left;text-decoration:none;font-weight:900;font-size:20px;line-height:1.45;padding:16px 14px;border-radius:14px;background:var(--m);color:#fff;margin:6px 0 14px;box-shadow:0 3px 0 #8f4322}
+#ct-app .ct-hbtn .no{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:#fff;color:var(--m);font-size:17px;margin-right:10px;vertical-align:middle}
+#ct-app .ct-hbtn.b2{background:#fff;color:var(--m);border:2px solid var(--m);box-shadow:none}
+#ct-app .ct-hbtn.b2 .no{background:var(--m);color:#fff}
+#ct-app .ct-hbtn .tap{display:block;font-size:16px;font-weight:700;opacity:.85;margin:2px 0 0 40px}
+#ct-app .ct-small{font-size:14.5px;color:var(--sub);text-align:left}
+@media (max-width:600px){#ct-app > .ct-hero{margin-left:-16px!important;margin-right:-16px!important;max-width:none}}
+@media (max-width:380px){#ct-app .ct-hero h1{font-size:28px}#ct-app .ct-price .won{font-size:38px}}
+</style>
+
+
+
+
+<style>
+.enoz-on{cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.enoz-wrap{position:relative;display:block}
+.enoz-badge{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:rgba(47,42,38,.72);color:#fff;font-size:17px;line-height:34px;text-align:center;pointer-events:none}
+.enoz-hint{margin:8px 0 0;font-size:15px;line-height:1.5;color:#8a8077;text-align:center}
+.enoz-ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:rgba(18,15,13,.94);display:none;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.enoz-ov.enoz-open{display:block}
+.enoz-ov img{position:absolute;left:50%;top:50%;max-width:none;width:auto;height:auto;transform-origin:0 0;will-change:transform;border-radius:4px;background:#fff}
+.enoz-x{position:absolute;right:12px;top:12px;z-index:2;min-width:84px;height:48px;padding:0 16px;border:0;border-radius:24px;background:#fff;color:#2f2a26;font-size:18px;font-weight:700;line-height:48px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.enoz-tip{position:absolute;left:0;right:0;bottom:18px;z-index:2;margin:0;padding:0 16px;font-size:15px;line-height:1.5;color:#e8e1d9;text-align:center;pointer-events:none}
+</style>
+<script>
+(function(){
+  if(window.ENOZ_ON) return; window.ENOZ_ON=1;
+  var KEY='4YSH4YWi4YSC4YWl4YSL4YWt4Ya84YSB4YWm4YSF4YWu3', ov=null, im=null, z={s:1,x:0,y:0,base:1};
+  function decorate(){
+    var a=document.querySelectorAll('img[src*="'+KEY+'"]');
+    for(var i=0;i<a.length;i++){ var g=a[i]; if(g.getAttribute('data-enoz')) continue; g.setAttribute('data-enoz','1');
+      g.classList.add('enoz-on'); g.setAttribute('role','button'); g.setAttribute('tabindex','0'); g.setAttribute('aria-label',(g.alt||'판정표')+' 크게 보기');
+      var w=document.createElement('span'); w.className='enoz-wrap'; g.parentNode.insertBefore(w,g); w.appendChild(g);
+      var b=document.createElement('span'); b.className='enoz-badge'; b.setAttribute('aria-hidden','true'); b.textContent='🔍'; w.appendChild(b);
+      var fig=w.closest&&w.closest('figure'); var h=document.createElement('p'); h.className='enoz-hint'; h.textContent='그림을 누르면 크게 보입니다';
+      if(fig) fig.appendChild(h); else w.parentNode.insertBefore(h,w.nextSibling);
+    }
+  }
+  function apply(){ im.style.transform='translate('+z.x+'px,'+z.y+'px) scale('+z.s+')'; }
+  function fit(){
+    var W=innerWidth, H=innerHeight, nw=im.naturalWidth||1080, nh=im.naturalHeight||640;
+    z.base=Math.min((W-16)/nw,(H-140)/nh); im.style.width=nw+'px'; im.style.height=nh+'px'; im.style.left='0'; im.style.top='0';
+    z.s=z.base; z.x=(W-nw*z.s)/2; z.y=(H-nh*z.s)/2; apply();
+  }
+  function clamp(){
+    var W=innerWidth, H=innerHeight, w=im.naturalWidth*z.s||1080*z.s, h=im.naturalHeight*z.s||640*z.s;
+    if(z.s<z.base){ z.s=z.base; w=(im.naturalWidth||1080)*z.s; h=(im.naturalHeight||640)*z.s; }
+    z.x = w<=W ? (W-w)/2 : Math.min(0,Math.max(W-w,z.x));
+    z.y = h<=H ? (H-h)/2 : Math.min(0,Math.max(H-h,z.y));
+  }
+  function zoomAt(ns,cx,cy){ ns=Math.max(z.base,Math.min(z.base*5,ns)); z.x=cx-(cx-z.x)*ns/z.s; z.y=cy-(cy-z.y)*ns/z.s; z.s=ns; clamp(); apply(); }
+  function build(){
+    ov=document.createElement('div'); ov.className='enoz-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','판정표 크게 보기');
+    ov.innerHTML='<button type="button" class="enoz-x" aria-label="닫기">✕ 닫기</button><img alt=""><p class="enoz-tip">두 손가락으로 벌리면 더 커집니다</p>';
+    document.body.appendChild(ov); im=ov.querySelector('img');
+    ov.querySelector('.enoz-x').addEventListener('click',function(e){ e.stopPropagation(); close(); });
+    var pts={}, start=null, moved=false, lastTap=0, closeTap=false;
+    ov.addEventListener('click',function(e){ if(closeTap){ closeTap=false; e.preventDefault(); close(); } });
+    function list(){ var r=[]; for(var k in pts) r.push(pts[k]); return r; }
+    ov.addEventListener('pointerdown',function(e){ if(e.target.closest&&e.target.closest('.enoz-x')) return; pts[e.pointerId]={x:e.clientX,y:e.clientY}; try{ov.setPointerCapture(e.pointerId);}catch(_){}
+      var p=list(); moved=false;
+      if(p.length===1) start={x:e.clientX,y:e.clientY,zx:z.x,zy:z.y,onImg:e.target===im};
+      if(p.length===2) start={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,s:z.s,onImg:true};
+    });
+    ov.addEventListener('pointermove',function(e){ if(!pts[e.pointerId]||!start) return; pts[e.pointerId]={x:e.clientX,y:e.clientY}; var p=list();
+      if(p.length>=2&&start.d){ moved=true; var d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y); zoomAt(start.s*d/start.d,(p[0].x+p[1].x)/2,(p[0].y+p[1].y)/2); }
+      else if(p.length===1&&start.zx!=null){ var dx=e.clientX-start.x, dy=e.clientY-start.y; if(Math.abs(dx)+Math.abs(dy)>8) moved=true; if(z.s>z.base){ z.x=start.zx+dx; z.y=start.zy+dy; clamp(); apply(); } }
+    });
+    function up(e){ if(!pts[e.pointerId]) return; delete pts[e.pointerId]; var p=list();
+      if(p.length===1){ start={x:p[0].x,y:p[0].y,zx:z.x,zy:z.y,onImg:true}; moved=true; return; }
+      if(p.length) return;
+      var wasTap=!moved&&start&&start.zx!=null, onImg=start&&start.onImg; start=null; if(!wasTap) return;
+      if(!onImg){ closeTap=true; return; }
+      var now=Date.now(); if(now-lastTap<320){ lastTap=0; if(z.s>z.base*1.05) fit(); else zoomAt(z.base*2.5,e.clientX,e.clientY); } else lastTap=now;
+    }
+    ov.addEventListener('pointerup',up); ov.addEventListener('pointercancel',function(e){ delete pts[e.pointerId]; start=null; });
+    ov.addEventListener('wheel',function(e){ e.preventDefault(); zoomAt(z.s*(e.deltaY<0?1.15:1/1.15),e.clientX,e.clientY); },{passive:false});
+    addEventListener('resize',function(){ if(ov.classList.contains('enoz-open')) fit(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&ov.classList.contains('enoz-open')) close(); });
+  }
+  var prevOv='', opener=null;
+  function open(g){
+    if(!ov) build(); opener=g; im.alt=g.alt||''; prevOv=document.documentElement.style.overflow; document.documentElement.style.overflow='hidden';
+    ov.classList.add('enoz-open'); var go=function(){ fit(); }; im.onload=go; im.src=g.currentSrc||g.src; if(im.complete) go();
+    try{ ov.querySelector('.enoz-x').focus({preventScroll:true}); }catch(_){}
+    try{ if(window.gtag) gtag('event','chart_zoom'); if(window.clarity) clarity('event','chart_zoom'); }catch(_){}
+  }
+  function close(){ if(!ov) return; ov.classList.remove('enoz-open'); document.documentElement.style.overflow=prevOv; try{ opener&&opener.focus({preventScroll:true}); }catch(_){} }
+  document.addEventListener('click',function(e){ var g=e.target.closest&&e.target.closest('img[data-enoz]'); if(!g) return; e.preventDefault(); open(g); });
+  document.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.getAttribute&&e.target.getAttribute('data-enoz')){ e.preventDefault(); open(e.target); } });
+  decorate(); if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',decorate);
+})();
+</script>
+
+
+<style>#ct-app h2{padding:12px 14px 12px 16px!important;border-left:6px solid #b3342f!important;border-radius:4px 10px 10px 4px!important;background:#f1e9de!important;color:#2b2b2b!important;text-align:left!important}</style>
+
+
+<style>
+#ct-app > .hc-hero.dt-hero{background:#fbf7f1!important;color:#2b2b2b!important}
+#ct-app .dt-hero .dt-q,#ct-app .dt-hero .dt-p{color:#2b2b2b!important}
+#ct-app .dt-hero .hc-in{text-align:left}
+#ct-app .dt-q{font-size:23px;line-height:1.6;font-weight:700;margin:6px 0 16px}
+#ct-app .dt-p{font-size:19px;line-height:1.85;margin:0 0 16px}
+#ct-app .dt-hero h1{color:#8f1d2c!important;font-size:29px;line-height:1.35;margin:30px 0 16px;text-align:left}
+#ct-app .dt-box{background:#fff;border:2px solid #8f1d2c;border-radius:16px;padding:22px 18px;margin:24px 0;text-align:center}
+#ct-app .dt-box img{display:block;width:100%;height:auto;border-radius:10px;margin:12px 0}
+#ct-app .dt-box .dt-bt{font-size:22px;font-weight:800;margin:0 0 4px;color:#2b2b2b!important;line-height:1.45}
+#ct-app .dt-box .dt-bs{font-size:17px;margin:0 0 4px;color:#444!important}
+#ct-app .dt-pr{font-size:30px;font-weight:800;color:#8f1d2c;margin:6px 0 0}
+#ct-app .dt-btn{display:block;background:#8f1d2c;color:#fff!important;text-decoration:none;border-radius:12px;padding:17px 12px;margin:14px 0 0;font-size:21px;font-weight:800;line-height:1.3;text-align:center;border:0;cursor:pointer}
+#ct-app .dt-btn.dt-ghost{background:#fff;color:#8f1d2c!important;border:2px solid #8f1d2c;font-size:18px}
+#ct-app .dt-check,#ct-app .dt-after{background:#fff;border:2px dashed #8f1d2c;border-radius:16px;padding:22px 18px;margin:30px 0 10px;text-align:center;font-size:18px;line-height:1.75}
+#ct-app .dt-after{margin-top:22px}
+#ct-app .dt-check p,#ct-app .dt-after p{margin:0 0 10px}
+#ct-app .dt-ct{font-size:21px;font-weight:800;color:#221a16}
+#dt-list{position:fixed;inset:0;z-index:99998;background:#fbf7f1;overflow:auto;-webkit-overflow-scrolling:touch}
+#dt-list[hidden]{display:none}
+#dt-list .dt-lin{max-width:640px;margin:0 auto;padding:28px 20px 60px;position:relative}
+#dt-list .dt-x{position:absolute;right:12px;top:12px;width:48px;height:48px;border:0;background:none;font-size:28px;cursor:pointer;color:#555}
+#dt-list .dt-lh{font-size:26px;font-weight:800;line-height:1.4;margin:20px 0 10px;color:#8f1d2c}
+#dt-list .dt-ls{font-size:18px;line-height:1.7;margin:0 0 18px}
+#dt-list .dt-ol{list-style:none;margin:0;padding:0;counter-reset:dl}
+#dt-list .dt-ol li{margin:0 0 12px}
+#dt-list .dt-ol a{display:block;background:#fff;border:2px solid #221a16;border-radius:14px;padding:16px 16px;font-size:19px;line-height:1.5;color:#221a16;text-decoration:none;cursor:pointer}
+#dt-list .dt-ol li.dt-first a{border-color:#8f1d2c;background:#f8ece6}
+#dt-list .dt-btn{display:block;background:#8f1d2c;color:#fff;text-decoration:none;border-radius:12px;padding:17px 12px;margin:22px 0 0;font-size:21px;font-weight:800;text-align:center}
+</style>
+<script>
+(function(){try{
+  var q=new URLSearchParams(location.search), c=q.get('c')||'', t=q.get('t')||'', lid=q.get('lid')||'';
+  var okc=/^[A-Za-z0-9]{8}$/.test(c)?c:'';
+  
+  var tail=okc?('?c='+okc):(t?('?t='+encodeURIComponent(t)):(lid?('?lid='+encodeURIComponent(lid)):''));
+  function setName(n){ if(!n) return; var a=document.querySelectorAll('#ct-app .dt-nm'); for(var i=0;i<a.length;i++) a[i].textContent=n+' 님, ';
+    var my=document.querySelectorAll('#ct-app .dt-my'); for(var j=0;j<my.length;j++) my[j].style.display='none';
+    var q=document.querySelectorAll('#ct-app .ltr3-nm'); for(var k=0;k<q.length;k++) q[k].textContent=n+' 님의 ';
+    var b=document.querySelectorAll('#ct-app .dt-nm2'); for(var k=0;k<b.length;k++) b[k].textContent=n+'님의 '; }
+  
+  if(!okc && /^[0-9a-f]{12}$/.test(t)){ var K2='';
+    fetch('fe:rpc/page_result',{method:'POST',headers:{'apikey':K2,'Authorization':'Bearer '+K2,'Content-Type':'application/json'},body:JSON.stringify({p_t:t})})
+     .then(function(r){return r.ok?r.json():null;}).then(function(j){ if(j&&j.ok&&j.name){ setName(j.name); try{ var nmEl=document.getElementById('ct-name'); if(nmEl&&!nmEl.value) nmEl.value=j.name; }catch(e){} } }).catch(function(){});
+  }
+  if(okc){ var K='';
+    fetch('fe:rpc/momse_lookup',{method:'POST',headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_code:okc})})
+     .then(function(r){return r.ok?r.json():null;}).then(function(j){ if(j&&j.name){ setName(j.name); try{ var nmEl=document.getElementById('ct-name'); if(nmEl&&!nmEl.value) nmEl.value=j.name; }catch(e){} } }).catch(function(){});
+  }
+  var L=document.getElementById('dt-list');
+  function track(a){ try{ if(window.clarity) clarity('event','ltr3_'+a); }catch(e){} }
+  document.addEventListener('click',function(e){
+    var el=e.target.closest&&e.target.closest('[data-a]'); if(!el) return; var a=el.getAttribute('data-a');
+    if(a==='dtletters'){ e.preventDefault(); track(a); var sec=document.getElementById('dt-letters'); if(sec) window.scrollTo({top:sec.getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'}); }
+    else if(a==='dtlist'){ e.preventDefault(); track(a); if(L){ L.hidden=false; document.documentElement.style.overflow='hidden'; L.scrollTop=0; } }
+    else if(a==='dtclose'){ e.preventDefault(); if(L){ L.hidden=true; document.documentElement.style.overflow=''; } }
+    else if(a==='dtlistapply'){ e.preventDefault(); track(a); if(L){ L.hidden=true; document.documentElement.style.overflow=''; } var ap=document.getElementById('ct-apply'); if(ap) window.scrollTo({top:ap.getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'}); }
+    else if(/^dtl[0-7]$/.test(a)){ e.preventDefault(); track(a); location.href=el.getAttribute('data-href')+tail; }
+    else if(a==='ck4'){ e.preventDefault(); track(a); var s4=document.getElementById('ck-s4'); if(s4) window.scrollTo({top:s4.getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'}); }
+  });
+}catch(x){}})();
+</script>
+<script>
+
+(function(){
+  var q=new URLSearchParams(location.search), ok=function(v){ return v&&/^[A-Za-z0-9]{8,20}$/.test(v)?v:''; };
+  var t=ok(q.get('c'))||ok(q.get('t'))||ok(q.get('lid')); if(!t||q.get('view')) return;
+  var U='fe:rpc/log_page_event', K='';
+  var sid='', ch='abcdefghijklmnopqrstuvwxyz0123456789'; for(var i=0;i<16;i++) sid+=ch.charAt(Math.floor(Math.random()*36));
+  var done={};
+  function log(ev,ex){ if(ev!=='dwell'){ if(done[ev]) return; done[ev]=1; }
+    try{ fetch(U,{method:'POST',keepalive:true,headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_t:t,p_page:'hm-ltr3',p_event:ev,p_sid:sid,p_extra:ex||null})}).catch(function(){}); }catch(e){} }
+  log('open');
+  var app=document.getElementById('ct-app')||document.body, vis=0, last=0;
+  function tick(){
+    if(document.visibilityState!=='visible') return;
+    vis++;
+    var a=app.getBoundingClientRect(), p=(innerHeight-a.top)/a.height;
+    if(p>=0.25) log('s25'); if(p>=0.5) log('s50'); if(p>=0.75) log('s75'); if(p>=0.97) log('end');
+    if(vis>=30) log('t30'); if(vis>=120) log('t120');
+    if(vis-last>=20){ last=vis; send(); }
+  }
+  function send(){ if(vis) log('dwell',{sec:vis,vh:innerHeight}); }
+  setInterval(tick,1000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') send(); });
+  addEventListener('pagehide',send);
+  document.addEventListener('click',function(e){ var el=e.target.closest&&e.target.closest('[data-a]'); if(!el) return;
+    var n=String(el.getAttribute('data-a')||'').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,20); if(n) log('cta:'+n); },true);
+  var more=document.querySelector('details.ct-more'); if(more) more.addEventListener('toggle',function(){ if(more.open) log('cta:more'); });
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+body:has(#ct-app){background:#f4ede2!important}
+html body #ct-app{--m:#b5582f;--m2:#8f4322;--gold:#b5582f;--cream:#fff8f1;--line:#eadfce;--wine:#b3342f;--ink:#2f2a26}
+#ct-app{position:relative;max-width:640px;margin:18px auto 0!important;border-radius:4px;
+  background:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.7),transparent 60%),linear-gradient(#fffcf4,#fdf7ea)!important;
+  box-shadow:0 1px 2px rgba(80,60,40,.10),0 10px 26px rgba(80,60,40,.14);
+  font-family:'Noto Serif KR','Noto Sans KR',serif;color:var(--ink);word-break:keep-all;padding-left:30px!important;padding-right:16px!important}
+#ct-app:before{content:"";position:absolute;top:0;bottom:0;left:14px;width:5px;border-left:1px solid rgba(196,98,76,.35);border-right:1px solid rgba(196,98,76,.35);pointer-events:none}
+#ct-app > .hc-hero.dt-hero{background:transparent!important;margin-left:0!important;margin-right:0!important;padding-top:26px}
+#ct-app .dt-from{font-family:'Noto Sans KR',sans-serif;font-size:16px;color:#6e655d;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 24px;padding-bottom:10px;border-bottom:3px double #e3d5bf}
+#ct-app .dt-hero .dt-q{font-size:23px;line-height:1.8}
+#ct-app .dt-hero .dt-p,#ct-app .hc p,#ct-app .ct-sec p:not(.note):not(.ct-legal):not(.dt-bs):not(.dt-pr):not(.dt-bt){font-size:21px;line-height:2}
+#ct-app .dt-hero h1{color:#b3342f!important;font-size:30px;line-height:1.5}
+#ct-app .hc{font-size:21px;line-height:2;color:var(--ink)}
+#ct-app .hc section{border-top:0;padding-top:30px}
+#ct-app .hc h2,#ct-app .ct-h2{font-family:'Noto Serif KR',serif;font-size:24px;line-height:1.5;font-weight:900;color:var(--ink)!important;text-align:left!important;
+  padding:12px 14px 12px 16px!important;border-left:6px solid #b3342f!important;border-radius:4px 10px 10px 4px!important;background:#f1e9de!important;margin:10px 0 20px}
+#ct-app .hc .key,#ct-app p.key{color:var(--m)!important}
+#ct-app figure.pic{margin:4px 0 30px;padding:8px;background:#fff;border:1px solid #eadfce;border-radius:6px;box-shadow:0 2px 8px rgba(80,60,40,.10)}
+#ct-app figure.pic img{display:block;width:100%;height:auto;border-radius:3px}
+#ct-app .dt-box{border-color:var(--m)!important;background:#fff8f1!important}
+#ct-app .dt-pr{color:#b3342f!important}
+#ct-app .dt-btn,#hc-float a,#ct-app .ct-btn.main,#ct-app .hc .ct-btn.main{background:var(--m)!important;color:#fff!important;box-shadow:0 3px 0 #8f4322!important}
+#ct-app .dt-btn.dt-ghost{background:#fff!important;color:var(--m)!important;border:2px solid var(--m)!important}
+#ct-app .dt-sign{text-align:right;font-family:'Nanum Pen Script',cursive;font-size:38px;line-height:1.4;margin:10px 4px 34px;color:#3a332d}
+#ct-app details.ct-more > summary{color:var(--m)}
+</style>
+<script>(function(){try{var d=new Date(),e=document.getElementById('dt-date');if(e)e.textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일';}catch(x){}})();</script>
+
+<style id="lt-trialbox">
+#ct-app .lt-offer{border:2px solid #b5582f;border-radius:14px;padding:20px 18px;margin:8px 0 26px;background:#fff8f1;font-family:'Noto Sans KR',sans-serif;font-size:19px;line-height:1.8;color:#2f2a26}
+#ct-app .lt-offer p{margin:0 0 14px}
+#ct-app .lt-offer .lt-pack{font-size:19px;line-height:1.8;font-weight:700}
+#ct-app .lt-pic{margin:0 0 16px;padding:8px;background:#fff;border:1px solid #eadfce;border-radius:6px;box-shadow:0 2px 8px rgba(80,60,40,.10)}
+#ct-app .lt-pic img{display:block;width:100%;height:auto;border-radius:3px}
+#ct-app .ct-ap3{background:#fff;border:2px solid #b3342f;border-radius:16px;padding:18px 14px 6px;margin:0 0 18px;font-family:'Noto Sans KR',sans-serif}
+#ct-app .ct-ap3-t{font-size:22px;font-weight:900;text-align:center;margin:0 0 14px;color:#2f2a26}
+#ct-app .ct-hbtn{background:#b3342f!important;border:2px solid #b3342f!important;color:#fff!important;box-shadow:none!important}
+#ct-app .ct-hbtn .no{background:#fff!important;color:#b3342f!important}
+#ct-app .ct-hbtn.b2{background:#fff!important;color:#b3342f!important}
+#ct-app .ct-hbtn.b2 .no{background:#b3342f!important;color:#fff!important}
+#ct-app .hc-cs.lt-ask{background:#fff8f1;border:1px solid #eadfce;border-radius:16px;padding:20px 16px;margin:0 0 20px;font-family:'Noto Sans KR',sans-serif}
+#ct-app .lt-ask .lt-t{font-size:21px;font-weight:900;line-height:1.5;margin:0 0 10px;color:#2f2a26}
+#ct-app .lt-ask .lt-q2{font-size:18px;line-height:1.7;margin:0 0 16px;color:#2f2a26}
+#ct-app .lt-ask .lt-gbtn{display:block;text-align:center;text-decoration:none;background:#2f7d4f;color:#fff!important;border-radius:14px;padding:18px 12px;font-size:22px;font-weight:900;line-height:1.5}
+#ct-app .lt-ask .lt-gbtn .lt-sub{display:block;font-size:17px;font-weight:500}
+#ct-app .lt-ask .lt-rbtn{display:block;width:100%;box-sizing:border-box;text-align:center;background:#fff;color:#b5582f;border:2px solid #b5582f;border-radius:14px;padding:14px;font-size:20px;font-weight:900;margin:14px 0 8px;font-family:inherit;cursor:pointer}
+#ct-app .lt-ask .lt-small{font-size:15px;color:#7a6e64;text-align:center;margin:0}
+#ct-app .lt-after{text-align:center;margin:4px 0 14px;font-size:19px;font-family:'Noto Sans KR',sans-serif;color:#2f2a26}
+</style>
+
+<style id="ck30">
+#ct-app .dt-hero h1.ck-h1{font-size:clamp(24px,7vw,30px);line-height:1.5;margin:8px 0 18px}
+#ct-app .dt-hero .ck-sub{font-size:22px;line-height:1.8;font-weight:700;color:#2f2a26!important;margin:0 0 8px}
+#ct-app .ck-lead{font-family:'Noto Serif KR',serif;font-size:23px!important;line-height:1.7!important;font-weight:800;text-align:center;margin:0 0 16px;color:#2f2a26}
+#ct-app .ck-go{font-size:22px}
+#ct-app .dt-btn.dt-ghost{margin:8px 0 10px}
+#ct-app .ck-legal{font-size:15px;color:#7a6e64;text-align:center;margin:0 0 20px}
+</style>
+
+<script>
+(function(){ var _q=new URLSearchParams(location.search), c=_q.get('c')||_q.get('t'); if(!c||!/^[A-Za-z0-9]{8,20}$/.test(c)) return;   
+  var K='';
+  fetch('fe:rpc/page_result',{method:'POST',headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_t:c})})
+  .then(function(r){return r.ok?r.json():null;}).then(function(j){ if(!j||!j.ok||j.b===''||j.b==null||isNaN(+j.b)) return;
+    var v=Math.max(5,Math.min(100,100-Math.round(+j.b))); var lv=v>=90?'양호':v>=60?'주의':v>=43?'경계':'심각';
+    var Q=function(s){return document.querySelectorAll('#ct-app '+s);};
+    Q('.ltr3-v').forEach(function(e){e.textContent=v;}); Q('.ltr3-lv').forEach(function(e){e.textContent=lv;});
+    Q('.ltr3-sc').forEach(function(e){e.style.display='';}); Q('.ltr3-ns').forEach(function(e){e.style.display='none';});
+  }).catch(function(){}); })();
+</script>
+
+<style id="dd0btn">
+#ct-app .ct-hbtn{display:flex!important;align-items:center;gap:12px}
+#ct-app .ct-hbtn .no{flex:0 0 32px;width:32px;height:32px;line-height:32px;margin:0}
+#ct-app .ct-hbtn .tap{margin:2px 0 0}
+#ct-app .ct-hbtn .hc-hand{font-size:inherit}
+</style>
+
+		</div>
+
+			</div>
+</article>
+<script>
+/* ===== funnel-engine 체험 신청 칸 (2026-12-18) ===== */
+(function(){
+  function go(){
+    var f=document.getElementById('ct-form'); if(!f||f.getAttribute('data-fe')) return; f.setAttribute('data-fe','1');
+    f.innerHTML='<div class="ct-ap3"><p class="ct-ap3-t">체험 신청하는 법</p>'+
+      '<a class="ct-hbtn" data-a="buy" href="https://enohealth.co.kr/checkout/?add-to-cart=1046"><span class="no">1</span>카드·간편결제로 바로 신청하기 →<span class="tap">누르시면 결제 화면으로 넘어갑니다</span></a>'+
+      '<a class="ct-hbtn b2" data-a="tel" href="tel:01097598289"><span class="no">2</span>전화로 신청하기 📞<span class="tap">엔오건강연구소장 김부용 010-9759-8289</span></a>'+
+      '<p class="ct-small" style="margin:0">23,000원 · 무료배송. 장태순 박사 온라인 특강 초대 안내는 발송 후 따로 드립니다.</p></div>';
+    var c=document.getElementById('hc-consult'); if(c) c.innerHTML='';
+    var hi=document.getElementById('ct-hi'), FE=window.FE||{};
+    if(FE.demo){ if(hi) hi.textContent='홍길동 님,'; }
+    else if(FE.t) fetch('fe:rpc/page_name',{method:'POST',body:JSON.stringify({p_t:FE.t})}).then(function(r){return r.json();}).then(function(n){ if(n&&hi) hi.textContent=n+' 님,'; }).catch(function(){});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();
+</script>
+</body></html>
