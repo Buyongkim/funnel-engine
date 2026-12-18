@@ -39,3 +39,13 @@ for p in OUT.rglob("*.html"):
         assert bad not in t, (p, bad)
     p.write_text(t, encoding="utf-8")
     print(p.relative_to(OUT), len(t.encode()))
+
+# 2026-12-18 로터스 "F자 파비콘, 구분이 쉽게": 진한 파랑 바탕 흰 F
+FAV = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1d4ed8"/><path d="M20 12h28v10H31v8h14v10H31v14H20z" fill="#fff"/></svg>'''
+(OUT / "favicon.svg").write_text(FAV, encoding="utf-8")
+for p in OUT.glob("*.html"):
+    t = p.read_text(encoding="utf-8")
+    if 'rel="icon"' not in t:
+        t = t.replace("<title>", '<link rel="icon" type="image/svg+xml" href="/crm/favicon.svg"><link rel="apple-touch-icon" href="/crm/favicon-180.png"><title>', 1)
+        p.write_text(t, encoding="utf-8")
+(OUT / "favicon-180.png").write_bytes((pathlib.Path(__file__).resolve().parent / "assets" / "crm-favicon-180.png").read_bytes())
