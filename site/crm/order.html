@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>엔오건강 발주</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<!-- 2026-11-03 판매자 발주 앱 2단계: 판매자 화면 (계획 docs/계획_판매자발주앱_2026-11-03.md, 표 sql/2026-11-03_seller_orders.sql) -->
+<style>
+:root{
+  --bg:#f6f4ef; --surface:#ffffff; --surface-2:#f0ece2; --border:#e2dccb;
+  --ink:#241f17; --ink-dim:#766f5e; --accent:#1f6f5c; --accent-ink:#ffffff;
+  --warn:#b2641c; --warn-bg:#fbe9d6; --ok:#1f6f5c; --ok-bg:#dcefe7; --idle-bg:#ece8dc; --idle-ink:#766f5e;
+  --info:#2c5a8a; --info-bg:#dfe9f4; --danger:#a23b3b; --danger-bg:#f6e0de;
+  --font-body:'Noto Sans KR',-apple-system,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);margin:0;min-height:100vh;font-size:16px;}
+.hide{display:none!important;}
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px 110px;}
+button{font-family:var(--font-body);}
+.num{font-variant-numeric:tabular-nums;}
+
+/* ---------- login ---------- */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 22px;width:min(380px,100%);display:flex;flex-direction:column;gap:14px;}
+.login-card h1{font-size:1.3rem;margin:0;}
+.login-card .sub{color:var(--ink-dim);font-size:.9rem;margin:-6px 0 4px;}
+label.lb{display:block;font-size:.85rem;color:var(--ink-dim);margin-bottom:5px;font-weight:600;}
+input,select,textarea{width:100%;font-family:var(--font-body);font-size:1rem;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--ink);}
+textarea{resize:vertical;min-height:64px;}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;background:var(--surface);}
+.btn{background:var(--accent);color:var(--accent-ink);border:none;border-radius:10px;padding:13px 18px;font-weight:700;font-size:1rem;cursor:pointer;}
+.btn:disabled{opacity:.5;}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--ink);}
+.btn.danger{background:var(--danger-bg);color:var(--danger);}
+.err{color:var(--danger);font-size:.9rem;min-height:1.2em;}
+
+/* ---------- top ---------- */
+header.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0 12px;}
+header.top .who{font-weight:700;font-size:1.05rem;}
+header.top .who small{display:block;font-weight:400;color:var(--ink-dim);font-size:.8rem;}
+.linkbtn{background:none;border:none;color:var(--ink-dim);font-size:.9rem;padding:8px;cursor:pointer;text-decoration:underline;}
+
+/* ---------- week ---------- */
+.weeknav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
+.weeknav button{background:var(--surface);border:1px solid var(--border);border-radius:10px;min-width:48px;height:44px;font-size:1.1rem;cursor:pointer;color:var(--ink);}
+.weeknav .label{text-align:center;font-weight:700;}
+.weeknav .label small{display:block;font-weight:400;color:var(--ink-dim);font-size:.8rem;}
+.sum{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:16px;}
+.sum .hq{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:10px;}
+.sum .hq .k{font-weight:700;}
+.sum .hq .v{font-size:1.6rem;font-weight:700;color:var(--accent);}
+.sum .row{display:flex;justify-content:space-between;padding:5px 0;font-size:.95rem;}
+.sum .row .k{color:var(--ink-dim);}
+.sum .row.big .k{color:var(--ink);font-weight:600;}
+.sum .row.big .v{font-weight:700;}
+.sum .formula{font-size:.78rem;color:var(--ink-dim);margin-top:8px;line-height:1.5;}
+
+/* ---------- list ---------- */
+.listhead{display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px;}
+.listhead h2{font-size:1.05rem;margin:0;}
+.chips{display:flex;gap:6px;}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:.85rem;cursor:pointer;color:var(--ink-dim);}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;}
+.card.cancel{opacity:.6;}
+.card .r1{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.card .nm{font-weight:700;font-size:1.05rem;}
+.card .dt{color:var(--ink-dim);font-size:.85rem;margin-left:6px;font-weight:400;}
+.pill{border-radius:999px;padding:4px 10px;font-size:.82rem;font-weight:700;white-space:nowrap;}
+.pill.s접수{background:var(--idle-bg);color:var(--idle-ink);}
+.pill.s처리중{background:var(--warn-bg);color:var(--warn);}
+.pill.s발송{background:var(--ok-bg);color:var(--ok);}
+.pill.s취소{background:var(--danger-bg);color:var(--danger);}
+.pill.s환불요청{background:var(--warn-bg);color:var(--danger);}
+.pill.s환불완료{background:var(--danger-bg);color:var(--danger);}
+.card .req{background:var(--info-bg);color:var(--info);border-radius:8px;padding:7px 10px;font-size:.85rem;margin:6px 0;line-height:1.5;}
+.card .refund{background:var(--danger-bg);color:var(--danger);border-radius:8px;padding:7px 10px;font-size:.85rem;margin:6px 0;}
+.confirm{background:var(--danger-bg);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;color:var(--danger);font-weight:600;}
+.confirm .btns{display:flex;gap:8px;}
+.confirm .btns .btn{flex:1;}
+.radio{display:flex;gap:8px;}
+.radio label{flex:1;border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;background:var(--surface-2);cursor:pointer;font-weight:600;}
+.radio input{display:none;}
+.radio input:checked + span{color:var(--accent);}
+.radio label:has(input:checked){border:2px solid var(--accent);background:var(--surface);}
+.card .items{margin:8px 0 6px;font-size:.95rem;line-height:1.5;}
+.card .gift{background:var(--info-bg);color:var(--info);border-radius:6px;padding:1px 6px;font-size:.78rem;font-weight:700;margin-left:4px;}
+.track{display:flex;align-items:center;gap:8px;background:var(--ok-bg);border-radius:10px;padding:9px 11px;margin:6px 0;font-size:.95rem;}
+.track b{font-family:var(--font-mono);letter-spacing:.02em;}
+.track button{margin-left:auto;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:.82rem;cursor:pointer;}
+.track.none{background:var(--surface-2);color:var(--ink-dim);}
+.card .money{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;}
+.card .money div{background:var(--surface-2);border-radius:8px;padding:7px 6px;text-align:center;}
+.card .money small{display:block;color:var(--ink-dim);font-size:.72rem;}
+.card .money b{font-size:.92rem;}
+.card .money .hq b{color:var(--accent);}
+.card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:.78rem;color:var(--ink-dim);}
+.card .foot .ono{font-family:var(--font-mono);}
+.card .foot button{background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:.85rem;color:var(--ink);cursor:pointer;}
+.empty{text-align:center;color:var(--ink-dim);padding:28px 8px;}
+
+/* ---------- new order button ---------- */
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 32px));font-size:1.1rem;padding:16px;border-radius:14px;box-shadow:0 6px 18px rgba(36,31,23,.18);z-index:5;}
+
+/* ---------- form sheet ---------- */
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:10;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.sheet .wrap{padding-bottom:140px;}
+.sheet h2{font-size:1.15rem;margin:4px 0 2px;}
+.sheet .hint{color:var(--ink-dim);font-size:.85rem;margin:0 0 14px;}
+.sec{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:12px;}
+.sec .t{font-weight:700;}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:8px;}
+.chk{display:flex;align-items:center;gap:10px;font-size:1rem;padding:4px 0;cursor:pointer;}
+.chk input{width:22px;height:22px;accent-color:var(--accent);}
+.preview{background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:14px;margin-bottom:12px;}
+.preview .row{display:flex;justify-content:space-between;padding:4px 0;}
+.preview .row .k{color:var(--ink-dim);}
+.preview .row.hq{border-top:1px solid var(--border);margin-top:6px;padding-top:8px;font-weight:700;}
+.preview .row.hq .v{color:var(--accent);font-size:1.15rem;}
+.sheetbar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:11;}
+.sheetbar .btn{flex:1;max-width:260px;}
+.ro{background:var(--surface-2);border-radius:10px;padding:10px 12px;color:var(--ink-dim);font-size:.9rem;}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:calc(100% - 32px);}
+.toast.on{opacity:1;}
+.paybanner{background:var(--danger-bg);color:var(--danger);border:2px solid var(--danger);border-radius:14px;padding:14px 16px;margin-bottom:12px;line-height:1.6;cursor:pointer;}
+.paybanner b{font-size:1.08rem;}
+.paybanner .amt{font-size:1.15rem;font-weight:700;}
+.notice{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:14px;margin:16px 0;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<!-- 로그인 -->
+<div id="login-screen" class="hide">
+  <form class="login-card" id="login-form">
+    <h1>엔오건강 발주</h1>
+    <div class="sub">판매자 주문 적기·확인</div>
+    <div><label class="lb" for="login-email">아이디</label><input id="login-email" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="예: jiho" required></div>
+    <div><label class="lb" for="login-pw">비밀번호</label><input id="login-pw" type="password" autocomplete="current-password" required></div>
+    <div class="err" id="login-err"></div>
+    <button class="btn" type="submit">로그인</button>
+  </form>
+</div>
+
+<!-- 앱 -->
+<div id="app-screen" class="hide">
+  <div class="wrap">
+    <header class="top">
+      <div class="who"><span id="who-name"></span><small id="who-role"></small></div>
+      <button class="linkbtn" id="btn-logout">로그아웃</button>
+    </header>
+
+    <div id="not-seller" class="notice hide"></div>
+
+    <div id="seller-view">
+      <div id="pay-banner"></div>
+      <div class="weeknav">
+        <button id="wk-prev" aria-label="지난주">‹</button>
+        <div class="label"><span id="wk-label"></span><small id="wk-range"></small></div>
+        <button id="wk-next" aria-label="다음 주">›</button>
+      </div>
+
+      <section class="sum">
+        <div class="hq"><span class="k">본사 입금액</span><span class="v num" id="s-hq">0원</span></div>
+        <div class="row big" id="s-pay-row"><span class="k">정산·입금일</span><span class="v" id="s-pay"></span></div>
+        <div class="row big"><span class="k">본품 판매금액</span><span class="v num" id="s-sale">0원</span></div>
+        <div class="row big"><span class="k">본품 판매자 수당</span><span class="v num" id="s-com">0원</span></div>
+        <div class="row"><span class="k">체험분 공급가 (<span id="s-tcnt">0</span>건)</span><span class="v num" id="s-trial">0원</span></div>
+        <div class="row"><span class="k">선물 공급가</span><span class="v num" id="s-gift">0원</span></div>
+        <div class="row"><span class="k">추가 배송비</span><span class="v num" id="s-ship">0원</span></div>
+        <div class="row hide" id="s-ret-row"><span class="k">환불 왕복배송비</span><span class="v num" id="s-ret">0원</span></div>
+        <div class="row hide" id="s-ref-row"><span class="k" style="color:var(--danger);">이 주 환불완료</span><span class="v num" id="s-ref" style="color:var(--danger);"></span></div>
+        <div class="formula">본사 입금액 = 본품 판매금액 − 판매자 수당 + 체험분 공급가 + 선물 공급가 + 추가 배송비<br>수당 = 본품 판매금액 × <span id="s-rate">0.417</span> · 한 주 = 토요일~금요일 · 취소 주문은 빼고 계산</div>
+      </section>
+
+      <div class="listhead">
+        <h2>이번 주 주문 <span id="l-cnt" class="num" style="color:var(--ink-dim);font-weight:400;"></span></h2>
+        <div class="chips">
+          <button class="chip on" data-f="all">전체</button>
+          <button class="chip" data-f="wait">발송 전</button>
+        </div>
+      </div>
+      <div id="list"></div>
+      <div id="closed-note" class="notice" style="margin-top:14px;">새 주문은 11월 30일까지 받습니다. 선물용 주문은 받지 않습니다. 12월 1일부터는 지금까지 적은 주문 보기와 고객 명단 내려받기만 됩니다.</div>
+      <button class="btn ghost" id="btn-download" style="width:100%;margin-top:14px;">⬇ 내 고객 명단 내려받기 (엑셀)</button>
+      <div style="font-size:.8rem;color:var(--ink-dim);text-align:center;margin-top:6px;">지금까지 적은 내 손님 전부, 한 분당 한 줄</div>
+    </div>
+  </div>
+  <!-- 2026-11-23 로터스: 새 주문 접수 마감. 2026-11-24 로터스: 11월 30일까지 유예(선물 빼고) → 12월 1일 0시(한국)에 버튼이 저절로 숨음. 서버도 같은 날 막힘 -->
+  <button class="btn fab" id="btn-new">＋ 새 주문 적기</button>
+</div>
+
+<!-- 주문 적기·고치기 -->
+<div class="sheet hide" id="sheet">
+  <div class="wrap">
+    <header class="top">
+      <div><h2 id="f-title">새 주문</h2><div class="hint" id="f-hint">저장하면 주문번호가 정해지고, 바로 공급사에 보입니다.</div></div>
+    </header>
+
+    <div class="sec">
+      <div class="t">주문하신 분</div>
+      <div><label class="lb" for="f-date">주문일</label><input id="f-date" type="date"></div>
+      <div><label class="lb" for="f-name">성함</label><input id="f-name" type="text" autocomplete="off"></div>
+      <div><label class="lb" for="f-phone">연락처</label><input id="f-phone" type="tel" inputmode="tel" placeholder="010-0000-0000" autocomplete="off"></div>
+      <div><label class="lb" for="f-addr">주소</label><textarea id="f-addr" rows="2"></textarea></div>
+      <div><label class="lb" for="f-ship">추가 배송비 (손님이 냄)</label>
+        <select id="f-ship"><option value="0">없음</option><option value="3000">제주 +3,000원</option><option value="5000">도서산간 +5,000원</option></select></div>
+    </div>
+
+    <div class="sec">
+      <div class="t">본품</div>
+      <div class="two">
+        <div><label class="lb" for="f-prod">상품</label><select id="f-prod"></select></div>
+        <div><label class="lb" for="f-qty">수량</label><input id="f-qty" type="number" inputmode="numeric" min="1" value="1"></div>
+      </div>
+      <div id="f-sale-wrap"><label class="lb" for="f-sale">판매금액 (원)</label><input id="f-sale" type="text" inputmode="numeric" placeholder="상품을 고르면 정가가 들어갑니다"></div>
+    </div>
+
+    <div class="sec">
+      <div class="t">체험분</div>
+      <div class="two">
+        <div><label class="lb" for="f-trial">체험분</label><select id="f-trial"></select></div>
+        <div><label class="lb" for="f-tqty">수량</label><input id="f-tqty" type="number" inputmode="numeric" min="1" value="1"></div>
+      </div>
+      <div id="f-tamt-wrap"><label class="lb" for="f-tamt">체험 받은 금액 (원, 참고용)</label><input id="f-tamt" type="text" inputmode="numeric"></div>
+    </div>
+
+    <!-- 2026-11-24 로터스: 선물용은 품목에서 뺌 → 선물이 적힌 옛 주문을 열 때만 보임 -->
+    <div class="sec" id="gift-sec">
+      <div class="t">선물</div>
+      <div class="two">
+        <div><label class="lb" for="f-gift">선물 상품</label><select id="f-gift"></select></div>
+        <div><label class="lb" for="f-gqty">수량</label><input id="f-gqty" type="number" inputmode="numeric" min="1" value="1"></div>
+      </div>
+      <div class="muted" style="font-size:.8rem;color:var(--ink-dim);">선물은 판매금액 없이 공급가만 본사 입금액에 더해집니다.</div>
+    </div>
+
+    <div class="sec">
+      <div class="t">요청사항</div>
+      <textarea id="f-note" rows="2" placeholder="배송 요청 등"></textarea>
+      <div id="f-supplier" class="ro hide"></div>
+    </div>
+
+    <div class="preview">
+      <div class="row"><span class="k">본품 판매자 수당</span><span class="v num" id="p-com">0원</span></div>
+      <div class="row"><span class="k">체험분 공급가</span><span class="v num" id="p-trial">0원</span></div>
+      <div class="row"><span class="k">선물 공급가</span><span class="v num" id="p-gift">0원</span></div>
+      <div class="row"><span class="k">추가 배송비</span><span class="v num" id="p-ship">0원</span></div>
+      <div class="row hq"><span class="k">이 주문 본사 입금액</span><span class="v num" id="p-hq">0원</span></div>
+    </div>
+    <div id="cancel-box" class="hide" style="margin-bottom:12px;">
+      <button class="btn danger" id="f-cancel-order" style="width:100%;">주문 취소하기</button>
+      <div class="confirm hide" id="cancel-confirm">
+        <div>이 주문을 취소할까요? 주문은 지워지지 않고 '취소'로 남습니다.</div>
+        <div class="btns"><button class="btn ghost" id="cancel-no">아니요</button><button class="btn danger" id="cancel-yes" style="background:var(--danger);color:#fff;">네, 취소합니다</button></div>
+      </div>
+    </div>
+    <div id="refund-box" class="sec hide">
+      <div class="t">환불 요청</div>
+      <div class="radio">
+        <label><input type="radio" name="rf-reason" value="제품 불량"><span>제품 불량</span></label>
+        <label><input type="radio" name="rf-reason" value="고객 사유"><span>고객 사유</span></label>
+      </div>
+      <div id="rf-fee-wrap" class="hide"><label class="lb" for="rf-fee">왕복배송비 (손님에게 받는 금액, 원)</label><input id="rf-fee" type="text" inputmode="numeric" placeholder="예: 6,000"></div>
+      <div class="muted" style="font-size:.8rem;color:var(--ink-dim);">공급사가 물건을 돌려받고 '환불완료'로 바꾸면, 이 주문은 정산에서 빠집니다(이미 정산한 주면 환불된 주에 빼서 계산).</div>
+      <button class="btn danger" id="rf-send" style="background:var(--danger);color:#fff;">환불 요청 보내기</button>
+    </div>
+    <div id="refund-info" class="ro hide"></div>
+    <div class="err" id="f-err"></div>
+  </div>
+  <div class="sheetbar" style="flex-wrap:wrap;">
+    <div id="f-err-bar" class="hide" style="flex-basis:100%;color:var(--danger);background:var(--danger-bg);border-radius:10px;padding:10px 12px;font-size:.92rem;font-weight:600;line-height:1.45;"></div>
+    <button class="btn ghost" id="f-close">닫기</button>
+    <button class="btn" id="f-save">저장</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = "https://azbhmzpdkvmzpbgelazb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const won = n => (Math.round(Number(n) || 0)).toLocaleString("ko-KR") + "원";
+const toInt = v => { const n = parseInt(String(v ?? "").replace(/[^0-9]/g, ""), 10); return isNaN(n) ? null : n; };
+const fmtInt = n => n == null ? "" : Number(n).toLocaleString("ko-KR");
+
+let myRole = null, mySeller = null, myName = null;
+// 2026-11-30 로터스: 김지호(jiho)·김태희(taehee)는 새 주문 작성 막음(보기·고치기·명단 내려받기는 그대로). 서버도 같은 규칙
+const NO_NEW_ORDER = ["jiho@eno-order.local", "taehee@eno-order.local"];
+let blockedNew = false;
+let products = [], productMap = {}, rate = { commission_rate: 0.417 };
+let weekStart = null, listFilter = "all", orders = [], editing = null;
+
+function showErr(m){
+  $("#f-err").textContent = m;
+  const bar = $("#f-err-bar"); bar.textContent = m; bar.classList.toggle("hide", !m);
+  if(m) toast(m);
+}
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(()=>t.classList.remove("on"), msg.length > 25 ? 5000 : 2200); }
+
+/* ---------- 날짜: 한 주 = 토요일~금요일 ---------- */
+function ymd(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function parseYmd(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function saturdayOf(d){ return addDays(d, -((d.getDay() + 1) % 7)); }
+function md(d){ return (d.getMonth()+1) + "/" + d.getDate(); }
+const DOW = ["일","월","화","수","목","금","토"];
+
+/* ---------- 로그인 ---------- */
+$("#login-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("#login-err").textContent = "";
+  // 판매자는 아이디만 넣음 → 뒤에 @eno-order.local 을 붙여 로그인 (관리자·공급사는 원래 이메일 그대로)
+  // 2026-11-30 로터스: 장동순(jjang6865@enohealth.local)도 아이디만으로 → @eno-order.local 로 안 되면 @enohealth.local 로 한 번 더 (CRM과 같은 방식)
+  const id = $("#login-email").value.trim().toLowerCase();
+  const password = $("#login-pw").value;
+  const tries = (id && !id.includes("@")) ? [id + "@eno-order.local", id + "@enohealth.local"] : [id];
+  let error = null;
+  for(const email of tries){
+    ({ error } = await sb.auth.signInWithPassword({ email, password }));
+    if(!error) break;
+  }
+  if(error){ $("#login-err").textContent = "로그인 실패: 아이디나 비밀번호를 확인해 주세요."; return; }
+  boot();
+});
+$("#btn-logout").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+
+async function boot(){
+  const { data: { user } } = await sb.auth.getUser();
+  if(!user){ $("#login-screen").classList.remove("hide"); return; }
+  const [r1, r2] = await Promise.all([sb.rpc("order_role"), sb.rpc("order_my_seller")]);
+  myRole = r1.data; mySeller = r2.data;
+  blockedNew = NO_NEW_ORDER.includes((user.email || "").toLowerCase());
+  if(blockedNew){
+    $("#btn-new").classList.add("hide");
+    $("#closed-note").textContent = "새 주문 접수는 마감되었습니다. 지금까지 적은 주문은 그대로 보실 수 있고, 고객 명단도 내려받으실 수 있습니다.";
+  }
+  if(!myRole){
+    await sb.auth.signOut();
+    $("#login-screen").classList.remove("hide");
+    $("#login-err").textContent = "이 계정은 발주 앱에 연결되어 있지 않습니다. 본사에 말씀해 주세요.";
+    return;
+  }
+  $("#login-screen").classList.add("hide");
+  $("#app-screen").classList.remove("hide");
+  myName = mySeller || (myRole === "supplier" ? "공급사" : "관리자");
+  $("#who-name").textContent = myName;
+  $("#who-role").textContent = myRole === "seller" ? "판매자" : myRole === "admin" ? (mySeller ? "관리자 · 판매자 화면" : "관리자") : "공급사";
+
+  if(!mySeller){
+    // 공급사·관리자 화면은 다음 단계에서 만듦
+    $("#seller-view").classList.add("hide");
+    $("#btn-new").classList.add("hide");
+    const n = $("#not-seller");
+    n.classList.remove("hide");
+    n.innerHTML = myRole === "supplier"
+      // 2026-11-30 로터스: 장동순이 발주 앱으로 들어와 옛 안내를 봄 → 공급사 일은 CRM [주문관리2]에서 (2026-11-04부터)
+      ? `공급사(발주 처리) 일은 <b>CRM</b>에서 합니다. 같은 아이디·비밀번호로 들어가 <b>[주문관리2(판매자)]</b>와 <b>[주문관리(TM)]</b> 탭을 써 주세요.<div style="margin-top:12px;"><a class="btn" href="index.html" style="display:inline-block;text-decoration:none;">CRM 주문관리로 가기</a></div>`
+      : "관리자 종합 화면은 준비 중입니다. 판매자로 연결된 계정만 이 화면에서 주문을 적을 수 있습니다.";
+    return;
+  }
+
+  const [p, r] = await Promise.all([
+    sb.from("order_products").select("*").order("sort"),
+    sb.from("order_rates").select("*").order("start_date", { ascending: false }).limit(1),
+  ]);
+  products = p.data || [];
+  productMap = Object.fromEntries(products.map(x => [x.code, x]));
+  if(r.data && r.data[0]) rate = r.data[0];
+  $("#s-rate").textContent = rate.commission_rate;
+  fillProductSelects();
+  weekStart = saturdayOf(new Date());
+  await loadWeek();
+  await loadPayBanner();
+  setInterval(() => { if(!document.hidden && $("#sheet").classList.contains("hide")){ loadWeek(true); loadPayBanner(); } }, 30000);
+}
+
+/* ---------- 내 고객 명단 내려받기 (2026-11-04 로터스) ----------
+   자기 주문만(창고 규칙). 같은 전화번호 = 한 분. 엑셀에서 한글이 깨지지 않게 CSV 앞에 BOM */
+function csvCell(v){ const t = String(v ?? ""); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
+$("#btn-download").onclick = async () => {
+  const btn = $("#btn-download"); btn.disabled = true;
+  const { data, error } = await sb.from("seller_order_settle").select("*").eq("seller", mySeller).order("order_date", { ascending: true });
+  btn.disabled = false;
+  if(error){ toast("내려받지 못했습니다: " + error.message); return; }
+  const people = new Map();
+  for(const o of data || []){
+    const key = String(o.phone || "").replace(/[^0-9]/g, "") || (o.name || "") + "|" + (o.address || "");
+    if(!people.has(key)) people.set(key, { first: o.order_date, orders: [] });
+    const p = people.get(key);
+    p.orders.push(o); p.last = o;
+  }
+  const head = ["성함", "연락처", "주소(최근)", "첫 주문일", "마지막 주문일", "주문 횟수", "본품 구매 합계(원)", "구매 기록", "마지막 주문 상태", "마지막 송장번호"];
+  const rows = [...people.values()].sort((a, b) => (a.last.order_date < b.last.order_date ? 1 : -1)).map(p => {
+    const live = p.orders.filter(o => o.status !== "취소");
+    const total = live.reduce((a, o) => a + (o.product_code && !o.is_gift ? Number(o.sale_amount) || 0 : 0), 0);
+    const hist = p.orders.map(o => {
+      const it = [];
+      if(o.product_code) it.push((productMap[o.product_code] || {}).name || o.product_code);
+      if(o.trial_code) it.push((productMap[o.trial_code] || {}).name || o.trial_code);
+      if(o.gift_code) it.push("선물 " + ((productMap[o.gift_code] || {}).name || o.gift_code));
+      return o.order_date + " " + it.join("+") + (o.status === "취소" ? "(취소)" : o.status === "환불완료" ? "(환불)" : "");
+    }).join(" / ");
+    const l = p.last;
+    return [l.name, l.phone, l.address, p.first, l.order_date, live.length, total, hist, l.status, l.tracking_no || ""];
+  });
+  const csv = "\ufeff" + [head, ...rows].map(r => r.map(csvCell).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `엔오건강_내고객_${mySeller}_${ymd(new Date())}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast(`손님 ${rows.length}분 명단을 내려받았습니다`);
+};
+
+/* ---------- 정산일 알림 (2026-11-04 로터스) ----------
+   정산·입금일 = 그 주(토~금) 다음 주 금요일(토요일 + 13일), 본사가 날짜를 바꾸면 그 날.
+   오늘이 정산일인 주가 있고, 본사 입금액이 0이 아니고, 본사가 아직 '판매자 입금'을 체크하지 않았으면 맨 위에 띄움 */
+async function loadPayBanner(){
+  const box = $("#pay-banner");
+  const today = ymd(new Date());
+  const defaultWeek = ymd(addDays(parseYmd(today), -13));      // 오늘이 기본 정산일인 주의 토요일
+  const { data: checks } = await sb.from("seller_week_checks").select("*").eq("seller", mySeller);
+  const ck = checks || [];
+  const weeks = new Set(ck.filter(c => c.paid_date === today).map(c => c.week_start));
+  const dflt = ck.find(c => c.week_start === defaultWeek);
+  if(!dflt || !dflt.paid_date || dflt.paid_date === today) weeks.add(defaultWeek);
+  const items = [];
+  for(const wk of [...weeks].sort()){
+    const c = ck.find(x => x.week_start === wk) || {};
+    if(c.seller_paid) continue;
+    const { data } = await sb.from("seller_weekly").select("*").eq("seller", mySeller).eq("week_start", wk);
+    const amt = Number(((data || [])[0] || {}).hq_deposit) || 0;
+    if(!amt) continue;
+    const s = parseYmd(wk), e = addDays(s, 6);
+    items.push({ wk, text: `${md(s)}(토)~${md(e)}(금) 판매에 대한 정산입니다. 본사 입금액 <span class="amt">${won(amt)}</span>을 확인하시고 입금 바랍니다.` });
+  }
+  box.innerHTML = items.length
+    ? `<div class="paybanner" data-wk="${items[0].wk}">🔔 <b>오늘은 정산일입니다.</b><br>${items.map(x => x.text).join("<br>")}</div>`
+    : "";
+  const b = box.querySelector(".paybanner");
+  if(b) b.onclick = () => { weekStart = parseYmd(b.dataset.wk); loadWeek(); };
+}
+
+/* ---------- 이번 주 합계·주문 목록 ---------- */
+$("#wk-prev").onclick = () => { weekStart = addDays(weekStart, -7); loadWeek(); };
+$("#wk-next").onclick = () => { weekStart = addDays(weekStart, 7); loadWeek(); };
+document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+  listFilter = b.dataset.f;
+  document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b));
+  renderList();
+});
+
+async function loadWeek(quiet){
+  const ws = ymd(weekStart), we = ymd(addDays(weekStart, 6));
+  const thisWeek = ymd(saturdayOf(new Date())) === ws;
+  $("#wk-label").textContent = thisWeek ? "이번 주" : (ymd(saturdayOf(addDays(new Date(), -7))) === ws ? "지난주" : md(weekStart) + " 주");
+  $("#wk-range").textContent = md(weekStart) + "(토) ~ " + md(addDays(weekStart, 6)) + "(금)";
+  document.querySelector(".listhead h2").firstChild.textContent = (thisWeek ? "이번 주" : "이 주") + " 주문 ";
+
+  const [o, w, ck] = await Promise.all([
+    sb.from("seller_order_settle").select("*").eq("seller", mySeller).gte("order_date", ws).lte("order_date", we).order("seq", { ascending: false }),
+    sb.from("seller_weekly").select("*").eq("seller", mySeller).eq("week_start", ws),
+    sb.from("seller_week_checks").select("*").eq("seller", mySeller).eq("week_start", ws),
+  ]);
+  // 정산·입금일: 본사가 정한 날, 없으면 다음 주 금요일(주 시작 토요일 + 13일)
+  const chk = (ck && ck.data && ck.data[0]) || {};
+  const pay = chk.paid_date ? parseYmd(chk.paid_date) : addDays(weekStart, 13);
+  $("#s-pay").innerHTML = esc(md(pay) + "(" + DOW[pay.getDay()] + ")")
+    + (chk.seller_paid ? ' <span style="color:var(--ok);font-size:.85rem;">· 본사 입금 확인됨</span>' : "");
+  if(o.error){ if(!quiet) toast("주문을 불러오지 못했습니다: " + o.error.message); return; }
+  orders = o.data || [];
+  const s = (w.data && w.data[0]) || {};
+  $("#s-hq").textContent = won(s.hq_deposit);
+  $("#s-sale").textContent = won(s.main_sale);
+  $("#s-com").textContent = won(s.commission);
+  $("#s-trial").textContent = won(s.trial_supply);
+  $("#s-tcnt").textContent = s.trial_count || 0;
+  $("#s-gift").textContent = won(s.gift_supply);
+  $("#s-ship").textContent = won(s.extra_ship);
+  $("#s-ret").textContent = won(s.return_fee);
+  $("#s-ret-row").classList.toggle("hide", !Number(s.return_fee));
+  $("#s-ref").textContent = (s.refund_count || 0) + "건 (위 금액에서 뺐습니다)";
+  $("#s-ref-row").classList.toggle("hide", !Number(s.refund_count));
+  renderList();
+}
+
+function itemsText(o){
+  const parts = [];
+  if(o.product_code){
+    const p = productMap[o.product_code];
+    parts.push(esc(p ? p.name : o.product_code) + " × " + (o.qty || 1)
+      + (o.is_gift ? '<span class="gift">선물</span>' : ` · <span class="num">${won(o.sale_amount)}</span>`));
+  }
+  if(o.trial_code){
+    const t = productMap[o.trial_code];
+    parts.push(esc(t ? t.name : o.trial_code) + " × " + (o.trial_qty || 1));
+  }
+  if(o.gift_code){
+    const g = productMap[o.gift_code];
+    parts.push('<span class="gift">선물</span> ' + esc(g ? g.name : o.gift_code) + " × " + (o.gift_qty || 1));
+  }
+  if(Number(o.extra_ship)) parts.push('<span style="color:var(--ink-dim);">추가 배송비 ' + won(o.extra_ship) + "</span>");
+  return parts.join("<br>");
+}
+
+const WAITING = ["접수", "처리중"];
+function renderList(){
+  const list = listFilter === "wait" ? orders.filter(o => WAITING.includes(o.status)) : orders;
+  $("#l-cnt").textContent = list.length + "건";
+  if(!list.length){ $("#list").innerHTML = `<div class="empty">${listFilter === "wait" ? "발송 전 주문이 없습니다." : "이 주에 적은 주문이 없습니다."}</div>`; return; }
+  $("#list").innerHTML = list.map(o => {
+    const d = parseYmd(o.order_date);
+    const track = o.tracking_no
+      ? `<div class="track">송장 <b>${esc(o.tracking_no)}</b><button data-copy="${esc(o.tracking_no)}">복사</button></div>`
+      : (o.status === "취소" ? "" : `<div class="track none">송장번호는 발송되면 여기에 나옵니다</div>`);
+    const refund = (o.status === "환불요청" || o.status === "환불완료")
+      ? `<div class="refund">${o.status === "환불요청" ? "환불 요청함" : "환불 완료" + (o.refunded_at ? " (" + md(parseYmd(o.refunded_at)) + ")" : "")} · ${esc(o.refund_reason || "")}${o.return_ship_fee ? " · 왕복배송비 " + won(o.return_ship_fee) : ""}</div>` : "";
+    const btn = WAITING.includes(o.status) ? "고치기·취소" : o.status === "발송" ? "환불 요청" : "자세히";
+    return `<div class="card ${o.status === "취소" ? "cancel" : ""}">
+      <div class="r1"><div class="nm">${esc(o.name || "(성함 없음)")}<span class="dt">${md(d)}(${DOW[d.getDay()]})</span></div><span class="pill s${esc(o.status)}">${esc(o.status)}</span></div>
+      <div class="items">${itemsText(o)}</div>
+      ${track}${refund}${o.supplier_memo ? `<div class="req">공급사: ${esc(o.supplier_memo)}</div>` : ""}
+      <div class="money">
+        <div><small>판매자 수당</small><b class="num">${won(o.commission)}</b></div>
+        <div><small>체험+선물 공급가</small><b class="num">${won((o.trial_supply_total || 0) + (o.gift_supply_total || 0))}</b></div>
+        <div class="hq"><small>본사 입금액</small><b class="num">${won(o.hq_deposit)}</b></div>
+      </div>
+      <div class="foot"><span class="ono">${esc(o.order_no)}</span><button data-open="${esc(o.id)}">${btn}</button></div>
+    </div>`;
+  }).join("");
+}
+
+$("#list").addEventListener("click", async e => {
+  const c = e.target.closest("[data-copy]");
+  if(c){
+    try{ await navigator.clipboard.writeText(c.dataset.copy); toast("송장번호를 복사했습니다"); }
+    catch(_){ toast("복사가 안 되면 번호를 길게 눌러 복사해 주세요"); }
+    return;
+  }
+  const b = e.target.closest("[data-open]");
+  if(b) openSheet(orders.find(o => o.id === b.dataset.open));
+});
+
+/* ---------- 주문 적기·고치기 ---------- */
+function fillProductSelects(){
+  const mains = products.filter(p => p.kind === "main");
+  const lines = [...new Set(mains.map(p => p.line))];
+  $("#f-prod").innerHTML = `<option value="">본품 없음</option>` + lines.map(l =>
+    `<optgroup label="${esc(l)}">` + mains.filter(p => p.line === l).map(p =>
+      `<option value="${esc(p.code)}" ${p.active ? "" : "data-old=1"}>${esc(p.name)} · ${fmtInt(p.price)}원</option>`).join("") + `</optgroup>`).join("");
+  $("#f-trial").innerHTML = `<option value="">체험분 없음</option>` + products.filter(p => p.kind === "trial").map(p =>
+    `<option value="${esc(p.code)}" ${p.active ? "" : "data-old=1"}>${esc(p.name)} · ${fmtInt(p.price)}원</option>`).join("");
+  // 선물: 엔천 체험셋트·엔오플렉스 단품·천혈단 단품만 (상품표 giftable)
+  $("#f-gift").innerHTML = `<option value="">선물 없음</option>` + products.filter(p => p.giftable).map(p =>
+    `<option value="${esc(p.code)}">${esc(p.code === "T1" ? "엔천 체험셋트" : p.code === "NO1" ? "엔오플렉스 단품" : p.code === "CH1" ? "천혈단 단품" : p.name)}</option>`).join("");
+}
+function showOldOptions(keep){
+  // 판매 중지 상품(예: 천혈단 3박스)은 그 상품으로 적힌 옛 주문을 열 때만 보임
+  document.querySelectorAll("#sheet option[data-old]").forEach(o => { o.hidden = !keep.includes(o.value); o.disabled = !keep.includes(o.value); });
+}
+
+let saleTouched = false, tamtTouched = false;
+function autoSale(){
+  const p = productMap[$("#f-prod").value];
+  if(!saleTouched) $("#f-sale").value = p ? fmtInt(p.price * (toInt($("#f-qty").value) || 1)) : "";
+}
+function autoTamt(){
+  const t = productMap[$("#f-trial").value];
+  if(!tamtTouched) $("#f-tamt").value = t ? fmtInt(t.price * (toInt($("#f-tqty").value) || 1)) : "";
+}
+function snap(field, code, fallback){
+  // 고칠 때 상품을 그대로 두면 저장 당시 공급가로 계산
+  return editing && editing[field + "_code"] === code && editing[field + "_supply"] != null ? editing[field + "_supply"] : fallback;
+}
+function syncForm(){
+  const legacyGift = !!(editing && editing.is_gift);
+  const hasProd = !!$("#f-prod").value, hasTrial = !!$("#f-trial").value, hasGift = !!$("#f-gift").value;
+  $("#f-qty").disabled = !hasProd;
+  $("#f-sale-wrap").classList.toggle("hide", !hasProd || legacyGift);
+  $("#f-tqty").disabled = !hasTrial;
+  $("#f-tamt-wrap").classList.toggle("hide", !hasTrial);
+  $("#f-gqty").disabled = !hasGift;
+  // 미리 계산 (저장 후에는 서버가 같은 규칙으로 계산함)
+  const p = productMap[$("#f-prod").value], t = productMap[$("#f-trial").value], g = productMap[$("#f-gift").value];
+  const qty = toInt($("#f-qty").value) || 1, tqty = toInt($("#f-tqty").value) || 1, gqty = toInt($("#f-gqty").value) || 1;
+  const r = editing && editing.commission_rate != null ? Number(editing.commission_rate) : Number(rate.commission_rate);
+  const pSupply = editing && editing.product_code === $("#f-prod").value && editing.product_supply != null ? editing.product_supply : (p ? p.supply : 0);
+  const sale = hasProd && !legacyGift ? (toInt($("#f-sale").value) || 0) : 0;
+  const com = Math.round(sale * r);
+  const trialS = hasTrial ? snap("trial", $("#f-trial").value, t ? t.supply : 0) * tqty : 0;
+  const giftS = (hasGift ? snap("gift", $("#f-gift").value, g ? g.supply : 0) * gqty : 0) + (legacyGift && hasProd ? pSupply * qty : 0);
+  const ship = Number($("#f-ship").value) || 0;
+  $("#p-com").textContent = won(com);
+  $("#p-trial").textContent = won(trialS);
+  $("#p-gift").textContent = won(giftS);
+  $("#p-ship").textContent = won(ship);
+  $("#p-hq").textContent = won(sale - com + trialS + giftS + ship);
+}
+$("#f-prod").onchange = () => { saleTouched = false; autoSale(); syncForm(); };
+$("#f-qty").oninput = () => { autoSale(); syncForm(); };
+$("#f-sale").oninput = () => { saleTouched = true; const n = toInt($("#f-sale").value); $("#f-sale").value = n == null ? "" : fmtInt(n); syncForm(); };
+$("#f-trial").onchange = () => { tamtTouched = false; autoTamt(); syncForm(); };
+$("#f-tqty").oninput = () => { autoTamt(); syncForm(); };
+$("#f-tamt").oninput = () => { tamtTouched = true; const n = toInt($("#f-tamt").value); $("#f-tamt").value = n == null ? "" : fmtInt(n); };
+$("#f-gift").onchange = syncForm;
+$("#f-gqty").oninput = syncForm;
+$("#f-ship").onchange = syncForm;
+
+// 2026-11-24 유예: 2026-12-01 00:00 (한국 시각) 전까지만 새 주문
+const ORDER_CLOSE_AT = Date.parse("2026-12-01T00:00:00+09:00");
+const orderOpen = () => !blockedNew && Date.now() < ORDER_CLOSE_AT;
+if(!orderOpen()){
+  $("#btn-new").classList.add("hide");
+  $("#closed-note").textContent = "새 주문 접수는 마감되었습니다. 지금까지 적은 주문은 그대로 보실 수 있고, 고객 명단도 내려받으실 수 있습니다.";
+}
+$("#btn-new").onclick = () => orderOpen() ? openSheet(null) : toast("새 주문 접수는 마감되었습니다.");
+$("#f-close").onclick = closeSheet;
+
+function openSheet(o){
+  editing = o || null;
+  showErr("");
+  const ro = !!o && !WAITING.includes(o.status);
+  showOldOptions(o ? [o.product_code, o.trial_code].filter(Boolean) : []);
+  $("#f-title").textContent = !o ? "새 주문" : ro ? (o.status === "발송" ? "발송된 주문" : "주문 자세히") : "주문 고치기·취소";
+  $("#f-hint").textContent = !o ? "저장하면 주문번호가 정해지고, 바로 공급사에 보입니다."
+    : o.status === "발송" ? o.order_no + " · 발송된 주문은 고칠 수 없습니다. 환불은 아래 [환불 요청]으로 해 주세요."
+    : ro ? o.order_no + " · " + o.status + "된 주문입니다."
+    : o.order_no + " · 고친 내용은 기록으로 남습니다. 발송 전이라 취소할 수 있습니다.";
+  $("#f-date").value = o ? o.order_date : ymd(new Date());
+  $("#f-name").value = o ? (o.name || "") : "";
+  $("#f-phone").value = o ? (o.phone || "") : "";
+  $("#f-addr").value = o ? (o.address || "") : "";
+  $("#f-ship").value = String(o && o.extra_ship ? o.extra_ship : 0);
+  if(!$("#f-ship").value){   // 3,000·5,000이 아닌 옛 값
+    $("#f-ship").insertAdjacentHTML("beforeend", `<option value="${o.extra_ship}">${fmtInt(o.extra_ship)}원</option>`);
+    $("#f-ship").value = String(o.extra_ship);
+  }
+  $("#f-prod").value = o ? (o.product_code || "") : "";
+  $("#f-qty").value = o && o.qty ? o.qty : 1;
+  $("#f-sale").value = o && o.sale_amount != null ? fmtInt(o.sale_amount) : "";
+  $("#f-trial").value = o ? (o.trial_code || "") : "";
+  $("#f-tqty").value = o && o.trial_qty ? o.trial_qty : 1;
+  $("#f-tamt").value = o && o.trial_amount != null ? fmtInt(o.trial_amount) : "";
+  // 선물: 새로 고를 수 없음(상품표 giftable 모두 끔). 옛 주문에 적힌 선물만 보여 줌
+  $("#f-gift").querySelectorAll("option[data-keep]").forEach(x => x.remove());
+  if(o && o.gift_code && !$("#f-gift").querySelector(`option[value="${o.gift_code}"]`)){
+    const g = productMap[o.gift_code];
+    $("#f-gift").insertAdjacentHTML("beforeend", `<option value="${esc(o.gift_code)}" data-keep=1>${esc(o.gift_code === "T1" ? "엔천 체험셋트" : o.gift_code === "NO1" ? "엔오플렉스 단품" : o.gift_code === "CH1" ? "천혈단 단품" : (g ? g.name : o.gift_code))}</option>`);
+  }
+  $("#gift-sec").classList.toggle("hide", !(o && o.gift_code));
+  $("#f-gift").value = o ? (o.gift_code || "") : "";
+  $("#f-gqty").value = o && o.gift_qty ? o.gift_qty : 1;
+  $("#f-note").value = o ? (o.note || "") : "";
+  saleTouched = !!o; tamtTouched = !!o;
+  const sup = [];
+  if(o && o.supplier_memo) sup.push("공급사 메모: " + o.supplier_memo);
+  if(o && o.strip_qty) sup.push("검지지 " + o.strip_qty + "통");
+  $("#f-supplier").textContent = sup.join(" · ");
+  $("#f-supplier").classList.toggle("hide", !sup.length);
+  document.querySelectorAll("#sheet .wrap input, #sheet .wrap select, #sheet .wrap textarea").forEach(el => el.disabled = ro);
+  $("#f-save").classList.toggle("hide", ro);
+  // 취소: 발송 전(접수·처리중)만
+  $("#cancel-box").classList.toggle("hide", !(o && WAITING.includes(o.status)));
+  $("#f-cancel-order").classList.remove("hide");
+  $("#cancel-confirm").classList.add("hide");
+  // 환불 요청: 발송된 주문만
+  const canRefund = !!(o && o.status === "발송");
+  $("#refund-box").classList.toggle("hide", !canRefund);
+  document.querySelectorAll('input[name="rf-reason"]').forEach(x => { x.checked = false; x.disabled = !canRefund; });
+  $("#rf-fee").value = ""; $("#rf-fee").disabled = !canRefund;
+  $("#rf-fee-wrap").classList.add("hide");
+  const info = o && (o.status === "환불요청" || o.status === "환불완료")
+    ? (o.status === "환불요청" ? "환불 요청함" : "환불 완료" + (o.refunded_at ? " · " + o.refunded_at : "")) + " · 사유: " + (o.refund_reason || "") + (o.return_ship_fee ? " · 왕복배송비 " + won(o.return_ship_fee) : "")
+    : "";
+  $("#refund-info").textContent = info;
+  $("#refund-info").classList.toggle("hide", !info);
+  syncForm();
+  if(ro) ["#f-qty", "#f-tqty", "#f-gqty"].forEach(id => $(id).disabled = true);
+  $("#sheet").classList.remove("hide");
+  $("#sheet").scrollTop = 0;
+  document.body.style.overflow = "hidden";
+}
+function closeSheet(){ $("#sheet").classList.add("hide"); document.body.style.overflow = ""; editing = null; }
+
+$("#f-save").onclick = async () => {
+  const err = m => { showErr(m); };
+  const legacyGift = !!(editing && editing.is_gift);
+  const prod = $("#f-prod").value || null, trial = $("#f-trial").value || null, gift = $("#f-gift").value || null;
+  const row = {
+    order_date: $("#f-date").value,
+    name: $("#f-name").value.trim(),
+    phone: $("#f-phone").value.trim(),
+    address: $("#f-addr").value.trim(),
+    extra_ship: Number($("#f-ship").value) || 0,
+    product_code: prod,
+    qty: prod ? (toInt($("#f-qty").value) || 1) : null,
+    sale_amount: prod && !legacyGift ? toInt($("#f-sale").value) : null,
+    trial_code: trial,
+    trial_qty: trial ? (toInt($("#f-tqty").value) || 1) : null,
+    trial_amount: trial ? toInt($("#f-tamt").value) : null,
+    gift_code: gift,
+    gift_qty: gift ? (toInt($("#f-gqty").value) || 1) : null,
+    note: $("#f-note").value.trim() || null,
+  };
+  if(!row.order_date) return err("주문일을 넣어 주세요.");
+  if(!row.name) return err("성함을 넣어 주세요.");
+  if(!row.phone) return err("연락처를 넣어 주세요.");
+  if(!row.address) return err("주소를 넣어 주세요.");
+  if(!prod && !trial && !gift) return err("본품·체험분·선물 중 하나는 골라 주세요.");
+  if(prod && !legacyGift && !row.sale_amount) return err("본품 판매금액을 넣어 주세요. 선물용 주문은 받지 않습니다.");
+  $("#f-save").disabled = true;
+  let res;
+  if(editing){
+    res = await sb.from("seller_orders").update(row).eq("id", editing.id).select("order_no").single();
+  }else{
+    res = await sb.from("seller_orders").insert(row).select("order_no").single();
+  }
+  $("#f-save").disabled = false;
+  if(res.error) return err("저장하지 못했습니다: " + res.error.message);
+  const wasEdit = !!editing;
+  closeSheet();
+  toast(wasEdit ? "고쳤습니다" : "접수했습니다 · " + res.data.order_no);
+  weekStart = saturdayOf(parseYmd(row.order_date));
+  await loadWeek();
+};
+
+/* ---------- 주문취소 (발송 전) — 휴대폰 확인창 대신 화면 안에서 한 번 더 묻기 ---------- */
+$("#f-cancel-order").onclick = () => { $("#f-cancel-order").classList.add("hide"); $("#cancel-confirm").classList.remove("hide"); };
+$("#cancel-no").onclick = () => { $("#cancel-confirm").classList.add("hide"); $("#f-cancel-order").classList.remove("hide"); };
+$("#cancel-yes").onclick = async () => {
+  if(!editing) return;
+  $("#cancel-yes").disabled = true;
+  const { error } = await sb.from("seller_orders").update({ status: "취소" }).eq("id", editing.id).select("id").single();
+  $("#cancel-yes").disabled = false;
+  if(error){ showErr("취소하지 못했습니다: " + error.message); return; }
+  closeSheet(); toast("주문을 취소했습니다"); await loadWeek();
+};
+
+/* ---------- 환불 요청 (발송 후) ---------- */
+document.querySelectorAll('input[name="rf-reason"]').forEach(x => x.onchange = () => {
+  $("#rf-fee-wrap").classList.toggle("hide", x.value !== "고객 사유" || !x.checked);
+});
+$("#rf-fee").oninput = () => { const n = toInt($("#rf-fee").value); $("#rf-fee").value = n == null ? "" : fmtInt(n); };
+$("#rf-send").onclick = async () => {
+  if(!editing) return;
+  const reason = (document.querySelector('input[name="rf-reason"]:checked') || {}).value;
+  if(!reason){ showErr("환불 사유를 골라 주세요."); return; }
+  const fee = toInt($("#rf-fee").value);
+  if(reason === "고객 사유" && !fee){ showErr("고객 사유 환불은 손님에게 받을 왕복배송비를 적어 주세요."); return; }
+  $("#rf-send").disabled = true;
+  const { error } = await sb.from("seller_orders")
+    .update({ status: "환불요청", refund_reason: reason, return_ship_fee: reason === "고객 사유" ? fee : null })
+    .eq("id", editing.id).select("id").single();
+  $("#rf-send").disabled = false;
+  if(error){ showErr("환불 요청을 보내지 못했습니다: " + error.message); return; }
+  closeSheet(); toast("환불 요청을 보냈습니다"); await loadWeek();
+};
+
+boot();
+</script>
+</body>
+</html>

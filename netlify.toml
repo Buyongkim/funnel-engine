@@ -21,3 +21,66 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-cache"
+
+# 2026-12-18 팀 구조 복제: 팀과 같은 주소(/dd0/ 등)로도 열리게 — 팀 문자 틀·CRM의 링크를 그대로 쓰기 위해
+[[redirects]]
+  from = "/dd0/*"
+  to = "/letters/dd0/:splat"
+  status = 200
+[[redirects]]
+  from = "/dd1/*"
+  to = "/letters/dd1/:splat"
+  status = 200
+[[redirects]]
+  from = "/dd2/*"
+  to = "/letters/dd2/:splat"
+  status = 200
+[[redirects]]
+  from = "/dd3/*"
+  to = "/letters/dd3/:splat"
+  status = 200
+[[redirects]]
+  from = "/dd4/*"
+  to = "/letters/dd4/:splat"
+  status = 200
+[[redirects]]
+  from = "/dd5/*"
+  to = "/letters/dd5/:splat"
+  status = 200
+[[redirects]]
+  from = "/dd6/*"
+  to = "/letters/dd6/:splat"
+  status = 200
+[[redirects]]
+  from = "/dd7/*"
+  to = "/letters/dd7/:splat"
+  status = 200
+[[redirects]]
+  from = "/care-d0/*"
+  to = "/letters/care-d0/:splat"
+  status = 200
+[[redirects]]
+  from = "/hm-tvlast/*"
+  to = "/letters/hm-tvlast/:splat"
+  status = 200
+[[redirects]]
+  from = "/hm-ltr2/*"
+  to = "/letters/hm-ltr2/:splat"
+  status = 200
+[[redirects]]
+  from = "/hm-ltr3/*"
+  to = "/letters/hm-ltr3/:splat"
+  status = 200
+
+# CRM 화면이 팀 시트로 보내던 것은 보내지 않음(같은 사이트의 빈 주소로 받고 버림)
+[[redirects]]
+  from = "/crm/no-sheet"
+  to = "/404"
+  status = 404
+  force = true
+
+[[headers]]
+  for = "/crm-v1/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-cache"

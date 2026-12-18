@@ -1,62 +1,49 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>혈관체크</title><style>body{margin:0;background:#fff}img{max-width:100%;height:auto}</style>
 <script>
-/* ===== funnel-engine 연결 (2026-12-18) — 팀 서버로는 아무것도 보내지 않는다 ===== */
+/* ===== funnel-engine 연결 (2026-12-18 팀 구조 복제) =====
+   페이지는 팀과 같은 함수(page_result·page_name·page_tm·log_page_event·smart-endpoint …)를 이 사이트 Supabase에서 부른다.
+   주소 끝 ?demo=1 이면 서버로 보내지 않고 예시 손님(홍길동)으로 보여 준다. */
 (function(){
-  var H='https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/', K='sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf', PG='bloodcheck', TEL='010-9759-8289', ME='엔오건강연구소장 김윤';
+  var H='https://azbhmzpdkvmzpbgelazb.supabase.co', PG='bloodcheck', TEL='010-9759-8289', ME='엔오건강연구소장 김윤';
   var q=new URLSearchParams(location.search), DEMO=q.get('demo')==='1';
   if(DEMO&&!q.get('t')){ q.set('t','demo000000'); try{ history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash); }catch(e){} }
-  var T=q.get('t'); if(!T||!/^[0-9a-f]{10}$/.test(T)) T=(DEMO?'demo000000':null);
+  var T=q.get('t'); if(T&&!/^[A-Za-z0-9]{8,20}$/.test(T)) T=null;
   window.FE={page:PG,t:T,demo:DEMO,sent:[]};
+  if(!DEMO) return;
   var of=window.fetch?window.fetch.bind(window):null;
   function J(v){ return Promise.resolve(new Response(JSON.stringify(v),{status:200,headers:{'Content-Type':'application/json'}})); }
-  function call(fn,b){
-    if(DEMO||!of){ window.FE.sent.push({fn:fn,body:b}); return Promise.resolve(null); }
-    return of(H+fn,{method:'POST',keepalive:true,headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify(b)})
-      .then(function(r){ return r.status===204?null:r.json(); });
-  }
-  var A=['손발 차가움','손발 저림','다리 쥐','다리 부종','목·어깨 뻣뻣','오후 멍함','숨참·피로','단어 막힘'];
-  var B=['50세 이상','혈압 높다는 말 들음','콜레스테롤 높다는 말 들음','혈당 높다는 말 들음','흡연','운동 부족','짜고 기름진 식사','수면 부족·스트레스','가족력(혈압·심장·뇌혈관)'];
-  var DEMO_X={ok:true,name:'홍길동',score_flow:45,score_vessel:70,bp_med:true,
-    answers:{A:['가끔','없음','자주','없음','자주','없음','',''],B:['예','예','예','아니오','아니오','예','','','아니오']}};
-  var memo=null;
-  function letter(){ if(DEMO) return Promise.resolve(DEMO_X); if(!T) return Promise.resolve({ok:false});
-    return memo||(memo=call('fe_letter',{p_t:T,p_key:PG}).catch(function(){ return {ok:false}; })); }
-  function shape(x){   /* fe_letter 답 → 팀 page_result 모양 */
-    if(!x||!x.ok) return {ok:false};
-    var an=x.answers||{}, sym=[], cond=[];
-    (an.A||[]).forEach(function(v,i){ if((v==='자주'||v==='가끔')&&A[i]) sym.push({n:A[i],v:v}); });
-    (an.B||[]).forEach(function(v,i){ if(v==='예'&&B[i]) cond.push(B[i]); });
-    return {ok:true,name:x.name||'',lid:'',check:'완료',a:x.score_flow,b:x.score_vessel,type:x.type||'',
-      bpMed:x.bp_med===true?'예':x.bp_med===false?'아니오':'',bpMon:'',trial:'',sym:sym,cond:cond,page:'bloodcheck',tm:ME,tel:TEL};
-  }
-  function track(type,data){ if(T&&!DEMO) call('fe_track',{p_t:T,p_page:PG,p_type:type,p_data:data||{}}).catch(function(){}); }
-  window.FE.track=track;
+  var X={ok:true,name:'홍길동',lid:'',check:'완료',a:45,b:70,type:'',bpMed:'예',bpMon:'',trial:'',
+    sym:[{n:'손발 차가움',v:'가끔'},{n:'다리 쥐',v:'자주'},{n:'목·어깨 뻣뻣',v:'자주'}],cond:['50세 이상','혈압 높다는 말 들음','콜레스테롤 높다는 말 들음','운동 부족'],
+    page:'bloodcheck',by:'',sex:'',hm:'',tm:'김윤',tel:TEL};
   if(of) window.fetch=function(u,o){
     var s=(typeof u==='string')?u:(u&&u.url)||'';
-    if(s.indexOf('fe:')!==0) return of.apply(window,arguments);
-    if(s.indexOf('fe:rpc/')!==0) return J(null);   /* fe:fn/… = 팀 상담·전화 요청 창구 → 막음 */
-    var fn=s.slice(7), b={}; try{ b=JSON.parse((o&&o.body)||'{}'); }catch(e){}
-    if(fn==='page_result') return letter().then(function(x){ return J(shape(x)); });
-    if(fn==='page_name') return letter().then(function(x){ return J(x&&x.ok?x.name:null); });
-    if(fn==='ab_assign') return J('a');
-    if(fn==='log_page_event'){ var ev=String(b.p_event||'');
-      if(ev==='open') track('view',{}); else if(/^cta/.test(ev)) track('click',{ev:ev.slice(0,30)}); return J(null); }
-    return J(null);   /* page_tm·page_bank·momse_lookup·contact_to_customer·log_funnel_step 등: 이 사이트에 없음 → 빈 답 */
+    if(s.indexOf(H)!==0) return of.apply(window,arguments);
+    var b={}; try{ b=JSON.parse((o&&o.body)||'{}'); }catch(e){} window.FE.sent.push({u:s.slice(H.length),body:b});
+    if(/rpc\/page_result$/.test(s)) return J(X);
+    if(/rpc\/page_name$/.test(s)) return J(X.name);
+    if(/rpc\/page_tm$/.test(s)) return J({ok:true,tm:'김윤',tel:TEL});
+    if(/rpc\/ab_assign$/.test(s)) return J('a');
+    return J(null);   /* 미리보기: 기록·신청은 보내지 않음 */
   };
   if(navigator.sendBeacon){ var sb=navigator.sendBeacon.bind(navigator);
-    navigator.sendBeacon=function(u){ if(String(u||'').indexOf('fe:')===0) return true; return sb.apply(navigator,arguments); }; }
-  track('view',{});
-  /* 체험 페이지로 가는 링크에 손님 코드·편지 이름을 붙인다(열람·신청 기록용) */
+    navigator.sendBeacon=function(u){ if(String(u||'').indexOf(H)===0) return true; return sb.apply(navigator,arguments); }; }
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a'); if(!a) return; var h=a.getAttribute('href')||'';
+    if(/add-to-cart/.test(h)){ e.preventDefault(); alert('미리보기라 결제 화면으로 넘어가지 않습니다.'); } },true);
+})();
+</script>
+<script>
+/* 편지·체험 링크에 손님 코드(t)를 이어 붙인다 — 팀 페이지와 같은 기록이 이어지게 */
+(function(){
+  var FE=window.FE||{}, PG=FE.page;
   function link(){ Array.prototype.forEach.call(document.querySelectorAll('a[href^="/cheon-trial/"],a[href^="/hoechun-trial/"],a[href^="/letters/"]'),function(a){
       if(a.getAttribute('data-fe')) return; a.setAttribute('data-fe','1');
       var h=a.getAttribute('href'), i=h.indexOf('#'), hash=i>=0?h.slice(i):'', p=i>=0?h.slice(0,i):h;
-      var add=(/trial/.test(p)?'from='+encodeURIComponent(PG):'')+(T&&!DEMO?(/trial/.test(p)?'&':'')+'t='+T:'')+(DEMO?(/trial/.test(p)||T?'&':'')+'demo=1':'');
+      if(/[?&]t=/.test(p)) return;
+      var add=(/trial/.test(p)?'from='+encodeURIComponent(PG):'')+(FE.t&&!FE.demo?(/trial/.test(p)?'&':'')+'t='+FE.t:'')+(FE.demo?(/trial/.test(p)||FE.t?'&':'')+'demo=1':'');
       if(add) a.setAttribute('href',p+(p.indexOf('?')>=0?'&':'?')+add.replace(/^&/,'')+hash); }); }
   document.addEventListener('DOMContentLoaded',link); window.addEventListener('load',link);
-  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a'); if(!a) return; var h=a.getAttribute('href')||'';
-    if(/add-to-cart/.test(h)){ track('click',{a:'buy'}); if(DEMO){ e.preventDefault(); alert('미리보기라 결제 화면으로 넘어가지 않습니다.'); } }
-    else if(/^tel:/.test(h)) track('click',{a:'tel'}); else if(/trial/.test(h)) track('click',{a:'trial'}); link(); },true);
+  document.addEventListener('click',link,true);
 })();
 </script>
 </head><body>
@@ -239,28 +226,6 @@ body{background:#fff!important;overflow-x:hidden}
 </style>
 <script>
 (function(){
-
-/* ===== funnel-engine 연결 (2026-12-09) ===== */
-var FE={URL:'https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/',KEY:'sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf',PRODUCT:'eno-hyeolmaek',PAGE:'bloodcheck',TEST:/[?&]fe_test=1/.test(location.search)};
-function feRpc(fn,body){
-  if(FE.TEST){ try{ console.log('[시험: 서버 전송 막음]',fn,body); }catch(e){} window.__feSent=(window.__feSent||[]).concat([{fn:fn,body:body}]); return Promise.resolve({ok:true,test:true}); }
-  return fetch(FE.URL+fn,{method:'POST',keepalive:true,headers:{'apikey':FE.KEY,'Authorization':'Bearer '+FE.KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})
-    .then(function(r){ return r.status===204?null:r.json(); });
-}
-function feUtm(){   /* 광고 경로: 처음 들어온 주소의 utm 을 이 창 동안 기억 */
-  var q=new URLSearchParams(location.search), o={};
-  ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){
-    var v=q.get(k); try{ if(v) sessionStorage.setItem('fe_'+k,v); else v=sessionStorage.getItem('fe_'+k); }catch(e){}
-    if(v) o[k]=String(v).slice(0,100); });
-  try{ var r=sessionStorage.getItem('fe_ref'); if(r==null){ r=document.referrer||''; sessionStorage.setItem('fe_ref',r); } if(r) o.referrer=r.slice(0,300); }catch(e){}
-  return o;
-}
-function feAnon(){   /* 이름 모르는 방문 번호(기기마다 하나) */
-  var mk=function(){ var c='abcdefghijklmnopqrstuvwxyz0123456789',x=''; for(var j=0;j<20;j++) x+=c.charAt(Math.floor(Math.random()*36)); return x; };
-  try{ var a=localStorage.getItem('fe_anon'); if(!a){ a=mk(); localStorage.setItem('fe_anon',a); } return a; }catch(e){ return window.__feAnon||(window.__feAnon=mk()); }
-}
-feUtm();
-/* ========================================== */
 /* ================== ① 여기만 채우세요 ================== */
 var CONFIG = {
   KAKAO_JS_KEY: '8944a4ae9ce6d3febdb08d5123c09b96',   // JavaScript 키 (채널 추가 창용)
@@ -386,14 +351,14 @@ function abArm(){
 }
 function abTm(){   /* B: 담당 상담사 이름·번호 — 접수 직후 배정되므로 몇 번 물어봄(체험 페이지와 같은 창구) */
   if(S.tmAsk||!S.lead||!S.lead.lid) return; S.tmAsk=true;
-  var ld=S.lead.lid, tries=0, H={'apikey':'','Authorization':'Bearer ','Content-Type':'application/json'};
+  var ld=S.lead.lid, tries=0, H={'apikey':'sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf','Authorization':'Bearer sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf','Content-Type':'application/json'};
   function again(){ if(++tries<10) setTimeout(poll,2500); }
   function poll(){
-    fetch('fe:rpc/page_tm',{method:'POST',headers:H,body:JSON.stringify({p_lid:ld,p_t:'',p_ph:''})})
+    fetch('https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/page_tm',{method:'POST',headers:H,body:JSON.stringify({p_lid:ld,p_t:'',p_ph:''})})
       .then(function(r){return r.json();}).then(function(tm){
         if(typeof tm!=='string'||!tm){ again(); return; }
         S.tmName=tm; try{ render(); }catch(e){}
-        return fetch('fe:rpc/page_bank',{method:'POST',headers:H,body:JSON.stringify({p_tm:tm,p_lid:ld,p_t:''})})
+        return fetch('https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/page_bank',{method:'POST',headers:H,body:JSON.stringify({p_tm:tm,p_lid:ld,p_t:''})})
           .then(function(r){return r.json();}).then(function(j){ if(j&&j.tel&&j.tel_tm===tm){ S.tmTel='010-9759-8289'; try{ render(); }catch(e){} } });
       }).catch(again);
   }
@@ -429,7 +394,7 @@ function trArm(){
   var f=new URLSearchParams(location.search).get('vctr'), v;
   if(f==='g'||f==='n') v=f;
   else { v=ls('vc_tr_arm'); if(v!=='g'&&v!=='n'){ v=Math.random()<0.5?'g':'n'; ls('vc_tr_arm',v); } }
-  v='g';   /* funnel-engine: 한 번 눌러 신청(상담사 전화)은 끔 */
+  if(v==='n'&&!(S.lead&&S.lead.lid)) v='g';
   S.trArm=v; return v;
 }
 /* 2026-12-09 로터스 "버튼 없이 바로 보게, 맥압에서처럼": 결과 바로 밑에 혈관 회춘 체험(/hoechun-trial/, WPCode 1056)을 그대로 이어 보여 줌.
@@ -474,7 +439,7 @@ function mapHTML(from){
 }
 function mapMount(from){
   hcHide();
-  if(!app.__mapev){ app.__mapev=1; app.addEventListener('click',function(e){ var a=e.target.closest('[data-map]'); if(!a) return; try{ vcFunnel('map:'+a.getAttribute('data-map')); }catch(_e){} try{ var mk=a.getAttribute('data-map'), mid=(S.lead&&S.lead.lid)||S.cc||(typeof tk!=='undefined'&&tk)||''; if(mid&&/^[A-Za-z0-9]{8,20}$/.test(mid)){ fetch('fe:rpc/log_page_event',{method:'POST',keepalive:true,headers:{'apikey':'','Content-Type':'application/json'},body:JSON.stringify({p_t:mid,p_page:'bloodcheck',p_event:'map:'+mk,p_sid:window.__vcSid||('m'+Date.now()),p_extra:{from:'result'}})}).catch(function(){}); } }catch(_e){} /* 2026-12-13 두 버튼 손님별 기록(page_events) */ try{ if(window.clarity) clarity('event','map_'+a.getAttribute('data-map')); }catch(_e){} }); }
+  if(!app.__mapev){ app.__mapev=1; app.addEventListener('click',function(e){ var a=e.target.closest('[data-map]'); if(!a) return; try{ vcFunnel('map:'+a.getAttribute('data-map')); }catch(_e){} try{ var mk=a.getAttribute('data-map'), mid=(S.lead&&S.lead.lid)||S.cc||(typeof tk!=='undefined'&&tk)||''; if(mid&&/^[A-Za-z0-9]{8,20}$/.test(mid)){ fetch('https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/log_page_event',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf','Content-Type':'application/json'},body:JSON.stringify({p_t:mid,p_page:'bloodcheck',p_event:'map:'+mk,p_sid:window.__vcSid||('m'+Date.now()),p_extra:{from:'result'}})}).catch(function(){}); } }catch(_e){} /* 2026-12-13 두 버튼 손님별 기록(page_events) */ try{ if(window.clarity) clarity('event','map_'+a.getAttribute('data-map')); }catch(_e){} }); }
 }
 function mapHide(){}
 function hcHide(){ var b=document.getElementById('hc-box'); if(b) b.style.display='none'; var p=document.getElementById('hc-pfloat'); if(p) p.style.display='none'; }
@@ -762,7 +727,7 @@ function render(){ vcTrack();
     h=judge4(r);   /* 2026-12-10 로터스 '판정만 그래프로, 바로 체험 유도': 옛 유형 상자·혈류/혈관 비율·게이지·기준 줄 대신 */
     /* 2026-12-07 로터스 "판정표 위로": 체험 다리 상자를 판정표보다 먼저 — 다리 상자가 나오는 결과에서는 판정표를 상자·전화 상자 뒤로 */
     var tblH=(r.aa&&r.aa.length)?table(r):'', tblLate=false;   /* 2026-12-09 로터스: 판정표는 결과(두 점수) 바로 아래. 옛 조건: !!(T.offer&&!W2&&!/^[BC]$/.test(abArm()||'')) */
-    var HCON=!!(T.offer&&!W2&&!/^[BC]$/.test(abArm()||'')); S.hcOn=false;   /* 2026-12-09 로터스 '버튼 없이 바로': 옛 체험 다리가 나오던 손님에게 결과 끝에 혈관 회춘 체험(hcMount) */
+    var HCON=!!(T.offer&&!W2&&!/^[BC]$/.test(abArm()||'')); S.hcOn=HCON;   /* 2026-12-09 로터스 '버튼 없이 바로': 옛 체험 다리가 나오던 손님에게 결과 끝에 혈관 회춘 체험(hcMount) */
     if(false&&!tblLate) h+=tblH;   /* 2026-12-10 로터스 '판정만': 신호표 뺌 */
     if(S.back&&S.tk){ h+='<a class="vc-btn" style="background:#2b2b2b" href="https://enohealth.co.kr/'+S.back+'/?t='+S.tk+'&back=1">📖 읽던 이야기로 돌아가기 →</a>'; }
 
@@ -965,7 +930,7 @@ function judge4(r){   /* 2026-12-10 로터스: 점수가 무엇을 가늠하는�
       else if(a==='pkd'){ JD4P.d=+b.getAttribute('data-v'); JD4P.s=null; }
       else if(a==='pks'){ JD4P.s=+b.getAttribute('data-v'); }
       else if(a==='pkok'){ if(JD4P.sent) return; var Dd=jd4Days()[JD4P.d], sl=JD4SL[JD4P.s]; if(!Dd||!sl) return; JD4P.when=Dd.md+' '+sl[1];
-        var U='fe:fn/smart-endpoint', bodyJ=JSON.stringify({kind:'consult', lid:lidJ, t:'', extra:{call:'request', call_from:(dcJ?'trial_dc':'cheon_trial'), dc:(dcJ?'1':''), call_when:JD4P.when, call_date:Dd.ymd, call_slot:sl[0]+'-'+(sl[0]+1)}}), okJ=false;
+        var U='https://azbhmzpdkvmzpbgelazb.supabase.co/functions/v1/smart-endpoint', bodyJ=JSON.stringify({kind:'consult', lid:lidJ, t:'', extra:{call:'request', call_from:(dcJ?'trial_dc':'cheon_trial'), dc:(dcJ?'1':''), call_when:JD4P.when, call_date:Dd.ymd, call_slot:sl[0]+'-'+(sl[0]+1)}}), okJ=false;
         try{ okJ=navigator.sendBeacon&&navigator.sendBeacon(U,new Blob([bodyJ],{type:'text/plain'})); }catch(_e){} if(!okJ){ try{ fetch(U,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:bodyJ}); }catch(_e){} }
         JD4P.sent=true; try{ if(window.clarity) clarity('event','jd4_pkok'); if(window.gtag) gtag('event','jd4_pkok'); }catch(_e){} }
       else return;
@@ -1037,12 +1002,13 @@ function gauge2(t,sub,v,lv,mean){
 function send(name,phone,method){
   var r=score();
   try{ if(window.gtag) gtag('event','generate_lead',{method:method}); if(window.fbq) fbq('track','Lead'); }catch(e){}
-  var p=feUtm();
-  p.product=FE.PRODUCT; p.page=FE.PAGE; p.name=name; p.phone=phone; p.method=method;
-  p.consent=!!S.consent.h; p.marketing=true;   /* 결과를 받으면 상담·혜택 안내 동의(화면 문구 그대로) */
-  p.score_a=r.a; p.score_b=r.b; p.type=r.type; p.bp_med=r.bpMed; p.anon_id=feAnon();
-  p.answers={A:r.aa,B:r.bb,age_band:(S.ans[9]!==undefined?AGE_TXT[S.ans[9]]:'')};
-  feRpc('fe_submit_check',{p:p}).then(function(j){ if(j&&j.lead) S.feLead=j.lead; }).catch(function(){});
+  try{
+    fetch(/* 2026-10-19(3단계) Supabase 창구 */'https://azbhmzpdkvmzpbgelazb.supabase.co/functions/v1/smart-endpoint',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({lid:S.lead?S.lead.lid:'',name:name,phone:phone,method:method,notify:method==='문자'?'문자':'카카오톡',channel:S.channel||'',
+        scoreA:r.a,scoreB:r.b,type:TYPES[r.type].nm,
+        bpMed:r.bpMed,bpMonitor:r.bpMon,source:S.source,ad:vcAdTag(),extra:(function(){ var e={}; if(abArm()) e.result_ab=abArm(); if(new URLSearchParams(location.search).get('v')==='dc'||location.pathname.indexOf('/bloodcheck2')===0) e.ab_dc='dc';   /* 2026-12-09 A/B: 할인 버전으로 들어온 체크 표시 */ if(location.pathname.indexOf('/bloodcheck3')===0) e.landing='bloodcheck3';   /* 2026-12-18 맥압 첫 화면(/bloodcheck3/)으로 들어온 체크 표시 */ if(S.ans[9]!==undefined) e.age_band=AGE_TXT[S.ans[9]]; return Object.keys(e).length?e:undefined; })(),
+        marketing:S.direct?'동의':(S.lead?'':(S.consent.m?'동의':'미동의')),answersA:r.aa,answersB:r.bb})});
+  }catch(e){}
 }
 function done(name,phone,method){
   if(name) S.name=name;
@@ -1115,8 +1081,8 @@ app.addEventListener('click',function(e){
     try{ if(window.gtag) gtag('event', a==='callok'?'vc_callok':'vc_letteronly'); if(window.clarity) clarity('event', a==='callok'?'vc_callok':'vc_letteronly'); }catch(e){}
     if(a==='callok' && S.lead && S.lead.lid){
       var bodyC=JSON.stringify(S.ab==='C'?{kind:'consult', lid:S.lead.lid, t:'', extra:cExtra()}:{kind:'consult', lid:S.lead.lid, t:''}), okC=false;
-      try{ okC = navigator.sendBeacon && navigator.sendBeacon('fe:fn/smart-endpoint', new Blob([bodyC],{type:'text/plain'})); }catch(e){}
-      if(!okC){ try{ fetch('fe:fn/smart-endpoint',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:bodyC}); }catch(e){} }
+      try{ okC = navigator.sendBeacon && navigator.sendBeacon('https://azbhmzpdkvmzpbgelazb.supabase.co/functions/v1/smart-endpoint', new Blob([bodyC],{type:'text/plain'})); }catch(e){}
+      if(!okC){ try{ fetch('https://azbhmzpdkvmzpbgelazb.supabase.co/functions/v1/smart-endpoint',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:bodyC}); }catch(e){} }
     }
     render();
   }
@@ -1134,8 +1100,8 @@ app.addEventListener('click',function(e){
     if(S.lead && S.lead.lid){
       var exT=armT==='C'?cExtra():{}; exT.call='tel'; exT.call_from=armT;
       var bodyT=JSON.stringify({kind:'consult', lid:S.lead.lid, t:'', extra:exT}), okT=false;
-      try{ okT = navigator.sendBeacon && navigator.sendBeacon('fe:fn/smart-endpoint', new Blob([bodyT],{type:'text/plain'})); }catch(e){}
-      if(!okT){ try{ fetch('fe:fn/smart-endpoint',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:bodyT}); }catch(e){} }
+      try{ okT = navigator.sendBeacon && navigator.sendBeacon('https://azbhmzpdkvmzpbgelazb.supabase.co/functions/v1/smart-endpoint', new Blob([bodyT],{type:'text/plain'})); }catch(e){}
+      if(!okT){ try{ fetch('https://azbhmzpdkvmzpbgelazb.supabase.co/functions/v1/smart-endpoint',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:bodyT}); }catch(e){} }
     }
     setTimeout(render,600);
   }
@@ -1143,8 +1109,8 @@ app.addEventListener('click',function(e){
     if(S.trDone||!(S.lead&&S.lead.lid)) return; S.trDone=true;
     try{ if(window.gtag) gtag('event','trial_request',{entry:'check_1tap',value:23000,currency:'KRW'}); if(window.clarity) clarity('event','trial_request'); }catch(e){}
     var bodyR=JSON.stringify({kind:TR_KIND, lid:S.lead.lid, t:'', extra:{call:'trial_1tap', call_from:'trial_n', want:'혈맥 세트 5일분 '+CONFIG.TRIAL_PRICE}}), okR=false;
-    try{ okR = navigator.sendBeacon && navigator.sendBeacon('fe:fn/smart-endpoint', new Blob([bodyR],{type:'text/plain'})); }catch(e){}
-    if(!okR){ try{ fetch('fe:fn/smart-endpoint',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:bodyR}); }catch(e){} }
+    try{ okR = navigator.sendBeacon && navigator.sendBeacon('https://azbhmzpdkvmzpbgelazb.supabase.co/functions/v1/smart-endpoint', new Blob([bodyR],{type:'text/plain'})); }catch(e){}
+    if(!okR){ try{ fetch('https://azbhmzpdkvmzpbgelazb.supabase.co/functions/v1/smart-endpoint',{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:bodyR}); }catch(e){} }
     render();
   }
   else if(a==='nextok'){ S.nextOk=true; try{ if(window.gtag) gtag('event','vc_nextok'); }catch(e){} render(); }
@@ -1258,7 +1224,8 @@ function vcTrack(){ try{ var seen=window.__vcSeen=window.__vcSeen||{}; var k=S.s
 function vcFunnel(k){ try{
   if(!window.__vcSid){ var ch='abcdefghijklmnopqrstuvwxyz0123456789',x=''; for(var j=0;j<16;j++) x+=ch.charAt(Math.floor(Math.random()*36)); window.__vcSid=x;
     window.__vcSrc=S.cc?'code':(S.lead&&S.lead.lid?'lead':(String(S.source||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)||(document.referrer?'other':'direct'))); }
-  feRpc('fe_log_event',{p_anon_id:feAnon(),p_page:FE.PAGE,p_type:'step',p_data:{k:k,src:window.__vcSrc,dev:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'m':'d'}}).catch(function(){});
+  fetch('https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/log_funnel_step',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf','Content-Type':'application/json'},
+    body:JSON.stringify({p_page:'bloodcheck',p_step:k,p_sid:window.__vcSid,p_src:window.__vcSrc,p_dev:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'m':'d'})}).catch(function(){});
 }catch(e){} }
 /* 2026-12-07 로터스 "결과 화면에 기록 추가": 결과 화면에서 무엇을 봤고 무엇을 눌렀는지 익명으로 funnel_steps 에(이름·전화 없음). CRM [이탈 분석]
    ab:a·ab:b·ab:c·ab:x = 결과 화면 A/B/C(x = 다시 본 결과 등 나누지 않음) · ty:both·flow·vessel·good = 결과 유형
@@ -1284,7 +1251,7 @@ document.addEventListener('click',function(e){ try{
 /* 2026-10-29 문자 링크(m1·m2, utm_source=nocust_…)로 온 손님: 휴대폰 브라우저에서 카카오 로그인·2단계 인증에 막히지 않게 '문자로 받기'를 먼저 보여 줌(카카오는 아래 링크로) */
 S.manual=true; /* 2026-10-29: 모든 유입에서 문자 입력칸을 먼저 크게 보여주고, 카카오는 같은 크기 버튼으로 아래에 */
 /* 앞 페이지에서 넘어온 사람: ?lid=고객번호  (+ 앞 페이지가 localStorage 'eno_lead' 에 {lid,name} 저장) */
-var lid=null, lead=null;
+var lid=qs.get('lid'), lead=null;
 try{ lead=JSON.parse(ls('eno_lead')||'null'); }catch(e){}
 if(lid){ S.lead={lid:lid, name:(lead&&lead.lid===lid)?lead.name:''}; ss('vc_lead',JSON.stringify(S.lead)); }
 /* 유입랜딩에서 건강정보 동의까지 받고 온 경우(hc=1): 동의·채널 단계 없이 바로 결과 */
@@ -1293,16 +1260,16 @@ if(lid && (qs.get('hc')==='1' || /^K/.test(lid))){ S.consent.h=true; S.hc=true; 
 var rr=(qs.get('r')||'').match(/^(\d{1,3})-(\d{1,3})$/);
 var saved=null; try{ saved=JSON.parse(ss('vc_state')||'null'); }catch(e){}
 /* 육성 문자 링크: ?t=결과코드 → 마스터 시트에서 이름·점수를 불러와 그 사람 결과를 다시 보여줌 */
-var tk=null;
+var tk=qs.get('t');
 S.direct = !lid && !tk;   // 2026-10-22 고객번호·결과코드 없이 들어옴 = 광고에서 바로 온 손님
 /* 2026-11-26 명단 문자 링크(?c=손님코드): 이름·전화를 다시 묻지 않음. 고객관리 손님은 '내 결과 보기'를 누를 때 만듦(contact_to_customer) */
-var cc=null;
-function ccRpc(fn,cb,fail){ fetch('fe:rpc/'+fn,{method:'POST',headers:{'apikey':'','Authorization':'Bearer ','Content-Type':'application/json'},body:JSON.stringify({p_code:S.cc})}).then(function(r){return r.json();}).then(cb).catch(fail); }
+var cc=qs.get('c');
+function ccRpc(fn,cb,fail){ fetch('https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':'sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf','Authorization':'Bearer sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf','Content-Type':'application/json'},body:JSON.stringify({p_code:S.cc})}).then(function(r){return r.json();}).then(cb).catch(fail); }
 function ccDrop(){ S.cc=null; S.lead=null; S.direct=true; }
 /* 2026-12-02 로터스 "설문 문항 하나 하나 할때 마다 crm에 기록": 누군지 아는 손님(손님번호 lid 또는 명단 코드 ?c=)만, 답할 때마다 답한 데까지 조용히 저장.
    서버 bc_partial_save(sql/2026-12-02_bc_partial_save.sql): 체크를 마치지 않은 손님의 check_extra.bc_partial 에만 씀 → CRM '혈관체크 진행 중 n/18'·증상/위험요인 칩.
    결과 저장·문자·편지는 그대로(결과 보기 때). 링크 없이 바로 온 분은 이름·전화를 마지막에 받으므로 여기서는 저장 못 함. 실패해도 페이지는 그대로 */
-function bcPartialSave(){ return; try{
+function bcPartialSave(){ try{
   var lid=(S.lead&&S.lead.lid)||'', code=S.cc||''; if(!lid && !code) return;
   var a=[], b=[], med='', n=0;
   Q.forEach(function(q,i){ var v=S.ans[i]; if(v!==undefined) n++;
@@ -1310,7 +1277,7 @@ function bcPartialSave(){ return; try{
     else if(q.k==='age') b.push(v===undefined?'':(v>=1?'예':''));
     else if(q.s==='B') b.push(v===undefined?'':(v===2?'예':'아니오'));
     else if(q.k==='bpMed') med=v||''; });
-  fetch('fe:rpc/bc_partial_save',{method:'POST',keepalive:true,headers:{'apikey':'','Authorization':'Bearer ','Content-Type':'application/json'},
+  fetch('https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/bc_partial_save',{method:'POST',keepalive:true,headers:{'apikey':'sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf','Authorization':'Bearer sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf','Content-Type':'application/json'},
     body:JSON.stringify({p_code:code,p_lid:lid,p_part:{n:n,of:visList().length,a:a,b:b,bpMed:med}})}).catch(function(){});
 }catch(e){} }
 if(!lid && !tk && cc && /^[A-Za-z0-9]{8}$/.test(cc)){
@@ -1330,8 +1297,8 @@ function startFlow(){
 if(tk && /^[A-Za-z0-9]{8,20}$/.test(tk)){
   S.step='loading'; S.prep=true; render();
   /* 2026-10-20: 문자 링크(?t=) — Supabase에 먼저(1초 안), 안 되면 시트 */
-  var gasT = function(){ return fetch('fe:rpc/page_result',{method:'POST',headers:{'apikey':'','Authorization':'Bearer ','Content-Type':'application/json'},body:JSON.stringify({p_t:tk})}).then(function(r){return r.json();}); };
-  fetch('fe:rpc/page_check', {method:'POST', headers:{'apikey':'','Content-Type':'application/json'}, body: JSON.stringify({p_t: tk})})
+  var gasT = function(){ return fetch('https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/page_result',{method:'POST',headers:{'apikey':'sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf','Authorization':'Bearer sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf','Content-Type':'application/json'},body:JSON.stringify({p_t:tk})}).then(function(r){return r.json();}); };
+  fetch('https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/page_check', {method:'POST', headers:{'apikey':'sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf','Content-Type':'application/json'}, body: JSON.stringify({p_t: tk})})
     .then(function(r){return r.json();}).then(function(j){ return (j && j.ok) ? j : gasT(); }, function(){ return gasT(); }).then(function(j){
     if(j && j.ok){ S.lead={lid:j.lid,name:j.name}; S.name=j.name; S.consent.h=true; S.hc=true; }
     if(j && j.ok && j.a!=null && j.b!=null){

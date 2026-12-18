@@ -1,0 +1,21 @@
+-- 0012 팀(ENO2026) DB 구조 복제 — 2026-12-18 로터스 "funnel-engine을 팀 구조로 바꿔서 시작해"
+-- 이 파일은 기록용이다. 실제 DDL은 SQL 편집기로 팀 카탈로그에서 만들어 funnel-engine에 넣었고,
+-- 원문은 funnel-engine DB의 fe_import.ddl 표에 그대로 남아 있다(kind별: table·seq·constraint·index·rls·tgrant·
+-- func·fgrant·view·trigger·policy·cron, body=팀 원문, fe_body=바꾼 뒤 실제로 실행한 문장, done=실행됨).
+--
+-- 옮긴 것: public 표 61개(백업표 bak·backup·_bk·bk_ 제외), 함수 182개, 보기 9개, 정책 59개, 트리거 39개, 권한.
+-- 손님 데이터는 옮기지 않음. 설정 줄만(fe_import.ddl kind='data'): auto_journeys 8 · auto_steps 63 · sms_templates 55 ·
+--   msg_templates 50 · send_landings 6 · order_products 25 · order_rates 1 · report_letter_since 8 · sms_settings 1.
+-- 바꾼 것(fe_import.fix): 생활관리연구소장 윤정 → 엔오건강연구소장 김윤, 생활관리연구소 → 엔오건강연구소,
+--   010-5663-5989 → 010-9759-8289, 윤정 → 김윤, 농협 302-1840-5159-21 박은규 → 302-0619-8594-41 김부용,
+--   enohealth.co.kr/ → newhealth.kr/ (주소 검사 정규식 포함), 팀 Supabase 주소·공개 키 → funnel-engine.
+--   함수: page_bank 계좌 → 김부용, crm_card_paid_to_order·seller_orders_for_sheet 판매자 '윤정' → '김부용',
+--   customers_force_tm 기본 담당 → 김윤, send_create·ad_body_problems '생활관리연구소' → '엔오건강연구소'.
+-- 켜짐 상태: 자동 문자 단계 63개 모두 '끔'(팀 원래 상태는 fe_import.orig_step_status), sms_settings.mode·hm_* = 'off',
+--   cron_key·daily_report_key·sync_settings 토큰은 새로 만듦. 크론은 아직 등록하지 않음(서버 함수·비밀값 뒤).
+-- 계정: app_users 김윤(admin) = 로터스 로그인, tm_profiles 김윤 010-9759-8289, order_sellers 김부용.
+-- 옛 funnel-engine 표·함수는 0011에서 fe_old 스키마로 옮겨 둠.
+--
+-- 되돌리기(새 구조 전체 버리고 옛 것으로):
+--   drop schema public cascade; create schema public; grant usage on schema public to anon, authenticated, service_role;
+--   그다음 0011 파일 머리의 되돌리기 줄(fe_old → public)을 실행.

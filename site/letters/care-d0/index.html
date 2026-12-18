@@ -1,62 +1,49 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>혈관체크 결과 편지</title><style>body{margin:0;background:#f4ede2}img{max-width:100%;height:auto}</style>
 <script>
-/* ===== funnel-engine 연결 (2026-12-18) — 팀 서버로는 아무것도 보내지 않는다 ===== */
+/* ===== funnel-engine 연결 (2026-12-18 팀 구조 복제) =====
+   페이지는 팀과 같은 함수(page_result·page_name·page_tm·log_page_event·smart-endpoint …)를 이 사이트 Supabase에서 부른다.
+   주소 끝 ?demo=1 이면 서버로 보내지 않고 예시 손님(홍길동)으로 보여 준다. */
 (function(){
-  var H='https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/', K='sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf', PG='care-d0', TEL='010-9759-8289', ME='엔오건강연구소장 김윤';
+  var H='https://azbhmzpdkvmzpbgelazb.supabase.co', PG='care-d0', TEL='010-9759-8289', ME='엔오건강연구소장 김윤';
   var q=new URLSearchParams(location.search), DEMO=q.get('demo')==='1';
   if(DEMO&&!q.get('t')){ q.set('t','demo000000'); try{ history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash); }catch(e){} }
-  var T=q.get('t'); if(!T||!/^[0-9a-f]{10}$/.test(T)) T=(DEMO?'demo000000':null);
+  var T=q.get('t'); if(T&&!/^[A-Za-z0-9]{8,20}$/.test(T)) T=null;
   window.FE={page:PG,t:T,demo:DEMO,sent:[]};
+  if(!DEMO) return;
   var of=window.fetch?window.fetch.bind(window):null;
   function J(v){ return Promise.resolve(new Response(JSON.stringify(v),{status:200,headers:{'Content-Type':'application/json'}})); }
-  function call(fn,b){
-    if(DEMO||!of){ window.FE.sent.push({fn:fn,body:b}); return Promise.resolve(null); }
-    return of(H+fn,{method:'POST',keepalive:true,headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify(b)})
-      .then(function(r){ return r.status===204?null:r.json(); });
-  }
-  var A=['손발 차가움','손발 저림','다리 쥐','다리 부종','목·어깨 뻣뻣','오후 멍함','숨참·피로','단어 막힘'];
-  var B=['50세 이상','혈압 높다는 말 들음','콜레스테롤 높다는 말 들음','혈당 높다는 말 들음','흡연','운동 부족','짜고 기름진 식사','수면 부족·스트레스','가족력(혈압·심장·뇌혈관)'];
-  var DEMO_X={ok:true,name:'홍길동',score_flow:45,score_vessel:70,bp_med:true,
-    answers:{A:['가끔','없음','자주','없음','자주','없음','',''],B:['예','예','예','아니오','아니오','예','','','아니오']}};
-  var memo=null;
-  function letter(){ if(DEMO) return Promise.resolve(DEMO_X); if(!T) return Promise.resolve({ok:false});
-    return memo||(memo=call('fe_letter',{p_t:T,p_key:PG}).catch(function(){ return {ok:false}; })); }
-  function shape(x){   /* fe_letter 답 → 팀 page_result 모양 */
-    if(!x||!x.ok) return {ok:false};
-    var an=x.answers||{}, sym=[], cond=[];
-    (an.A||[]).forEach(function(v,i){ if((v==='자주'||v==='가끔')&&A[i]) sym.push({n:A[i],v:v}); });
-    (an.B||[]).forEach(function(v,i){ if(v==='예'&&B[i]) cond.push(B[i]); });
-    return {ok:true,name:x.name||'',lid:'',check:'완료',a:x.score_flow,b:x.score_vessel,type:x.type||'',
-      bpMed:x.bp_med===true?'예':x.bp_med===false?'아니오':'',bpMon:'',trial:'',sym:sym,cond:cond,page:'bloodcheck',tm:ME,tel:TEL};
-  }
-  function track(type,data){ if(T&&!DEMO) call('fe_track',{p_t:T,p_page:PG,p_type:type,p_data:data||{}}).catch(function(){}); }
-  window.FE.track=track;
+  var X={ok:true,name:'홍길동',lid:'',check:'완료',a:45,b:70,type:'',bpMed:'예',bpMon:'',trial:'',
+    sym:[{n:'손발 차가움',v:'가끔'},{n:'다리 쥐',v:'자주'},{n:'목·어깨 뻣뻣',v:'자주'}],cond:['50세 이상','혈압 높다는 말 들음','콜레스테롤 높다는 말 들음','운동 부족'],
+    page:'bloodcheck',by:'',sex:'',hm:'',tm:'김윤',tel:TEL};
   if(of) window.fetch=function(u,o){
     var s=(typeof u==='string')?u:(u&&u.url)||'';
-    if(s.indexOf('fe:')!==0) return of.apply(window,arguments);
-    if(s.indexOf('fe:rpc/')!==0) return J(null);   /* fe:fn/… = 팀 상담·전화 요청 창구 → 막음 */
-    var fn=s.slice(7), b={}; try{ b=JSON.parse((o&&o.body)||'{}'); }catch(e){}
-    if(fn==='page_result') return letter().then(function(x){ return J(shape(x)); });
-    if(fn==='page_name') return letter().then(function(x){ return J(x&&x.ok?x.name:null); });
-    if(fn==='ab_assign') return J('a');
-    if(fn==='log_page_event'){ var ev=String(b.p_event||'');
-      if(ev==='open') track('view',{}); else if(/^cta/.test(ev)) track('click',{ev:ev.slice(0,30)}); return J(null); }
-    return J(null);   /* page_tm·page_bank·momse_lookup·contact_to_customer·log_funnel_step 등: 이 사이트에 없음 → 빈 답 */
+    if(s.indexOf(H)!==0) return of.apply(window,arguments);
+    var b={}; try{ b=JSON.parse((o&&o.body)||'{}'); }catch(e){} window.FE.sent.push({u:s.slice(H.length),body:b});
+    if(/rpc\/page_result$/.test(s)) return J(X);
+    if(/rpc\/page_name$/.test(s)) return J(X.name);
+    if(/rpc\/page_tm$/.test(s)) return J({ok:true,tm:'김윤',tel:TEL});
+    if(/rpc\/ab_assign$/.test(s)) return J('a');
+    return J(null);   /* 미리보기: 기록·신청은 보내지 않음 */
   };
   if(navigator.sendBeacon){ var sb=navigator.sendBeacon.bind(navigator);
-    navigator.sendBeacon=function(u){ if(String(u||'').indexOf('fe:')===0) return true; return sb.apply(navigator,arguments); }; }
-  track('view',{});
-  /* 체험 페이지로 가는 링크에 손님 코드·편지 이름을 붙인다(열람·신청 기록용) */
+    navigator.sendBeacon=function(u){ if(String(u||'').indexOf(H)===0) return true; return sb.apply(navigator,arguments); }; }
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a'); if(!a) return; var h=a.getAttribute('href')||'';
+    if(/add-to-cart/.test(h)){ e.preventDefault(); alert('미리보기라 결제 화면으로 넘어가지 않습니다.'); } },true);
+})();
+</script>
+<script>
+/* 편지·체험 링크에 손님 코드(t)를 이어 붙인다 — 팀 페이지와 같은 기록이 이어지게 */
+(function(){
+  var FE=window.FE||{}, PG=FE.page;
   function link(){ Array.prototype.forEach.call(document.querySelectorAll('a[href^="/cheon-trial/"],a[href^="/hoechun-trial/"],a[href^="/letters/"]'),function(a){
       if(a.getAttribute('data-fe')) return; a.setAttribute('data-fe','1');
       var h=a.getAttribute('href'), i=h.indexOf('#'), hash=i>=0?h.slice(i):'', p=i>=0?h.slice(0,i):h;
-      var add=(/trial/.test(p)?'from='+encodeURIComponent(PG):'')+(T&&!DEMO?(/trial/.test(p)?'&':'')+'t='+T:'')+(DEMO?(/trial/.test(p)||T?'&':'')+'demo=1':'');
+      if(/[?&]t=/.test(p)) return;
+      var add=(/trial/.test(p)?'from='+encodeURIComponent(PG):'')+(FE.t&&!FE.demo?(/trial/.test(p)?'&':'')+'t='+FE.t:'')+(FE.demo?(/trial/.test(p)||FE.t?'&':'')+'demo=1':'');
       if(add) a.setAttribute('href',p+(p.indexOf('?')>=0?'&':'?')+add.replace(/^&/,'')+hash); }); }
   document.addEventListener('DOMContentLoaded',link); window.addEventListener('load',link);
-  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a'); if(!a) return; var h=a.getAttribute('href')||'';
-    if(/add-to-cart/.test(h)){ track('click',{a:'buy'}); if(DEMO){ e.preventDefault(); alert('미리보기라 결제 화면으로 넘어가지 않습니다.'); } }
-    else if(/^tel:/.test(h)) track('click',{a:'tel'}); else if(/trial/.test(h)) track('click',{a:'trial'}); link(); },true);
+  document.addEventListener('click',link,true);
 })();
 </script>
 </head><body>
@@ -229,7 +216,7 @@ html,body{overflow-x:hidden}
 <script>
 (function(){
   var SHEET_URL='';
-  var SB='fe:rpc/page_tm', SB_KEY='';
+  var SB='https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/page_tm', SB_KEY='sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf';
   var app=document.getElementById('cr-app');
   
   function solo(){var el=app;while(el&&el.parentElement&&el!==document.body){var par=el.parentElement;Array.prototype.forEach.call(par.children,function(c){if(c!==el&&!/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(c.tagName))c.style.setProperty('display','none','important');});if(par!==document.body&&par!==document.documentElement){par.style.setProperty('padding-top','0','important');par.style.setProperty('margin-top','0','important');}el=par;}document.body.style.setProperty('background','#f4ede2','important');}
@@ -358,7 +345,7 @@ html,body{overflow-x:hidden}
     p2.innerHTML='<b>추신.</b> 편지는 문자로 보내 드립니다. 원하지 않으시면 문자 아래 <b>무료수신거부</b> 번호로 언제든 멈추실 수 있습니다.'; ps.appendChild(p2);
     $('hm-disc').classList.remove('hide');
   }
-  function load(n){ ((window.CR_PRE&&!n&&!BACK)?Promise.resolve(window.CR_PRE):fetch('fe:rpc/page_result',{method:'POST',headers:{'apikey':'','Authorization':'Bearer ','Content-Type':'application/json'},body:JSON.stringify({p_t:t})}).then(function(r){return r.json();})).then(function(j){
+  function load(n){ ((window.CR_PRE&&!n&&!BACK)?Promise.resolve(window.CR_PRE):fetch('https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/page_result',{method:'POST',headers:{'apikey':'sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf','Authorization':'Bearer sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf','Content-Type':'application/json'},body:JSON.stringify({p_t:t})}).then(function(r){return r.json();})).then(function(j){
     if(!j||!j.ok) return;
     if((j.a==null||j.b==null)&&BACK&&n<3) setTimeout(function(){ load(n+1); },2500);
     apply(j);
@@ -371,7 +358,7 @@ html,body{overflow-x:hidden}
 (function(){
   var PG='care-d0';
   var t=new URLSearchParams(location.search).get('t'); if(!t||!/^[A-Za-z0-9]{8,20}$/.test(t)) return;
-  var U='fe:rpc/log_page_event', K='';
+  var U='https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/log_page_event', K='sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf';
   var sid='', ch='abcdefghijklmnopqrstuvwxyz0123456789'; for(var i=0;i<16;i++) sid+=ch.charAt(Math.floor(Math.random()*36));
   var done={};
   function log(ev,ex){ if(ev!=='dwell'){ if(done[ev]) return; done[ev]=1; }
