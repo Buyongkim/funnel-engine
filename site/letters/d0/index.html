@@ -85,7 +85,7 @@ html,body{overflow-x:hidden}
 </style>
 <div class="paper">
 
-  <div class="from"><span id="cr-from">엔오건강연구소장 김부용의 편지</span><span id="cr-date"></span></div>
+  <div class="from"><span id="cr-from">엔오건강연구소장 김윤의 편지</span><span id="cr-date"></span></div>
 
   <h1 id="cr-h1">혈압 수치만 믿다가<br>낭패 보는 분들이<br>의외로 많습니다</h1>
 
@@ -98,7 +98,7 @@ html,body{overflow-x:hidden}
   <div id="hm-intro" class="hide"></div>
 
   <p class="hi ck"><span class="cr-nm"></span>안녕하세요.</p>
-  <p class="ck"><span id="cr-who">혈관체크 결과를 보내 드린 엔오건강연구소장 김부용입니다.</span></p>
+  <p class="ck"><span id="cr-who">혈관체크 결과를 보내 드린 엔오건강연구소장 김윤입니다.</span></p>
 
   <p class="ck">혈관체크에 답해 주신 것을 한 줄 한 줄 읽다 보면, 혈압약을 드시면서도 마음 한편에 <b>불안과 궁금증</b>을 안고 계신 분들이 참 많습니다.<br>진료 시간은 짧고, 이미 처방을 받은 자리에서 더 여쭤보는 게 왠지 실례 같아서, 병원이나 약국에 속 시원히 묻지 못하시지요.</p>
   <p class="ck">그래서 제가 알게 된 것을, 같은 고민을 하시는 <span class="cr-nm2">분들께</span> 나눠 드리려고 합니다.<br>오늘은 <b>혈압이 높으신 분들</b>이 왜 <b>혈류와 혈관 건강을 함께</b> 챙겨야 하는지에 대한 이야기입니다.</p>
@@ -158,7 +158,7 @@ html,body{overflow-x:hidden}
 
   <div id="hm-next" class="hide"></div>
 
-  <div class="sign" id="cr-sign">엔오건강연구소장 김부용 드림</div>
+  <div class="sign" id="cr-sign">엔오건강연구소장 김윤 드림</div>
 
   <div class="ps">
     <p class="ck"><b>추신.</b> 저는 <span class="cr-nm3"></span>혈압 걱정 없이 건강하게 지내시기를 바랍니다.<br>그래서 체험을 하지 않으시더라도, 혈압 관리에 도움이 되는 이야기를 앞으로 문자로 보내 드리려고 합니다.<br>원하지 않으시면 문자 아래 <b>무료수신거부</b> 번호로 언제든 멈추실 수 있습니다.</p>
@@ -186,10 +186,10 @@ html,body{overflow-x:hidden}
   var TM=null, J=null;
   function tmShow(){
     if(!TM||app.classList.contains('hm')) return;
-    $('cr-from').textContent='엔오건강연구소장 김부용의 편지';
-    $('cr-who').innerHTML=(J&&J.page==='maekap'&&J.a==null?'맥압 체크':J&&J.page==='hyeolmaek-2027'?'혈맥 운세':'혈관체크')+' 결과를 보내 드린 <b>엔오건강연구소장 김부용</b>입니다.';   
-    $('cr-sign').textContent='엔오건강연구소장 김부용 드림';
-    if(J){ var dg='01097598289'; if(dg.length>=8){ var p=$('cr-tel'); p.innerHTML='📞 먼저 물어보고 싶으시면<br>엔오건강연구소장 김부용 · <a href="tel:'+dg+'">'+'010-9759-8289</a>'; p.classList.remove('hide'); } }
+    $('cr-from').textContent='엔오건강연구소장 김윤의 편지';
+    $('cr-who').innerHTML=(J&&J.page==='maekap'&&J.a==null?'맥압 체크':J&&J.page==='hyeolmaek-2027'?'혈맥 운세':'혈관체크')+' 결과를 보내 드린 <b>엔오건강연구소장 김윤</b>입니다.';   
+    $('cr-sign').textContent='엔오건강연구소장 김윤 드림';
+    if(J){ var dg='01097598289'; if(dg.length>=8){ var p=$('cr-tel'); p.innerHTML='📞 먼저 물어보고 싶으시면<br>엔오건강연구소장 김윤 · <a href="tel:'+dg+'">'+'010-9759-8289</a>'; p.classList.remove('hide'); } }
   }
   var tmDone=false, who=$('cr-who'), sign=$('cr-sign'), from=$('cr-from');
   who.style.visibility=sign.style.visibility=from.style.visibility='hidden';
@@ -253,7 +253,7 @@ html,body{overflow-x:hidden}
   
   function hmApply(j,nm,sa,sb){
     app.classList.add('hm');
-    var ME='엔오건강연구소장 김부용', n2=nm||'고객님';
+    var ME='엔오건강연구소장 김윤', n2=nm||'고객님';
     $('cr-from').textContent=ME+'의 편지';
     $('cr-h1').innerHTML=(nm?nm+'의<br>':'')+'혈맥 운세에 따라<br>먼저 편지를 드립니다';
     var h=j.hm||{}, low=Math.min(sa,sb), st=Math.max(1,Math.min(5,Math.round(low/20)));

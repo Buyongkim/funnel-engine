@@ -1,5 +1,5 @@
 """팀 혈관체크(/bloodcheck/, 2026-12-18 공개본)를 newhealth.kr/bloodcheck/ 에 복제한다. (12-09판은 build_bloodcheck.py)
-- 이름·서명: 엔오건강연구소장 김부용(편지와 같음), 번호 010-9759-8289. 결과 밑 체험 상자 = 카드 결제 + 체험 안내, 편지 목록 = /letters/dd0/.
+- 이름·서명: 엔오건강연구소장 김윤(편지와 같음), 번호 010-9759-8289. 결과 밑 체험 상자 = 카드 결제 + 체험 안내, 편지 목록 = /letters/dd0/.
 - 팀 서버(ENO2026·구글시트·카카오)로는 아무것도 보내지 않는다. 새 프로젝트 RPC 두 개만 쓴다.
 - 주소 끝에 ?fe_test=1 을 붙이면 서버 전송을 막고 콘솔·window.__feSent 에만 남긴다(시험용).
 실행: python3 scripts/build_bloodcheck.py   →  site/bloodcheck/index.html
@@ -96,7 +96,7 @@ rep("var cc=qs.get('c');", "var cc=null;")
 # 6-2) 결과 밑 팀 회춘 체험 페이지(enohealth.co.kr) 끼워 넣기 끄기 — 체험·주문은 4단계에서 이 사이트 것으로
 rep("S.hcOn=HCON;", "S.hcOn=false;")
 
-# 6-3) 윤정 관련 정보 → 김부용 (2026-12-18, 편지와 같은 이름)
+# 6-3) 윤정 관련 정보 → 김윤 (2026-12-18, 편지와 같은 이름)
 #   - 결과 화면 '한 번 눌러 신청(상담사 전화)'은 그대로 끔
 rep("if(v==='n'&&!(S.lead&&S.lead.lid)) v='g';", "v='g';   /* funnel-engine: 한 번 눌러 신청(상담사 전화)은 끔 */")
 rep_re(r"TRIAL_URL: '[^']*'", "TRIAL_URL: '/hoechun-trial/'")
@@ -110,8 +110,8 @@ rep_re(r"'<div class=\"lt-ap3\">.*?'<p class=\"lt-after\">",
 rep("'저는 <b>생활관리연구소장 윤정</b>입니다. <b>25,000명이 넘는 분들</b>을 상담해 왔습니다. '+", "'저는 <b>생활관리연구소장 윤정</b>입니다. '+")
 rep("그동안 25,000명이 넘는 분들을 상담하며 알게 된 것이 있습니다.</p>'+", "</p>'+")
 rep("'<p>25,000명을 상담하며<br>가장 많이 질문하신 일곱 가지를<br> 편지로 준비해 두었습니다.</p>'+", "'<p>많은 분들이 가장 많이 물으시는<br>일곱 가지를<br> 편지로 준비해 두었습니다.</p>'+")
-s = s.replace('생활관리연구소장 윤정', T.ME).replace('생활관리연구소 윤정', '엔오건강연구소 김부용')
-s = s.replace('생활관리연구소', '엔오건강연구소').replace('윤정', '김부용')
+s = s.replace('생활관리연구소장 윤정', T.ME).replace('생활관리연구소 윤정', '엔오건강연구소 김윤')
+s = s.replace('생활관리연구소', '엔오건강연구소').replace('윤정', '김윤')
 s = s.replace('010-5663-5989', T.TEL).replace('01056635989', T.TEL_D).replace('https://enokorea.kr/shop/p/1028', T.BUY)
 s = re.sub(r"(?<=SHEET_URL: )'https://script\.google\.com/[^']*'", "''", s)
 

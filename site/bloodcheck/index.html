@@ -3,7 +3,7 @@
 <script>
 /* ===== funnel-engine 연결 (2026-12-18) — 팀 서버로는 아무것도 보내지 않는다 ===== */
 (function(){
-  var H='https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/', K='sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf', PG='bloodcheck', TEL='010-9759-8289', ME='엔오건강연구소장 김부용';
+  var H='https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/', K='sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf', PG='bloodcheck', TEL='010-9759-8289', ME='엔오건강연구소장 김윤';
   var q=new URLSearchParams(location.search), DEMO=q.get('demo')==='1';
   if(DEMO&&!q.get('t')){ q.set('t','demo000000'); try{ history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash); }catch(e){} }
   var T=q.get('t'); if(!T||!/^[0-9a-f]{10}$/.test(T)) T=(DEMO?'demo000000':null);
@@ -406,7 +406,7 @@ function letterBox(r,la,lb){
   if(good) h+='<p class="lt-h">'+(nm?nm+', ':'')+'지금까지 혈관을 잘 지켜 오셨습니다.</p><p>다만 혈관은 나이와 함께 조용히 변합니다. 이 점수를 오래 지키시도록 돕고 싶습니다.</p>';
   else h+='<p class="lt-h">'+(nm?nm+', ':'')+'이 점수를 혼자 끌어안고 계시지 않으셔도 됩니다.</p><p>마음이 쓰이셨을 겁니다. 그래도 지금 아신 것이 다행입니다.</p>';
   h+=r.bpMed==='예'?'<p>혈압약을 꾸준히 드셔도 혈관 점수는 낮게 나올 수 있습니다. 혈압약이 맡은 일은 혈압 수치를 조절하는 것이기 때문입니다.</p>':'<p>혈압 수치가 괜찮아도, 혈관은 다를 수 있습니다.</p>';
-  h+='<p>'+'저는 <b>엔오건강연구소장 김부용</b>입니다. '+
+  h+='<p>'+'저는 <b>엔오건강연구소장 김윤</b>입니다. '+
      '내일 아침 9시쯤부터 매일, <b>'+(tm?'제 번호':'저희 번호')+(tel?'('+esc(tel)+')':'')+'</b>로 '+(nm?nm+' ':'')+'결과에 맞춘 편지를 보내 드립니다. <b>꼭 읽어 주세요.</b> 번호를 저장해 두시면 놓치지 않으십니다. 읽으시다 궁금하면 언제든 전화 주세요.</p>';
   if(S.callAns==='yes') h+='<p class="lt-done">감사합니다. 평일 낮에 '+(tel?esc(tel)+'로 ':'')+'전화드리겠습니다. 편히 받아 주세요.</p>';
   else if(S.callAns==='tel') h+='<p class="lt-done">전화가 연결되지 않았다면, 제가 곧 다시 전화드리겠습니다.</p>';
@@ -421,7 +421,7 @@ function letterBox(r,la,lb){
 }
 /* 2026-11-10 로터스 승인: A(체험 안내 화면)에도 [지금 전화하기] — 담당 상담사 번호를 받아 왔을 때만 보임 */
 /* 2026-12-08 체험 시험 1(로터스 2026-12-07 "1번으로 가자. 4번도 같이 시험"): 결과 화면 체험 상자 끝.
-   가(g) = 지금처럼 체험 페이지로 · 나(n) = 한 번 눌러 신청 → 김부용 전화. 같은 기기는 같은 쪽. 시험 보기: ?vctr=g 또는 ?vctr=n
+   가(g) = 지금처럼 체험 페이지로 · 나(n) = 한 번 눌러 신청 → 김윤 전화. 같은 기기는 같은 쪽. 시험 보기: ?vctr=g 또는 ?vctr=n
    손님번호(lid)가 없으면 나도 가처럼(신청을 받을 수 없음) — 기록은 실제로 보인 쪽 */
 var TR_KIND='consult';   /* 나의 접수 창구. 'consult' = 상담 요청과 같음(계좌 문자·발주 없음) */
 function trArm(){
@@ -464,7 +464,7 @@ function mapHTML(from){
     '<p class="lt-pack">혈맥 세트 5일분 — 천혈단 10포 + 엔오플렉스 20정<br>산화질소 검지지 4매<br>체험가 <b>23,000원</b> · 무료배송(제주도 및 도서산간 제외)</p>'+
     '<p>🎁 체험하시는 분께 드리는 선물: 신년맞이 <b>\'2027 혈맥 달력\'</b>(휴대폰으로 보는 달력), 장태순 박사 온라인 특강 무료 초대</p></div>'+
     '<div class="lt-ap3"><p class="lt-ap3-t">체험 신청하는 법</p><a class="lt-hbtn" href="https://enohealth.co.kr/checkout/?add-to-cart=1046"><span class="no">1</span><span class="tx">카드·간편결제로<br>바로 신청하기 <span class="mp-fg" aria-hidden="true">👆</span><span class="tap">누르시면 결제 화면으로 넘어갑니다</span></span></a><a class="lt-hbtn b2" href="'+tr+'"><span class="no">2</span><span class="tx">체험 안내 자세히 보기 <span class="mp-fg" aria-hidden="true">👆</span><span class="tap">눌러 주세요</span></span></a></div>'+
-    '<div class="lt-ask"><p class="t">5일 동안 무엇을 받고, 어떻게 재 보는지 김부용에게 먼저 물어보시고 신청하셔도 됩니다</p><p class="q2">“5일 체험은 무엇이 오고, 혈압은 언제 재 보면 돼요?” 이렇게 물어보시면 됩니다.</p><a class="gbtn" href="tel:01097598289">📞 상담 먼저 해보기 <span class="mp-fg" aria-hidden="true">👆</span><span class="sub">엔오건강연구소장 김부용</span><span class="sub">010-9759-8289</span></a></div>'+
+    '<div class="lt-ask"><p class="t">5일 동안 무엇을 받고, 어떻게 재 보는지 김윤에게 먼저 물어보시고 신청하셔도 됩니다</p><p class="q2">“5일 체험은 무엇이 오고, 혈압은 언제 재 보면 돼요?” 이렇게 물어보시면 됩니다.</p><a class="gbtn" href="tel:01097598289">📞 상담 먼저 해보기 <span class="mp-fg" aria-hidden="true">👆</span><span class="sub">엔오건강연구소장 김윤</span><span class="sub">010-9759-8289</span></a></div>'+
     '<p class="lt-after">체험하시면서 궁금한 점이 있으시면 언제든 연락 주세요.</p></div>'+
     '<div class="mp">'+
     '<p>바로 체험하기 전에,<br>먼저 더 알고 싶으신가요?</p>'+
@@ -501,7 +501,7 @@ function hcInit(){
     try{ if(window.clarity) clarity('event','hc_pfloat'); if(window.gtag) gtag('event','hc_pfloat'); }catch(_e){} });
   document.body.appendChild(b);
 }
-function judgeBox(){   /* 2026-12-08 로터스 "문장이 너무 길다. 첫날부터 확인 → 자신 있게 권함 → 300분 신청해서 알아보라 → 김부용 전화, 기다리기 싫으면 지금 전화" */
+function judgeBox(){   /* 2026-12-08 로터스 "문장이 너무 길다. 첫날부터 확인 → 자신 있게 권함 → 300분 신청해서 알아보라 → 김윤 전화, 기다리기 싫으면 지금 전화" */
   var arm=trArm(), lid=S.lead&&S.lead.lid?S.lead.lid:'', tel='010-9759-8289';
   var h='<div class="jd" style="border-top:1px solid rgba(255,255,255,.35);margin-top:22px;padding-top:20px">'+
     '<h3>몇 달 기다리지 마십시오.<br>첫날 30분이면 압니다.</h3>'+
@@ -514,12 +514,12 @@ function judgeBox(){   /* 2026-12-08 로터스 "문장이 너무 길다. 첫날�
     '<p class="small" style="text-align:center">혈압계가 없으신 분도 확인하는 방법을 알려 드립니다.</p>';
   if(arm==='n'){
     if(S.trDone) h+='<div class="proof" style="text-align:center"><p class="big" style="margin:0 0 10px">신청되었습니다.</p>'+
-      '<p style="margin:0">엔오건강연구소장 김부용이 곧 전화드립니다.<br>받으실 수 있는지도 그때 알려 드립니다.</p></div>';
+      '<p style="margin:0">엔오건강연구소장 김윤이 곧 전화드립니다.<br>받으실 수 있는지도 그때 알려 드립니다.</p></div>';
     else h+='<button class="vc-btn gold" data-a="trapply" style="font-size:22px;padding:20px">첫날 30분,<br>제 혈압 확인해 보기</button>'+
-      '<p class="small" style="margin:10px 0 0;text-align:center">신청하시면 엔오건강연구소장 김부용이 전화드립니다.</p>';
+      '<p class="small" style="margin:10px 0 0;text-align:center">신청하시면 엔오건강연구소장 김윤이 전화드립니다.</p>';
     if(S.callAns==='tel') h+='<p class="small" style="text-align:center">전화가 연결되지 않았다면, 곧 다시 전화드리겠습니다.</p>';
     else h+='<p class="small" style="margin:16px 0 8px;text-align:center">기다리기 싫으시면 지금 바로 전화하세요.</p>'+
-      '<a class="vc-btn tel" data-a="ctel" style="background:#2b2b2b;color:#fff" href="tel:'+tel.replace(/-/g,'')+'">📞 지금 전화하기<br><span style="font-size:17px;font-weight:500">김부용 '+tel+'</span></a>';
+      '<a class="vc-btn tel" data-a="ctel" style="background:#2b2b2b;color:#fff" href="tel:'+tel.replace(/-/g,'')+'">📞 지금 전화하기<br><span style="font-size:17px;font-weight:500">김윤 '+tel+'</span></a>';
   } else {
     h+='<a class="vc-btn gold" data-ev="bridge" href="'+CONFIG.TRIAL_URL+'?from=check'+(lid?'&lid='+encodeURIComponent(lid):'')+'" style="font-size:22px;padding:20px">5일 체험 자세히 보기 →</a>';
   }
@@ -529,7 +529,7 @@ function aCall(){
   var tm=S.tmName||'', tel=S.tmTel||''; if(!tm||!tel||S.trArm==='n') return '';   /* 나는 체험 상자 안에 전화가 있음 */
   var c=tm.charCodeAt(tm.length-1), j=(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28===0)?'가':'이';
   var h='<div class="vc-letter" id="vc-acall"><p class="lt-h">먼저 물어보고 싶으신가요?</p>'+
-        '<p><b>엔오건강연구소장 김부용</b>이 결과를 함께 봐 드립니다.</p>';
+        '<p><b>엔오건강연구소장 김윤</b>이 결과를 함께 봐 드립니다.</p>';
   if(S.callAns==='tel') h+='<p class="lt-done">전화가 연결되지 않았다면, 제가 곧 다시 전화드리겠습니다.</p>';
   else if(S.callAns==='yes') h+='<p class="lt-done">감사합니다. 평일 낮에 '+esc(tel)+'로 전화드리겠습니다. 편히 받아 주세요.</p>';
   else h+='<a class="vc-btn tel" data-a="ctel" href="tel:'+esc(tel.replace(/[^0-9]/g,''))+'">📞 지금 전화하기<br><span style="font-size:17px;font-weight:500">'+esc(tm)+' '+esc(tel)+'</span></a>'+
@@ -561,7 +561,7 @@ function cBox(r){
          '<p>그런데도 가장 바라시는 <b>‘'+w+'’</b>에는 아직 닿지 못하셨네요.</p>'
        :'<p class="lt-h">'+nm+'께서 가장 바라시는 것은<br><b>‘'+w+'’</b>이군요.</p>'+
          '<p>무엇부터 하실지 정하기 전이라면, 지금이 돈과 시간을 헛되이 쓰지 않을 때입니다.</p>')+
-       '<p>'+'저는 <b>엔오건강연구소장 김부용</b>입니다. </p>'+
+       '<p>'+'저는 <b>엔오건강연구소장 김윤</b>입니다. </p>'+
        '<p><b>'+nm+'께서 그 바람에 가까워지실 수 있는 방법</b>을 안내해 드리고 싶습니다.</p>';
     if(S.callAns==='yes') h+='<p class="lt-done">감사합니다. 평일 낮에 '+(tel?esc(tel)+'로 ':'')+'전화드리겠습니다. 편히 받아 주세요.</p>';
     else if(S.callAns==='tel') h+='<p class="lt-done">전화가 연결되지 않았다면, 제가 곧 다시 전화드리겠습니다.</p>';
@@ -663,7 +663,7 @@ function render(){ vcTrack();
   else if(S.step==='intro' && location.pathname.indexOf('/bloodcheck3')===0){   /* 2026-12-18 로터스 "이대로 다 넣어서 랜딩 만들어, 3으로" — 맥압 문자용 새 첫 화면(/bloodcheck3/만, 할인 없음) */
     var P='font-size:20px;line-height:1.7;margin:0 0 18px;word-break:keep-all';
     h='<section class="vc-intro">'+
-      '<p class="hello">엔오건강연구소 김부용입니다</p>'+
+      '<p class="hello">엔오건강연구소 김윤입니다</p>'+
       '<h1 class="shock" style="font-size:34px;line-height:1.35;margin:0 0 18px;word-break:keep-all">혈압의 두 숫자<br>얼마나 차이가 나시나요?</h1>'+
       '<div class="score-preview" style="margin:0 0 20px"><p class="sp-t" style="margin:0 0 6px">혈압이 120에 80이라면</p>'+
       '<p style="font-size:40px;font-weight:900;color:#b3342f;margin:0 0 6px;letter-spacing:-1px">120 − 80 = 40</p>'+
@@ -824,7 +824,7 @@ function render(){ vcTrack();
     }
     if(tblLate) h+=tblH;   /* 2026-12-07 판정표는 체험 다리 뒤 */
     /* 2026-10-31 로터스 승인: 다음 편지 문자 예고 — 처음 체크한 손님에게만(문자 링크로 다시 본 결과·재체크 제외) */
-    if(false&&!S.fixed&&!S.pre&&AB!=='B'&&AB!=='C') h+='<div class="vc-note" style="text-align:center;line-height:1.7">내일 아침 9시쯤, 엔오건강연구소장 김부용이 <b>두 번째 편지</b>를 문자로 보내 드립니다.<br>선생님 체크 결과에 맞춘 이야기입니다. <b>꼭 읽어 주세요.</b>'+(S.nextOk?'<p style="margin:12px 0 0"><b>감사합니다. 내일 아침 문자를 열어 봐 주세요.</b></p>':'<button class="vc-btn" data-a="nextok" style="margin-top:12px">네, 받아 볼게요</button>')+'</div>';
+    if(false&&!S.fixed&&!S.pre&&AB!=='B'&&AB!=='C') h+='<div class="vc-note" style="text-align:center;line-height:1.7">내일 아침 9시쯤, 엔오건강연구소장 김윤이 <b>두 번째 편지</b>를 문자로 보내 드립니다.<br>선생님 체크 결과에 맞춘 이야기입니다. <b>꼭 읽어 주세요.</b>'+(S.nextOk?'<p style="margin:12px 0 0"><b>감사합니다. 내일 아침 문자를 열어 봐 주세요.</b></p>':'<button class="vc-btn" data-a="nextok" style="margin-top:12px">네, 받아 볼게요</button>')+'</div>';
     if(false) h+='<p class="vc-disc">※ 이 체크는 생활 습관을 돌아보기 위한 참고용이며, 의학적 진단이 아닙니다. 증상이 심하거나 오래 지속되면 의료기관에서 상담받으세요.<br>※ 천혈단은 일반식품이며, 질병의 예방·치료를 위한 의약품이 아닙니다. 엔오플렉스는 건강기능식품이며, 질병의 예방 및 치료를 위한 의약품이 아닙니다.</p>';
   }
   if(S.step==='result') h+=mapHTML('check');   /* 2026-12-12 새 맵: 결과 끝에 버튼 둘 */
@@ -982,7 +982,7 @@ var JD4P={open:false,d:null,s:null,sent:false,when:''};
 var JD4SL=[[9,'오전 9~10시'],[10,'오전 10~11시'],[11,'오전 11~12시'],[13,'오후 1~2시'],[14,'오후 2~3시'],[15,'오후 3~4시'],[16,'오후 4~5시'],[17,'오후 5~6시']];
 function jd4Days(){ var now=new Date(Date.now()+9*3600000), out=[], W=['일','월','화','수','목','금','토']; for(var add=0; out.length<5 && add<14; add++){ var k=new Date(now.getTime()+add*86400000), d=k.getUTCDay(); if(d<1||d>5) continue; if(add===0 && now.getUTCHours()>=17) continue; out.push({ymd:k.getUTCFullYear()+'-'+('0'+(k.getUTCMonth()+1)).slice(-2)+'-'+('0'+k.getUTCDate()).slice(-2), today:add===0, md:(k.getUTCMonth()+1)+'월 '+k.getUTCDate()+'일('+W[d]+')', pre:add===0?'오늘':add===1?'내일':''}); } return out; }
 function jd4Pk(dc){ var P=JD4P;
-  if(P.sent) return '<div class="jd4-pk"><p class="t">상담 예약이 접수되었습니다.</p><p class="m">엔오건강연구소장 김부용이 <b>'+P.when+'</b>에 010-9759-8289 번호로 전화드립니다.<br>모르는 번호여도 받아 주세요.</p></div>';
+  if(P.sent) return '<div class="jd4-pk"><p class="t">상담 예약이 접수되었습니다.</p><p class="m">엔오건강연구소장 김윤이 <b>'+P.when+'</b>에 010-9759-8289 번호로 전화드립니다.<br>모르는 번호여도 받아 주세요.</p></div>';
   if(!P.open) return '';
   var days=jd4Days(), h='<div class="jd4-pk"><p class="t">언제 전화 받으시겠어요?</p>'+(dc?'<p class="m">상담하신 분은 체험을 <s>23,000원</s> → <b>19,000원</b>에 받으십니다.<br><b>정하신 시간에 연결이 안 되면, 할인 기회는 다음 분께 넘어갑니다.</b></p>':'')+'<p class="l">① 날짜</p><div class="g">';
   days.forEach(function(D,i){ h+='<button type="button" data-jd4="pkd" data-v="'+i+'"'+(P.d===i?' class="on"':'')+'>'+(D.pre?D.pre+'<br>':'')+D.md+'</button>'; }); h+='</div>';
@@ -1139,7 +1139,7 @@ app.addEventListener('click',function(e){
     }
     setTimeout(render,600);
   }
-  else if(a==='trapply'){   /* 2026-12-08 체험 시험 1 나: 한 번 눌러 신청 → 김부용 전화(주소·드시는 법·재는 때) → 입금 */
+  else if(a==='trapply'){   /* 2026-12-08 체험 시험 1 나: 한 번 눌러 신청 → 김윤 전화(주소·드시는 법·재는 때) → 입금 */
     if(S.trDone||!(S.lead&&S.lead.lid)) return; S.trDone=true;
     try{ if(window.gtag) gtag('event','trial_request',{entry:'check_1tap',value:23000,currency:'KRW'}); if(window.clarity) clarity('event','trial_request'); }catch(e){}
     var bodyR=JSON.stringify({kind:TR_KIND, lid:S.lead.lid, t:'', extra:{call:'trial_1tap', call_from:'trial_n', want:'혈맥 세트 5일분 '+CONFIG.TRIAL_PRICE}}), okR=false;

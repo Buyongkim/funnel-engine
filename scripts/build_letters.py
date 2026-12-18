@@ -1,5 +1,5 @@
 """eno-crm 상담사 편지 9통(WPCode, 2026-12-08 공개본)을 newhealth.kr 개인 편지로 바꾼다.
-- 서명: 엔오건강연구소장 김부용 (2026-12-09 로터스 결정). 윤정·생활관리연구소·윤정 번호는 모두 뺀다.
+- 서명: 엔오건강연구소장 김윤 (2026-12-09 로터스 결정). 윤정·생활관리연구소·윤정 번호는 모두 뺀다.
 - 윤정의 상담 경험을 전제로 한 문장(25,000명 상담·상담하면서 알게 된…)은 사실이 아니므로 고쳐 쓴다.
 - 데이터: 팀 page_result 대신 funnel-engine fe_letter(토큰, 편지 키). 읽기 기록 스크립트(팀 log_page_event)는 뺀다.
 - 체험 버튼: /trial/ (4단계에서 만든다).
@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SRC = ROOT / 'letters_src'
 NEW_HOST = 'https://azbhmzpdkvmzpbgelazb.supabase.co'
 NEW_KEY = 'sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf'
-ME = '엔오건강연구소장 김부용'
+ME = '엔오건강연구소장 김윤'
 TEL, TEL_D = '010-9759-8289', '01097598289'
 LETTERS = [  # 키, 원본(WPCode), 제목
     ('d0', 504, '혈관체크 결과와 첫 편지'), ('d1', 507, '몸이 보내는 신호'), ('d2', 512, '혈관, 아프지 않아도'),

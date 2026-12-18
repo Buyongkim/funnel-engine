@@ -2,7 +2,7 @@
 팀 원본(워드프레스)은 건드리지 않는다. 원본 사본: src/2026-12-18/<페이지>.html (공개 페이지의 본문 칸).
 
 복제본에서만 바꾸는 것
-- 이름·서명·번호: 생활관리연구소장 윤정 → 엔오건강연구소장 김부용, 010-5663-5989 → 010-9759-8289
+- 이름·서명·번호: 생활관리연구소장 윤정 → 엔오건강연구소장 김윤, 010-5663-5989 → 010-9759-8289
 - 윤정의 상담 경험 문장(25,000명 상담…)은 사실이 아니므로 고쳐 쓴다(아래 COPY).
 - 팀 서버(ENO2026 Supabase·구글시트) 요청: 주소를 'fe:rpc/' 로 바꾸고, 맨 앞 연결 코드(SHIM)가 받아서
   이 사이트 Supabase(funnel-engine)로 돌리거나(page_result·page_name → fe_letter, 열람 → fe_track) 그냥 막는다.
@@ -20,7 +20,7 @@ NEW_HOST = 'https://azbhmzpdkvmzpbgelazb.supabase.co'
 NEW_KEY = 'sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf'   # 공개용 키(브라우저에 들어가는 값)
 OLD_HOST = 'https://oywtjmrsokrunbaozyav.supabase.co'
 OLD_KEY = 'sb_publishable_jHYWQrEuT7Ib0JIoAcczYA_cwDY7DAJ'
-ME = '엔오건강연구소장 김부용'
+ME = '엔오건강연구소장 김윤'
 TEL, TEL_D = '010-9759-8289', '01097598289'
 BUY = 'https://enohealth.co.kr/checkout/?add-to-cart=1046'
 
@@ -43,7 +43,7 @@ PAGES = [
 ]
 
 # 윤정의 상담 경험을 전제로 한 문장 → 사실인 문장 (페이지마다 정확히 한 번씩)
-# 혈맥 편지 2·3(hm-ltr2·3)의 어르신·여사님 이야기는 윤정이 상담한 실제 손님이라 김부용 이름으로는 쓸 수 없다
+# 혈맥 편지 2·3(hm-ltr2·3)의 어르신·여사님 이야기는 윤정이 상담한 실제 손님이라 김윤 이름으로는 쓸 수 없다
 # → 이야기 틀은 남기고 '상담' 대목만 사실로 고침. 문자 단계는 로터스 문구 승인 전까지 켜지 않는다.
 COPY = {
   'dd0': [('그래서 25,000명을 상담하며 가장 많이 질문하신 것 일곱 가지를 편지로 썼습니다.',
@@ -131,7 +131,7 @@ def apply_box(cls, trial_href):
 def ask_box(cls):
     sub = 'sub' if cls else ''
     sp = (lambda t: f'<span class="sub">{t}</span>') if cls else (lambda t: f'<span>{t}</span>')
-    return (f'<div class="{"lt-ask" if cls else "askbox"}"><p class="t">5일 동안 무엇을 받고, 어떻게 재 보는지 김부용에게 먼저 물어보시고 신청하셔도 됩니다</p>'
+    return (f'<div class="{"lt-ask" if cls else "askbox"}"><p class="t">5일 동안 무엇을 받고, 어떻게 재 보는지 김윤에게 먼저 물어보시고 신청하셔도 됩니다</p>'
             '<p class="q2">“5일 체험은 무엇이 오고, 혈압은 언제 재 보면 돼요?” 이렇게 물어보시면 됩니다.</p>'
             f'<a class="gbtn" href="tel:{TEL_D}">📞 상담 먼저 해보기 <span class="{"mp-fg" if cls else "fg"}" aria-hidden="true">👆</span>{sp(ME)}{sp(TEL)}</a></div>')
 
@@ -202,8 +202,8 @@ def build(key, srcname, outdir, title, kind):
             rep(old, new)
 
     # 4) 이름·번호·쇼핑몰
-    s = s.replace('생활관리연구소장 윤정', ME).replace('생활관리연구소 윤정', '엔오건강연구소 김부용')
-    s = s.replace('생활관리연구소', '엔오건강연구소').replace('윤정', '김부용')
+    s = s.replace('생활관리연구소장 윤정', ME).replace('생활관리연구소 윤정', '엔오건강연구소 김윤')
+    s = s.replace('생활관리연구소', '엔오건강연구소').replace('윤정', '김윤')
     s = s.replace('010-5663-5989', TEL).replace('01056635989', TEL_D)
     s = s.replace('https://enokorea.kr/shop/p/1028', BUY)
 

@@ -3,7 +3,7 @@
 <script>
 /* ===== funnel-engine 연결 (2026-12-18) — 팀 서버로는 아무것도 보내지 않는다 ===== */
 (function(){
-  var H='https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/', K='sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf', PG='cheon-trial', TEL='010-9759-8289', ME='엔오건강연구소장 김부용';
+  var H='https://azbhmzpdkvmzpbgelazb.supabase.co/rest/v1/rpc/', K='sb_publishable_KxAv708iY7DByNode7jxEA_PSWtuRkf', PG='cheon-trial', TEL='010-9759-8289', ME='엔오건강연구소장 김윤';
   var q=new URLSearchParams(location.search), DEMO=q.get('demo')==='1';
   if(DEMO&&!q.get('t')){ q.set('t','demo000000'); try{ history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash); }catch(e){} }
   var T=q.get('t'); if(!T||!/^[0-9a-f]{10}$/.test(T)) T=(DEMO?'demo000000':null);
@@ -568,7 +568,7 @@ body{background:#fff!important;overflow-x:hidden}
     var f=document.getElementById('ct-form'); if(!f||f.getAttribute('data-fe')) return; f.setAttribute('data-fe','1');
     f.innerHTML='<div class="ct-ap3"><p class="ct-ap3-t">체험 신청하는 법</p>'+
       '<a class="ct-hbtn" data-a="buy" href="https://enohealth.co.kr/checkout/?add-to-cart=1046"><span class="no">1</span>카드·간편결제로 바로 신청하기 →<span class="tap">누르시면 결제 화면으로 넘어갑니다</span></a>'+
-      '<a class="ct-hbtn b2" data-a="tel" href="tel:01097598289"><span class="no">2</span>전화로 신청하기 📞<span class="tap">엔오건강연구소장 김부용 010-9759-8289</span></a>'+
+      '<a class="ct-hbtn b2" data-a="tel" href="tel:01097598289"><span class="no">2</span>전화로 신청하기 📞<span class="tap">엔오건강연구소장 김윤 010-9759-8289</span></a>'+
       '<p class="ct-small" style="margin:0">23,000원 · 무료배송. 장태순 박사 온라인 특강 초대 안내는 발송 후 따로 드립니다.</p></div>';
     var c=document.getElementById('hc-consult'); if(c) c.innerHTML='';
     var hi=document.getElementById('ct-hi'), FE=window.FE||{};

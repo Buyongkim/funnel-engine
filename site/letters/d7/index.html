@@ -107,14 +107,14 @@ html,body{overflow-x:hidden}
 </style>
 <div class="paper">
 
-  <div class="from"><span id="cr-from">엔오건강연구소장 김부용의 마지막 편지</span><span id="cr-date"></span></div>
+  <div class="from"><span id="cr-from">엔오건강연구소장 김윤의 마지막 편지</span><span id="cr-date"></span></div>
 
   <h1 class="lead">오늘은 마지막 편지입니다.<br><span class="r"><span id="cr-nm-h"></span>꼭 필요한 핵심만 담았습니다.</span></h1>
 
   <p>그동안 드린 여덟 통, 다 못 읽으셨어도 괜찮습니다.<br>꼭 필요한 것만 골라 두었습니다.</p>
   <p class="hi">그리고 체험 안내도 오늘이 마지막입니다.</p>
 
-  <p class="hi"><span id="cr-nm"></span><span id="cr-who">엔오건강연구소장 김부용입니다.</span></p>
+  <p class="hi"><span id="cr-nm"></span><span id="cr-who">엔오건강연구소장 김윤입니다.</span></p>
 
   <p>그동안 제 편지를 받아 주셔서 고맙습니다.<br>오늘로 편지는 마지막이라 생각하니, 솔직히 서운합니다.<br>매일 어떤 이야기를 드릴까 고민하는 동안, 저도 <span id="cr-nm2">편지를 받으실 분들을</span> 떠올리며 지냈습니다.</p>
   <p>그래서 마지막 편지에는 새 이야기를 보태지 않으려 합니다.<br>그동안 드린 이야기 가운데, 꼭 남겨 드리고 싶은 것만 추렸습니다.</p>
@@ -194,13 +194,13 @@ html,body{overflow-x:hidden}
   <p>병원에서 미처 묻지 못하신 것, 가족에게 말하기 어려웠던 것, 그냥 누구에게라도 털어놓고 싶은 이야기가 있으시면 <b>언제든 문자 주시거나 전화 주세요.</b><br>끝까지 들어 드리고, 제가 아는 만큼은 성심껏 말씀드리겠습니다.</p>
   <div class="save" id="cr-save">
     <p class="t">📱 지금 이 번호를 저장해 두세요</p>
-    <p class="note">이름: <span class="nm" id="cr-save-nm">엔오건강연구소장 김부용</span><br>번호: <b id="cr-save-tel">010-9759-8289</b></p>
+    <p class="note">이름: <span class="nm" id="cr-save-nm">엔오건강연구소장 김윤</span><br>번호: <b id="cr-save-tel">010-9759-8289</b></p>
     <div class="row"><a id="cr-save-call" href="tel:01097598289">📞 전화 걸기</a><a class="s" id="cr-save-sms" href="sms:01097598289">💬 문자 보내기</a></div>
     <p class="note">저장해 두시면, 연락을 드릴 때도 모르는 번호가 아니라 반가운 이름으로 뜹니다.</p>
   </div>
   <p>그동안 제 이야기에 귀 기울여 주셔서 고맙습니다.<br><span id="cr-nm6"></span>혈압 걱정 덜고, 오래오래 건강하시기를 바랍니다.</p>
 
-  <div class="sign" id="cr-sign">엔오건강연구소장 김부용 드림</div>
+  <div class="sign" id="cr-sign">엔오건강연구소장 김윤 드림</div>
 
   <div class="ps">
     <p><b>추신.</b> 체험을 하지 않으시더라도, <span id="cr-ps">일곱 가지 가운데 한 가지만이라도</span> 오늘부터 해 보세요. 돈 드는 일이 아닙니다.<br>편지는 오늘로 마지막입니다. 그래도 궁금하신 것이 있으면, 위 번호로 언제든 연락 주세요.</p>
@@ -224,8 +224,8 @@ html,body{overflow-x:hidden}
   var HQ='010-9759-8289';
   var TM=null, J=null;
   function telShow(){
-    var tel=HQ, nm='엔오건강연구소장 김부용', mine=false;
-    if(false&&TM&&J&&J.tel&&J.tm===TM){ var dg0=String(J.tel).replace(/[^0-9]/g,''); if(dg0.length>=8){ tel=J.tel; nm='엔오건강연구소장 김부용'; mine=true; } }
+    var tel=HQ, nm='엔오건강연구소장 김윤', mine=false;
+    if(false&&TM&&J&&J.tel&&J.tm===TM){ var dg0=String(J.tel).replace(/[^0-9]/g,''); if(dg0.length>=8){ tel=J.tel; nm='엔오건강연구소장 김윤'; mine=true; } }
     var dg=String(tel).replace(/[^0-9]/g,'');
     $('cr-save-nm').textContent=nm; $('cr-save-tel').textContent=tel;
     $('cr-save-call').href='tel:'+dg; $('cr-save-sms').href='sms:'+dg;
@@ -233,9 +233,9 @@ html,body{overflow-x:hidden}
   }
   function tmShow(){
     if(TM){
-      $('cr-from').textContent='엔오건강연구소장 김부용의 마지막 편지';
-      $('cr-who').innerHTML='<b>엔오건강연구소장 김부용</b>입니다.';
-      $('cr-sign').textContent='엔오건강연구소장 김부용 드림';
+      $('cr-from').textContent='엔오건강연구소장 김윤의 마지막 편지';
+      $('cr-who').innerHTML='<b>엔오건강연구소장 김윤</b>입니다.';
+      $('cr-sign').textContent='엔오건강연구소장 김윤 드림';
     }
     telShow();
   }
