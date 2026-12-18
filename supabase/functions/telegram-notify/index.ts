@@ -95,7 +95,7 @@ async function notify(r, isRecheckUpdate, isTrialView = false) {
       check,
       "→ 먼저 전화해 주세요",
       "※ '체험 페이지 보셨죠?'는 말하지 말고, 체크 결과 안부로 시작",
-      "CRM: https://newhealth.kr",
+      "CRM: https://newhealth.kr/crm/",
     ].join("\n");
     return await send(tv);
   }
@@ -109,7 +109,7 @@ async function notify(r, isRecheckUpdate, isTrialView = false) {
     check,
     // 2026-12-10 로터스 "빼 주세요": 새 DB 알림의 "→ 10분 안에 전화해 주세요" 줄 뺌(재체크 안내 줄은 그대로)
     recheck ? "→ 지난 결과와 비교해서 안내해 주세요" : "",
-    "CRM: https://newhealth.kr",
+    "CRM: https://newhealth.kr/crm/",
   ].filter(Boolean).join("\n");
 
   return await send(text);
@@ -137,7 +137,7 @@ function trialApplyText(r) {
     whoLine(r.name, r.phone),
     `📍 유입: ${srcLabel(r) || "-"}`,
     "→ 계좌 안내 문자는 자동으로 나갑니다. 3일째 아침까지 입금 없으면 전화 알림이 다시 옵니다",
-    "CRM: https://newhealth.kr",
+    "CRM: https://newhealth.kr/crm/",
   ].join("\n");
 }
 // 2026-11-05: 체험 페이지 [상담 요청하기] — 손님 화면에 '오늘 중으로'(평일 9~18시) / 그 밖엔 '다음 평일 오전 중으로'라고 약속함
@@ -170,7 +170,7 @@ function consultText(r) {
     `📍 유입: ${srcLabel(r) || "-"}`,
     r.type ? `🩺 ${r.type}${scores ? " · " + scores : ""}` : (scores ? `🩺 ${scores}` : ""),
     `→ 손님 화면에 '${consultWhen()} 전화드린다'고 안내됐습니다. 꼭 전화해 주세요`,
-    "CRM: https://newhealth.kr",
+    "CRM: https://newhealth.kr/crm/",
   ].filter(Boolean).join("\n");
 }
 function purchaseText(q, c) {
@@ -183,7 +183,7 @@ function purchaseText(q, c) {
     what ? `📦 ${what}` : "📦 (상품 미입력)",
     q.customer_id ? "" : "⚠️ CRM에서 손님을 못 찾음 — 이름·끝번호로 확인",
     "→ 입금 확인 전입니다. 다음 날 아침까지 입금 없으면 전화 알림이 다시 옵니다",
-    "CRM: https://newhealth.kr",
+    "CRM: https://newhealth.kr/crm/",
   ].filter(Boolean).join("\n");
 }
 function deadlineText(items) {
@@ -200,7 +200,7 @@ function deadlineText(items) {
     `🕐 ${nowKst()}`,
     ...lines,
     "→ 체험은 신청 3일째, 구매는 다음 날까지 입금이 없던 분입니다",
-    "CRM: https://newhealth.kr",
+    "CRM: https://newhealth.kr/crm/",
   ].join("\n");
 }
 

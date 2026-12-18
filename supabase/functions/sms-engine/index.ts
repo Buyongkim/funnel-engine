@@ -1123,7 +1123,7 @@ Deno.serve(async (req) => {
     let ok: boolean | null = null, err = "";
     if (live && !dry) {
       try {
-        if (c.result_code) /* 복제본: 팀 워드프레스 캐시 데우기 없음 */
+        /* 복제본: 팀 워드프레스 캐시 데우기 없음 */
         const r = await fetch(`${RELAY_SITE}/wp-json/eno/v1/sms`, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ token: Deno.env.get("RELAY_TOKEN") || "", messages: [{ to, text, title: stepTitle(sx, c), sender: digits(tel[c.tm] || "") }] }),   // 2026-11-02 (다른 세션 f7c8140에서 합침): 담당 상담사 번호로 발신(중계가 등록된 번호만 쓰고, 아니면 기본 번호)

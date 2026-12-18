@@ -134,8 +134,8 @@ export function textProblems(text: string, shortUrl: string, link = "", linkMode
   if (!text.includes("무료수신거부 080-877-5649")) bad.push("무료수신거부 줄");
   const urls = text.match(/https?:\/\/\S+/g) || [];
   if (linkMode) {
-    if (urls.length > 2 || (urls.length > 0 && (!link || urls.some((u) => u !== link) || !/^https:\/\/enohealth\.co\.kr\/([a-z0-9_\/-]+\/\?c=[A-Za-z0-9]{8}|cheon-trial\/\?t=[0-9a-f]{12})$/.test(link)))) bad.push("개인 링크");
-  } else if (urls.length !== 1 || urls[0] !== shortUrl || !/^https:\/\/enohealth\.co\.kr\/m\d+$/.test(shortUrl)) bad.push("주소");
+    if (urls.length > 2 || (urls.length > 0 && (!link || urls.some((u) => u !== link) || !/^https:\/\/newhealth\.kr\/([a-z0-9_\/-]+\/\?c=[A-Za-z0-9]{8}|cheon-trial\/\?t=[0-9a-f]{12})$/.test(link)))) bad.push("개인 링크");
+  } else if (urls.length !== 1 || urls[0] !== shortUrl || !/^https:\/\/newhealth\.kr\/m\d+$/.test(shortUrl)) bad.push("주소");
   if (/[{}]/.test(text)) bad.push("채워지지 않은 빈칸");
   return bad;
 }

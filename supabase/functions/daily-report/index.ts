@@ -95,7 +95,7 @@ function clarityRows(c: any) {
 const MA_G = ["", "문자 안 엶", "첫 화면에서 나감", "물음 중간에 나감", "결과 봄 · 편지 안 엶", "편지 읽음 · 체험 안 함", "체험 신청 · 구매 안 함", "구매"];
 // 2026-12-02 로터스 "새 랜딩을 만들면 말하지 않더라도 성과에 넣어 줘": 문자 링크가 가리키는 랜딩마다 한 줄(랜딩 이름을 코드에 적지 않음)
 //   data.landing_perf = sql/2026-12-02_landing_perf.sql. 링크 연 분은 사이트 전체 기록 조각(WPCode 1034)이 적음
-const landLabel = (s: string) => String(s || "").replace(/^enohealth\.co\.kr/, "") || "/";
+const landLabel = (s: string) => String(s || "").replace(/^newhealth\.kr/, "") || "/";
 function landingSection(LP: any, tr: (c: unknown[], cls?: string) => string, th: (c: string[]) => string) {
   if (!LP) return "";
   if (LP.error) return `<h2>랜딩별 성과</h2><div class="box">표를 만들지 못했습니다: ${esc(LP.error)}</div>`;
